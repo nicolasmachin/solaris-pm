@@ -855,7 +855,7 @@ equipo está en el Manual de trabajo de Ingeniería.
   generar con los cuatro textos vacíos.
 - **IA** opcional en `justificacionPotencia/ia.ts` → `redactarTextosConIa()`:
   tool_use forzado, salida validada con Zod, modelo `JUSTIFICACION_POTENCIA_MODEL`
-  (default `claude-sonnet-4-5-20250929`). Se le pasan los números ya calculados y
+  (default `claude-sonnet-5-5`). Se le pasan los números ya calculados y
   el texto automático como base, con la orden de no inventar datos. El uso queda
   en `ai_usage` con la feature `justificacion_potencia`. No pasa por el rate
   limit del asistente (igual que el EFP).

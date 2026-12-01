@@ -24,7 +24,7 @@ import { prisma } from "../../lib/prisma.js";
 import { createMessage } from "../ai/usage.js";
 import { CHECKS_POR_RECORRIDO } from "./recorrido-checks.js";
 
-const MODEL_ID = process.env.RECORRIDO_IA_MODEL ?? "claude-sonnet-4-5-20250929";
+const MODEL_ID = process.env.RECORRIDO_IA_MODEL ?? "claude-sonnet-5-5";
 /** Cuánto se espera desde el último mensaje: una conversación viene de a ráfagas. */
 const DEMORA_MS = Number(process.env.RECORRIDO_IA_DEMORA_MS ?? 10 * 60_000);
 
@@ -126,7 +126,7 @@ Respondé SOLO un JSON: {"pasos":[{"codigo":"<codigo del aviso>","motivo":"<en u
   const r = await createMessage(
     getClient(),
     "whatsapp_recorrido",
-    { model: MODEL_ID, max_tokens: 1000, messages: [{ role: "user", content: prompt }] },
+    { model: MODEL_ID, max_tokens: 8000, messages: [{ role: "user", content: prompt }] },
     { projectId, entityId: interaccionId },
   );
   const raw = r.content.map((b) => (b.type === "text" ? b.text : "")).join("").replace(/```json|```/g, "").trim();

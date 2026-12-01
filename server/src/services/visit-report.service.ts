@@ -17,7 +17,7 @@ import { UTE_PRINCIPAL } from "./suministros.service.js";
 import { AppError } from "../utils/errors.js";
 
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
-const DEFAULT_MODEL = process.env.VISIT_REPORT_MODEL ?? "claude-sonnet-4-5-20250929";
+const DEFAULT_MODEL = process.env.VISIT_REPORT_MODEL ?? "claude-sonnet-5-5";
 
 let anthropicClient: Anthropic | null = null;
 function getClient(): Anthropic {
@@ -410,7 +410,7 @@ Devolvé el JSON según el schema indicado.`;
   const t0 = Date.now();
   const response = await createMessage(client, "visita_informe", {
     model: DEFAULT_MODEL,
-    max_tokens: 4000,
+    max_tokens: 8000,
     system: SYSTEM_PROMPT,
     messages: [{ role: "user", content: consolidatePrompt }],
   }, { userId: generatedById, projectId: visit.projectId, entityId: visitId });
@@ -524,7 +524,7 @@ export async function generateVisitReport(
   const t0 = Date.now();
   const response = await createMessage(client, "visita_informe", {
     model: DEFAULT_MODEL,
-    max_tokens: 4000,
+    max_tokens: 8000,
     system: SYSTEM_PROMPT,
     messages: [
       {

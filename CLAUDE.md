@@ -171,7 +171,7 @@ Mismo patrón en todas las herramientas que producen entregables:
 
 ### IA (Claude / Anthropic)
 
-- Cliente shared lazy en cada service (`getAnthropicClient()` interno). Modelo via env var, default `claude-sonnet-4-5` o `claude-sonnet-4-5-20250929`.
+- Cliente shared lazy en cada service (`getAnthropicClient()` interno). Modelo via env var, default `claude-sonnet-5-5`.
 - Salida JSON estricta validada con Zod schema antes de persistir.
 - Cada query persiste `modelUsed`, `tokensInput`, `tokensOutput`, `costUsd` en la entidad correspondiente o en `ai_queries`.
 - Rate limit en `ai-rate-limit.service.ts` (`AIRateLimit`).

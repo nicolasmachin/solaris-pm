@@ -29,7 +29,7 @@ import {
 } from "./efp.snapshots.types.js";
 
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
-const DEFAULT_MODEL = process.env.EFP_MODEL ?? "claude-sonnet-4-5-20250929";
+const DEFAULT_MODEL = process.env.EFP_MODEL ?? "claude-sonnet-5-5";
 
 let anthropicClient: Anthropic | null = null;
 function getClient(): Anthropic {
@@ -737,7 +737,7 @@ export async function generateEFPVersionWithAI(args: {
   const response = await createMessage(client, "efp", {
     model: DEFAULT_MODEL,
     max_tokens: 16000,
-    system: SYSTEM_PROMPT,
+    system: SYSTEM_PROMPT + "\n\nRespondé siempre llamando a la herramienta generate_efp_draft, sin texto aparte.",
     messages: [{ role: "user", content: userPrompt }],
     tools: [
       {
@@ -747,7 +747,8 @@ export async function generateEFPVersionWithAI(args: {
         input_schema: EFP_TOOL_INPUT_SCHEMA,
       },
     ],
-    tool_choice: { type: "tool", name: "generate_efp_draft" },
+    // Sonnet 5.5 no acepta tool_choice forzado: se pide la herramienta en el prompt.
+    tool_choice: { type: "auto" },
   }, { userId: generatedById, projectId });
   const latencyMs = Date.now() - t0;
 
