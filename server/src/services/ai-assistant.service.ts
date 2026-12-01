@@ -214,7 +214,7 @@ Tu respuesta debe ser:
 - Si el resultado es vacío o nulo, decilo claro ("no hay registros que cumplan...").
 - NO menciones la query SQL ni JSON técnico — sólo la respuesta natural.`;
 
-const MODEL_ID = "claude-sonnet-4-5";
+const MODEL_ID = "claude-sonnet-5-5";
 
 export type ProcessQuestionResult = {
   generatedSQL: string;
@@ -260,7 +260,7 @@ export async function processQuestion(question: string, userId?: string): Promis
   // Fase 1: generar SQL.
   const sqlResp = await createMessage(ai, "asistente", {
     model: MODEL_ID,
-    max_tokens: 1500,
+    max_tokens: 8000,
     system: SYSTEM_GENERATE_SQL,
     messages: [{ role: "user", content: question }],
   }, { userId });
@@ -302,7 +302,7 @@ export async function processQuestion(question: string, userId?: string): Promis
 
   const respGen = await createMessage(ai, "asistente", {
     model: MODEL_ID,
-    max_tokens: 1200,
+    max_tokens: 8000,
     system: SYSTEM_NATURAL_RESPONSE,
     messages: [{ role: "user", content: userMsg }],
   }, { userId });

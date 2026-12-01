@@ -13,7 +13,7 @@ import { calcularBalance, fmtNum } from "./calculo.js";
 import type { DatosJustificacion, Textos } from "./schema.js";
 import { MOTIVO_ANTECEDENTE_LABELS, textosAutomaticos } from "./textos.js";
 
-const MODEL = process.env.JUSTIFICACION_POTENCIA_MODEL ?? "claude-sonnet-4-5-20250929";
+const MODEL = process.env.JUSTIFICACION_POTENCIA_MODEL ?? "claude-sonnet-5-5";
 
 let client: Anthropic | null = null;
 function getAnthropicClient(): Anthropic {
@@ -102,8 +102,8 @@ export async function redactarTextosConIa(
     "justificacion_potencia",
     {
       model: MODEL,
-      max_tokens: 3000,
-      system: SYSTEM_PROMPT,
+      max_tokens: 8000,
+      system: SYSTEM_PROMPT + "\n\nRespondé siempre llamando a la herramienta redactar_informe, sin texto aparte.",
       messages: [{ role: "user", content: promptDeDatos(d) }],
       tools: [
         {
@@ -112,7 +112,8 @@ export async function redactarTextosConIa(
           input_schema: TOOL_SCHEMA,
         },
       ],
-      tool_choice: { type: "tool", name: "redactar_informe" },
+      // Sonnet 5.5 no acepta tool_choice forzado: se pide la herramienta en el prompt.
+      tool_choice: { type: "auto" },
     },
     { userId: ctx.userId, projectId: ctx.projectId },
   );

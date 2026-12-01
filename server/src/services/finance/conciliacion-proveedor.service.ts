@@ -23,7 +23,7 @@ import { leerContenidoAdjunto } from "../documentos/lectura.service.js";
 import { getStoredFilePath } from "../file-storage.service.js";
 import { diffInDays, parseDateOnly, toDateOnlyString } from "../../utils/dates.js";
 
-const MODEL_ID = process.env.CONCILIACION_MODEL ?? "claude-sonnet-4-5-20250929";
+const MODEL_ID = process.env.CONCILIACION_MODEL ?? "claude-sonnet-5-5";
 
 let _client: Anthropic | null = null;
 function getClient(): Anthropic {

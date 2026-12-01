@@ -1157,7 +1157,7 @@ coincida con lo que tiene Voltia PM, y ver exactamente dónde no.
 `services/finance/conciliacion-proveedor.service.ts`, en dos pasos:
 
 1. **`extraerEstadoDeCuenta()`**: la IA (`CONCILIACION_MODEL`, default
-   `claude-sonnet-4-5-20250929`, feature `conciliacion_proveedor` en `ai_usage`)
+   `claude-sonnet-5-5`, feature `conciliacion_proveedor` en `ai_usage`)
    pasa el documento a `EstadoDeCuentaSchema`: proveedor, RUT, moneda, fecha de
    corte, saldos inicial y final y renglones `{fecha, tipo, numero, descripcion,
    importe}`. Los tipos son FACTURA, NOTA_CREDITO, PAGO u OTRO, y el importe va

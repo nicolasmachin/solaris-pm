@@ -183,7 +183,7 @@ function rangoTexto(desdeYmd: string, hastaYmd: string): string {
 // ------------------------------------------------------------------
 
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
-const NOVEDADES_MODEL = process.env.NOVEDADES_MODEL ?? "claude-sonnet-4-5";
+const NOVEDADES_MODEL = process.env.NOVEDADES_MODEL ?? "claude-sonnet-5-5";
 let anthropic: Anthropic | null = null;
 function getAnthropic(): Anthropic | null {
   if (!ANTHROPIC_API_KEY) return null;
@@ -243,7 +243,7 @@ async function generateMarketingCards(dias: DiaNov[]): Promise<Card[] | null> {
   try {
     const resp = await createMessage(client, "novedades_mail", {
       model: NOVEDADES_MODEL,
-      max_tokens: 4000,
+      max_tokens: 8000,
       system: SYSTEM_MKT,
       messages: [{ role: "user", content: USER_MKT + novedadesToText(dias) }],
     });

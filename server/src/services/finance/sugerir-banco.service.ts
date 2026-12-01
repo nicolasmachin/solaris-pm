@@ -326,7 +326,7 @@ export function esCargoBancario(f: { descripcion: string; asunto: string | null 
 
 // ─── IA ─────────────────────────────────────────────────────────────────────
 
-const MODEL_ID = process.env.CONCILIACION_MODEL ?? "claude-sonnet-4-5-20250929";
+const MODEL_ID = process.env.CONCILIACION_MODEL ?? "claude-sonnet-5-5";
 let _client: Anthropic | null = null;
 function getClient(): Anthropic {
   if (_client) return _client;
