@@ -346,3 +346,14 @@ body {
 .asistente-md table { width: 100%; border-collapse: collapse; font-size: 0.8rem; display: block; overflow-x: auto; }
 .asistente-md th, .asistente-md td { border: 1px solid var(--color-border); padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
 .asistente-md th { background: var(--color-bg-app); font-weight: 600; }
+
+/* iOS Safari hace zoom al enfocar un campo con letra de menos de 16px y queda
+   así: la pantalla se ve gigante y corrida al costado. En celular los campos van
+   a 16px para que no pase. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

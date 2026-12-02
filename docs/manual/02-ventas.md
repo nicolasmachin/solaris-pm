@@ -5,7 +5,7 @@
 > instalaciones en una misma propuesta", "Costeo a medida de una cotización",
 > "Cotizaciones a medida", "Cotizador B2B: propuestas a empresas", "Qué se le factura: se define al
 > crear el proyecto", "Comisión del asesor: cómo se registra al ganar",
-> "Leads sin tomar", "Instagram: contestar desde Ventas" y "Contactos y empresas (CRM)". El resto del módulo funciona en producción pero
+> "Leads sin tomar", "Instagram: contestar desde Ventas", "Contactos y empresas (CRM)" y "El panel del lead en el celular". El resto del módulo funciona en producción pero
 > todavía no está documentado.
 
 Leads, pipeline comercial, reclamos, propuestas, conversión a proyecto y comisiones.
@@ -1154,7 +1154,8 @@ trámite con UTE. El mensaje se escribía cada vez a mano.
 ### Cómo funciona
 
 - `components/sales/PresentacionExperienciaSolar.tsx`, en la columna izquierda
-  del panel del lead (`Sales.tsx` → `LeadPanel`), solo con el lead en
+  del panel del lead (`Sales.tsx` → `LeadPanel`; en el celular, pestaña
+  **Datos**), solo con el lead en
   `CERRADO_GANADO`.
 - Texto fijo (`PLANTILLA_PRESENTACION_ES`): «{nombre}, te presento a
   {responsable}, de Experiencia Solar. Desde ahora es tu contacto para todo lo que
@@ -1441,3 +1442,76 @@ que el lugar tenga número (chacras, balnearios, rutas).
   auditoría.
 - El `PUT` del proyecto no frena si el proyecto está borrado (baja lógica): no
   se ve en ningún lado, no hace daño.
+
+---
+
+# El panel del lead en el celular
+
+## Para qué existe
+
+En el teléfono el panel del lead era inusable: ventana con márgenes, dos medias
+columnas con su propio scroll cada una, la tabla de adjuntos y la fila de
+botones de cada propuesta corridas para el costado, y Safari del iPhone
+agrandando la pantalla al tocar cualquier campo. No se podía descargar un
+adjunto ni una propuesta.
+
+## Cómo se usa
+
+- Por debajo de `lg` (1024 px) el panel ocupa toda la pantalla y muestra una
+  barra de pestañas: **Datos**, **Propuestas**, **Archivos** y **Seguimiento**.
+  Una sola pestaña visible a la vez, con un solo scroll.
+- En la barra de la X va el nombre del cliente (el título grande se oculta para
+  ganar alto).
+- En computadora no cambia nada: dos columnas, como siempre.
+
+## Cómo funciona
+
+- `components/ui/LargeModal.tsx`: en pantallas chicas (< `sm`) el panel es
+  `h-[100dvh] w-full` sin bordes redondeados ni margen; desde `sm` vuelve al
+  tamaño de siempre. Prop nueva `mobileTitle`, que se muestra en la barra de la X
+  solo en el celular. Afecta a todos los `LargeModal` (también al constructor de
+  propuestas), que pasan a pantalla completa en el teléfono.
+- `pages/Sales.tsx` → `LeadPanel`: estado `mobileTab` (`LEAD_PANEL_TABS`) y
+  helper `enTab(t)`, que devuelve `""` para la pestaña activa y
+  `hidden lg:block` para las demás. Así cada sección se esconde solo en el
+  celular y en `lg` todo vuelve a la grilla de dos columnas. Reparto:
+  - **Datos**: toda la columna izquierda (presentación de Experiencia Solar,
+    cliente, GPS, datos, etapa, fechas).
+  - **Propuestas**: la sección de propuestas comerciales.
+  - **Archivos**: fotos y videos de la visita + adjuntos.
+  - **Seguimiento**: WhatsApp, pendientes, historial, comentarios y la zona de
+    peligro.
+- El cuerpo usa un solo scroll en el celular (`overflow-y-auto`) y en `lg` cada
+  columna el suyo. `pb-24` abajo para que el botón flotante del asistente
+  (`z-[55]`, encima del panel a propósito) no tape lo último.
+- `components/sales/LeadProposalsList.tsx`: en el celular la fila de cada
+  propuesta se apila (datos arriba, botones abajo con `flex-wrap`) y los botones
+  son de 36 px con borde y rótulo (**Ver**, **Descartar**, **Restaurar**); desde
+  `sm` vuelven a ser íconos chicos.
+- `components/sales/LeadAttachments.tsx`: en el celular, una lista de tarjetas
+  (nombre completo, tamaño · quién lo subió · fecha, botón **Descargar** y
+  papelera) que reusa `handleDownload` y `setDeleteTarget`; la tabla queda solo
+  desde `sm`.
+- `styles/index.css`: regla global `@media (max-width: 767px)` que pone 16 px a
+  `input` (menos checkbox/radio), `select` y `textarea`. Safari de iOS hace zoom
+  al enfocar un campo con letra menor a 16 px; con esto no lo hace. Vale para
+  toda la app en el teléfono.
+
+## Reglas y decisiones
+
+- Pestañas solo en el celular: en computadora las dos columnas siguen
+  funcionando bien y no se tocaron.
+- Se eligió esconder con clases (`hidden lg:block`) en vez de renderizar
+  condicional: el contenido de las pestañas ocultas queda montado y no se
+  vuelve a pedir al cambiar de pestaña.
+- El anti-zoom es global y con `!important`: es más simple que revisar campo
+  por campo.
+
+## Casos borde
+
+- Al abrir un lead siempre arranca en **Datos**; no recuerda la última pestaña.
+- El anti-zoom de iOS no se puede probar en Playwright (Chromium no lo emula):
+  se verificó el diseño con emulación de iPhone 13, el zoom hay que confirmarlo
+  en un iPhone real.
+- Entre `sm` y `lg` (tablet) el panel ya no es pantalla completa pero sigue con
+  pestañas.

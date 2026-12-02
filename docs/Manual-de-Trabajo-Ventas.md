@@ -1,6 +1,6 @@
 # Manual de trabajo de Ventas
 
-**Voltia · Uruguay** · Versión 1.29 · del 27/11/26
+**Voltia · Uruguay** · Versión 1.31 · del 02/12/26
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Ventas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio y
@@ -842,6 +842,16 @@ venta y crear el proyecto»).
 - **Comentarios:** todo lo que se habló con el cliente (regla 9). Al crear el
   proyecto, los comentarios del lead quedan a la vista también en el proyecto.
 
+**En el celular:** el panel ocupa toda la pantalla, con el nombre del cliente
+arriba, al lado de la X. En lugar de las dos columnas hay cuatro pestañas:
+**Datos** (la columna izquierda entera), **Propuestas**, **Archivos** (fotos y
+videos de la visita y los adjuntos) y **Seguimiento** (WhatsApp, pendientes,
+historial y comentarios). En **Propuestas**, cada propuesta tiene sus botones
+grandes abajo: **Ver**, descargar el PDF y los demás. En **Archivos**, cada
+adjunto aparece como una tarjeta con su nombre completo y el botón
+**Descargar**. Así el asesor puede mandarle una propuesta o un archivo al
+cliente desde el teléfono, sin estar en la computadora.
+
 ![El panel del lead abierto, con los datos y las fechas a la izquierda y las propuestas, pendientes, fotos, adjuntos y comentarios a la derecha.](captura:ventas-panel-lead)
 
 ### El WhatsApp de Ventas
@@ -1495,6 +1505,7 @@ la Dirección, para resolverlo con el cliente y para que no se repita.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.31 | 2 de diciembre de 2026 | El panel del lead se puede usar en el celular: pantalla completa, cuatro pestañas (Datos, Propuestas, Archivos y Seguimiento) y botones grandes para ver y descargar propuestas y adjuntos. |
 | 1.29 | 27 de noviembre de 2026 | Se agregan los cargadores de autos eléctricos: el cliente agenda solo la instalación desde una página de Voltia, y el pedido entra como lead sin vendedor. Se explica qué hace el asesor cuando el cliente reservó día y cuando el pedido llega sin fecha. |
 | 1.28 | 23 de noviembre de 2026 | Un proyecto vendido sin factura le aparece igual a Finanzas en su lista de facturación, después de los que sí la llevan, porque se puede facturar igual. La conversación de cada día por WhatsApp con un lead queda sola en su historial, en una sola entrada, también lo que el asesor contesta desde el celular. |
 | 1.27 | 21 de noviembre de 2026 | El asistente del primer mensaje manda siempre el speech completo, con el precio estimado, y nunca ofrece hablar con otro asesor. Se explica por qué el mensaje de bienvenida automático de WhatsApp Business tiene que estar apagado en el celular del asesor. Finanzas le paga al asesor su comisión, que queda fija al ganar la venta. Las horas extra y las faltas de la gente de Ventas se pagan a mes vencido. El gerente de Ventas se las carga a Finanzas antes del día 10 del mes siguiente. |

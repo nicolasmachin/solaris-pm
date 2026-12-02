@@ -2,6 +2,15 @@
 
 ## v15.4
 
+### 2 de diciembre de 2026
+
+#### Ventas en el celular
+
+- En el celular, el lead se abre a **pantalla completa** y se maneja con cuatro pestañas arriba: **Datos**, **Propuestas**, **Archivos** y **Seguimiento**. Ya no queda nada corrido para el costado.
+- En **Propuestas**, cada propuesta trae botones grandes con nombre: **Ver**, descargar el PDF, compartir y los demás.
+- En **Archivos**, cada adjunto es una tarjeta con su nombre entero y un botón **Descargar** bien a mano.
+- Al tocar un campo para escribir, la pantalla **ya no se agranda** sola.
+
 ### 27 de noviembre de 2026
 
 #### Agenda de cargadores de autos eléctricos

@@ -30,7 +30,7 @@ function IconBtn({ title, onClick, danger, children }: { title: string; onClick:
     <button
       title={title}
       onClick={onClick}
-      className={`inline-flex items-center gap-1 rounded p-1.5 text-xs hover:bg-[var(--color-bg-card)] ${
+      className={`inline-flex min-h-[36px] items-center gap-1 rounded border border-[var(--color-border)] px-2.5 py-1.5 text-xs sm:min-h-0 sm:border-transparent sm:p-1.5 hover:bg-[var(--color-bg-card)] ${
         danger ? "text-[var(--color-danger-text)]" : "text-[var(--color-text-secondary)]"
       }`}
     >
@@ -102,9 +102,10 @@ export function LeadProposalsList({ leadId, clientName }: { leadId: string; clie
         <div className="space-y-2">
           {rows.map((p) => (
             <div key={p.id} className="rounded-md border border-[var(--color-border)] bg-[var(--color-bg-app)] p-3">
-              <div className="flex items-start justify-between gap-2">
+              {/* En el celular las acciones van debajo y con su texto, para poder tocarlas. */}
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
                         p.tipo === "nueva"
@@ -132,10 +133,10 @@ export function LeadProposalsList({ leadId, clientName }: { leadId: string; clie
                     {p.totalConIva != null ? ` · USD ${Math.round(p.totalConIva).toLocaleString("es-UY")}` : ""}
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-0.5">
+                <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0 sm:flex-nowrap sm:gap-0.5">
                   {p.actions.canPreview && (
                     <IconBtn title="Previsualizar" onClick={() => openPreview(p)}>
-                      <Eye size={15} />
+                      <Eye size={15} /> <span className="sm:hidden">Ver</span>
                     </IconBtn>
                   )}
                   {p.actions.canDownloadFull && (
@@ -155,12 +156,12 @@ export function LeadProposalsList({ leadId, clientName }: { leadId: string; clie
                   )}
                   {p.actions.canDiscard && (
                     <IconBtn title="Descartar" danger onClick={() => setConfirmDiscard(p)}>
-                      <Trash2 size={15} />
+                      <Trash2 size={15} /> <span className="sm:hidden">Descartar</span>
                     </IconBtn>
                   )}
                   {p.actions.canRestore && (
                     <IconBtn title="Restaurar" onClick={() => restoreMut.mutate(p)}>
-                      <RotateCcw size={15} />
+                      <RotateCcw size={15} /> <span className="sm:hidden">Restaurar</span>
                     </IconBtn>
                   )}
                 </div>

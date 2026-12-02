@@ -435,6 +435,14 @@ function ClosedColumn({
   );
 }
 
+type LeadPanelTab = "datos" | "propuestas" | "archivos" | "seguimiento";
+const LEAD_PANEL_TABS: { id: LeadPanelTab; label: string }[] = [
+  { id: "datos", label: "Datos" },
+  { id: "propuestas", label: "Propuestas" },
+  { id: "archivos", label: "Archivos" },
+  { id: "seguimiento", label: "Seguimiento" },
+];
+
 function LeadPanel({
   leadId,
   onClose,
@@ -462,6 +470,10 @@ function LeadPanel({
     onError: () => toast.error("No se pudo eliminar el lead"),
   });
   const [showDeleteLead, setShowDeleteLead] = useState(false);
+  // En el celular el panel va por pestañas (en la compu, las dos columnas).
+  const [mobileTab, setMobileTab] = useState<LeadPanelTab>("datos");
+  // Las secciones que no son de la pestaña activa se esconden sólo en el celular.
+  const enTab = (t: LeadPanelTab) => (mobileTab === t ? "" : "hidden lg:block");
   // Qué cotizador está abierto: null, el residencial o el B2B. Son dos botones
   // distintos y cada uno tiene su propio borrador.
   const [builderVariante, setBuilderVariante] = useState<ProposalVariante | null>(null);
@@ -658,12 +670,12 @@ function LeadPanel({
 
   return (
     <>
-      <LargeModal open onClose={onClose} size="wide" ariaLabel="Detalle del lead">
+      <LargeModal open onClose={onClose} size="wide" ariaLabel="Detalle del lead" mobileTitle={lead.clientName}>
         <div className="flex h-full flex-col">
-        <div className="shrink-0 border-b border-[var(--color-border)] px-5 py-3">
-          <div>
-            <div className="mb-1 flex items-center gap-2">
-              <h2 className="font-display text-lg font-bold text-[var(--color-text-primary)]">{lead.clientName}</h2>
+        <div className="shrink-0 border-b border-[var(--color-border)] px-3 py-2 sm:px-5 sm:py-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:block">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:mb-1">
+              <h2 className="hidden min-w-0 break-words font-display text-base font-bold sm:block text-[var(--color-text-primary)] sm:text-lg">{lead.clientName}</h2>
               <StageSelect
                 currentStage={lead.stage}
                 onChange={selectStage}
@@ -674,7 +686,7 @@ function LeadPanel({
           </div>
 
         {lead.stage === WON_STAGE || lead.stage === LOST_STAGE ? (
-          <div className="mb-5 flex flex-col items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4">
+          <div className="mt-2 flex flex-col items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-card)] p-3 sm:mb-2 sm:p-4">
             <span className={`rounded-full px-4 py-1.5 text-sm font-semibold ${lead.stage === WON_STAGE ? "bg-green-500/15 text-green-400" : "bg-red-500/15 text-red-400"}`}>
               {lead.stage === WON_STAGE ? "✓ Cerrado como Ganado" : "✗ Cerrado como Perdido"}
             </span>
@@ -722,28 +734,45 @@ function LeadPanel({
             ) : null}
           </div>
         ) : (
-          <div className="mb-5 grid grid-cols-2 gap-3">
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:mb-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setConfirmConvert(true)}
               disabled={markAsWonMutation.isPending}
-              className="flex items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-semibold text-white hover:bg-green-500 active:bg-green-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              className="flex items-center justify-center gap-1.5 rounded-lg bg-green-600 px-2 py-2 text-xs font-semibold sm:gap-2 sm:px-4 sm:py-3 sm:text-sm text-white hover:bg-green-500 active:bg-green-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              ✓ {markAsWonMutation.isPending ? "Procesando…" : "Marcar como Ganado"}
+              ✓ {markAsWonMutation.isPending ? "Procesando…" : (<>Marcar<span className="hidden sm:inline"> como</span> Ganado</>)}
             </button>
             <button
               type="button"
               onClick={() => setPendingStage(LOST_STAGE)}
-              className="flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-3 text-sm font-semibold text-white hover:bg-red-500 active:bg-red-700 transition-colors"
+              className="flex items-center justify-center gap-1.5 rounded-lg bg-red-600 px-2 py-2 text-xs font-semibold sm:gap-2 sm:px-4 sm:py-3 sm:text-sm text-white hover:bg-red-500 active:bg-red-700 transition-colors"
             >
-              ✗ Marcar como Perdido
+              ✗ Marcar<span className="hidden sm:inline"> como</span> Perdido
             </button>
           </div>
         )}
         </div>
 
-        <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden lg:grid-cols-2">
-        <div className="min-h-0 overflow-y-auto border-b border-[var(--color-border)] p-5 lg:border-b-0 lg:border-r">
+        <nav className="flex shrink-0 border-b border-[var(--color-border)] lg:hidden" aria-label="Secciones del lead">
+          {LEAD_PANEL_TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setMobileTab(t.id)}
+              className={`flex-1 border-b-2 px-1 py-2.5 text-xs font-semibold transition-colors ${
+                mobileTab === t.id
+                  ? "border-[var(--color-accent)] text-[var(--color-accent)]"
+                  : "border-transparent text-[var(--color-text-secondary)]"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-2 lg:overflow-hidden">
+        <div className={`${enTab("datos")} p-3 pb-24 sm:p-5 lg:min-h-0 lg:overflow-y-auto lg:border-r lg:border-[var(--color-border)]`}>
 
         {/* Al ganar: el mensaje para presentarle Experiencia Solar al cliente. */}
         {lead.stage === WON_STAGE && (
@@ -895,10 +924,10 @@ function LeadPanel({
         </section>
         </div>
 
-        <div className="min-h-0 overflow-y-auto p-5">
+        <div className={`${mobileTab === "datos" ? "hidden lg:block" : ""} p-3 pb-24 sm:p-5 lg:min-h-0 lg:overflow-y-auto`}>
 
-        <section className="mb-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4">
-          <div className="mb-3 flex items-center justify-between">
+        <section className={`${enTab("propuestas")} mb-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-card)] p-3 sm:p-4`}>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-text-muted)]">Propuestas comerciales</p>
             <div className="flex flex-wrap items-center gap-2">
               {canEditSales && (
@@ -924,11 +953,13 @@ function LeadPanel({
           <LeadProposalsList leadId={leadId} clientName={lead.clientName} />
         </section>
 
-        <LeadWhatsAppCard leadId={lead.id} />
+        <div className={enTab("seguimiento")}>
+          <LeadWhatsAppCard leadId={lead.id} />
 
-        <LeadTasks leadId={lead.id} canEdit={canEditSales} />
+          <LeadTasks leadId={lead.id} canEdit={canEditSales} />
+        </div>
 
-        <section className="mb-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4">
+        <section className={`${enTab("archivos")} mb-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-3 sm:p-4`}>
           <h3 className="mb-1 text-sm font-semibold text-[var(--color-text-primary)]">
             Fotos y videos de la visita
           </h3>
@@ -939,12 +970,13 @@ function LeadPanel({
           <LeadVisitaMedia leadId={lead.id} canEdit={canEditSales} />
         </section>
 
-        <section className="mb-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4">
+        <section className={`${enTab("archivos")} mb-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-3 sm:p-4`}>
           <h3 className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">Adjuntos</h3>
           <LeadAttachments leadId={lead.id} canEdit={canEditSales} />
         </section>
 
-        <section className="mb-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4">
+        <div className={enTab("seguimiento")}>
+        <section className="mb-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-card)] p-3 sm:p-4">
           <p className="mb-3 font-mono text-[10px] uppercase tracking-widest text-[var(--color-text-muted)]">Historial de actividad</p>
           <div className="space-y-2">
             {lead.activities.map((activity) => (
@@ -977,6 +1009,7 @@ function LeadPanel({
             </button>
           </section>
         ) : null}
+        </div>
         </div>
         </div>
         </div>

@@ -112,7 +112,7 @@ export function LeadAttachments({ leadId, canEdit }: { leadId: string; canEdit: 
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-[var(--color-text-muted)]">
           Calculadoras de cotización, propuestas, minutas y otros archivos del lead. Cuando el lead
           se convierte en proyecto, todos estos adjuntos se copian al proyecto.
@@ -130,7 +130,7 @@ export function LeadAttachments({ leadId, canEdit }: { leadId: string; canEdit: 
             <button
               onClick={() => inputRef.current?.click()}
               disabled={uploading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--color-accent)] text-gray-900 text-xs font-semibold hover:bg-[var(--color-accent-hover)] disabled:opacity-60 shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-[var(--color-accent)] text-gray-900 text-xs font-semibold hover:bg-[var(--color-accent-hover)] disabled:opacity-60 shrink-0"
             >
               <Upload className="w-3.5 h-3.5" />
               {uploading ? "Subiendo…" : "Subir archivo"}
@@ -148,7 +148,37 @@ export function LeadAttachments({ leadId, canEdit }: { leadId: string; canEdit: 
           {canEdit && " Subí el primero con el botón de arriba."}
         </div>
       ) : (
-        <div className="border border-[var(--color-border)] rounded-lg overflow-hidden">
+        <>
+        {/* Celular: una tarjeta por archivo, con los botones a la vista. */}
+        <ul className="space-y-2 sm:hidden">
+          {attachments.map((a) => (
+            <li key={a.id} className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-app)] p-3">
+              <p className="break-words text-sm text-[var(--color-text-primary)]">{a.filename}</p>
+              <p className="mt-0.5 text-[11px] text-[var(--color-text-muted)]">
+                {fmtSize(a.sizeBytes)} · {a.uploadedBy?.name ?? "—"} · {fmtDate(a.createdAt)}
+              </p>
+              <div className="mt-2 flex gap-2">
+                <button
+                  onClick={() => handleDownload(a)}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--color-border)] px-3 py-2 text-xs font-semibold text-[var(--color-text-primary)] active:bg-[var(--color-bg-card-hover)]"
+                >
+                  <Download className="w-4 h-4" /> Descargar
+                </button>
+                {canEdit && (
+                  <button
+                    onClick={() => setDeleteTarget(a)}
+                    disabled={deleteMut.isPending}
+                    aria-label="Eliminar"
+                    className="inline-flex items-center justify-center rounded-lg border border-red-500/40 px-3 py-2 text-red-400 disabled:opacity-50"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden sm:block border border-[var(--color-border)] rounded-lg overflow-hidden">
           <table className="w-full text-xs">
             <thead className="bg-[var(--color-bg-app)] text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">
               <tr>
@@ -195,6 +225,7 @@ export function LeadAttachments({ leadId, canEdit }: { leadId: string; canEdit: 
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       <ConfirmDialog
