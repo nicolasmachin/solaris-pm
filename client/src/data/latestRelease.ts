@@ -96,7 +96,7 @@ const RELEASE_14_5: Release = {
   ],
 };
 
-export const LATEST_RELEASE: Release = {
+const RELEASE_15_4: Release = {
   version: "15.4",
   date: "27 de noviembre de 2026",
   sections: [
@@ -108,6 +108,37 @@ export const LATEST_RELEASE: Release = {
         "Cada reserva aparece sola en el Calendario (tipo «Cargadores eléctricos») y crea el lead en Ventas.",
         "En Calendario → 🔌 Cargadores se ven las reservas, se cancelan, y se configura qué días y horarios se ofrecen, la zona y a quién avisar.",
         "Los días que el equipo ya tiene una obra no se ofrecen.",
+      ],
+    },
+  ],
+};
+
+export const LATEST_RELEASE: Release = {
+  version: "15.5",
+  date: "6 de diciembre de 2026",
+  sections: [
+    {
+      title: "Soporte: la Mesa solo vigila plantas habilitadas",
+      items: [
+        "La revisión automática de la Mesa de Soporte mira solo las plantas ya habilitadas por UTE: las que están en trámite (con la llave baja a propósito) ya no aparecen como \"falla del inversor\".",
+        "Los casos que ya estaban abiertos sobre plantas en trámite se descartan solos.",
+        "Cuando UTE habilita la planta, la Mesa empieza a vigilarla sola.",
+      ],
+    },
+    {
+      title: "Soporte: la Mesa más fácil de leer",
+      items: [
+        "\"No genera\" y \"No comunica\" van en una sola columna; las que no comunican llevan el ícono del wifi tachado.",
+        "Si la planta tiene un reclamo abierto, su tarjeta lo muestra con un ícono; al tocarlo se abre el reclamo directo.",
+        "El detalle de una alerta con mucho texto baja con scroll y se ve completo.",
+      ],
+    },
+    {
+      title: "Ventas en el celular",
+      items: [
+        "En el celular, el lead se abre a pantalla completa con cuatro pestañas: Datos, Propuestas, Archivos y Seguimiento.",
+        "Cada propuesta trae botones grandes con nombre (Ver, descargar el PDF, compartir) y cada adjunto es una tarjeta con su botón Descargar.",
+        "Al tocar un campo para escribir, la pantalla ya no se agranda sola.",
       ],
     },
   ],
@@ -1420,6 +1451,11 @@ export type OldRelease = {
 };
 
 export const OLDER_RELEASES: OldRelease[] = [
+  {
+    version: "15.4",
+    shortDate: "27 nov",
+    highlights: RELEASE_15_4.sections.map((sec) => sec.title),
+  },
   {
     version: "15.3",
     shortDate: "23 nov",

@@ -25,6 +25,7 @@ import { prisma } from "../../lib/prisma.js";
 import { abrirOActualizar, cerrarAutomatico } from "./casos.service.js";
 import { kwpEfectivo } from "./kwp.js";
 import { pausasDePlantas } from "./pausas.js";
+import { proyectosHabilitados } from "./habilitadas.js";
 import { analizarSiCorresponde } from "./analisisIa.js";
 import { investigarDia } from "./investigar.js";
 
@@ -154,6 +155,8 @@ export async function revisarRendimiento(): Promise<{ abiertos: number; cerrados
     prisma.huaweiPlant.findMany({ where: { projectId: { in: ids } }, select: { projectId: true, monitoreoSilenciadoHasta: true } }),
   ]);
   const pausas = await pausasDePlantas(ids, hoy, new Map([...g, ...h].map((p) => [p.projectId!, p.monitoreoSilenciadoHasta])));
+  // En trámite con UTE: con la llave baja no genera, no es "genera menos".
+  const habilitadas = await proyectosHabilitados(ids);
   let abiertos = 0;
   let cerrados = 0;
   const ddmm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
@@ -180,7 +183,7 @@ export async function revisarRendimiento(): Promise<{ abiertos: number; cerrados
     }
     // Rojo: menos del 60 % de lo normal, generando algo (el cero es del vigía).
     if (ultimo.vs >= UMBRAL_BAJO || ultimo.kwh <= 0) continue;
-    if (pausas.has(projectId)) continue;
+    if (pausas.has(projectId) || !habilitadas.has(projectId)) continue;
     if (abierto?.ultimoDiaRevisado && abierto.ultimoDiaRevisado.toISOString().slice(0, 10) === ultimo.dia) continue;
     const caida = await prisma.soporteCaso.findFirst({
       where: { projectId, estado: "ABIERTO", tipo: { not: SoporteCasoTipo.BAJO_RENDIMIENTO } },

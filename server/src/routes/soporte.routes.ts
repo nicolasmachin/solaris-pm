@@ -22,6 +22,7 @@ import { vigiaHabilitado } from "../services/soporte/soporte.job.js";
 import { medianaCartera, rendimiento, SOL_MIN } from "../services/soporte/vigia.js";
 import { listarIncidencias, type FilaIncidencia } from "../services/reportesFv/monitor/incidencias.service.js";
 import { pausasDePlantas } from "../services/soporte/pausas.js";
+import { proyectosHabilitados } from "../services/soporte/habilitadas.js";
 import { describirCodigo } from "../services/soporte/codigos.js";
 import { kwpEfectivo } from "../services/soporte/kwp.js";
 import { correrVigia } from "../services/soporte/vigia.service.js";
@@ -119,7 +120,7 @@ export async function registerSoporteRoutes(app: FastifyInstance) {
     app.addHook("preHandler", authenticate);
 
     app.get("/soporte/tablero", { preHandler: authorize(Module.SOPORTE, Action.VIEW) }, async () => {
-      const [estados, estadosHuawei, casos, cerradosSolos, reclamos, incidencias, dias] = await Promise.all([
+      const [estadosTodos, estadosHuaweiTodos, casos, cerradosSolos, reclamos, incidencias, dias] = await Promise.all([
         prisma.soporteEstadoPlanta.findMany({ include: { project: { select: selectProyecto } } }),
         prisma.soporteEstadoHuawei.findMany({ include: { project: { select: selectProyecto } } }),
         prisma.soporteCaso.findMany({ where: { estado: "ABIERTO" }, include: incluirCaso, orderBy: { detectadoEn: "desc" } }),
@@ -136,6 +137,13 @@ export async function registerSoporteRoutes(app: FastifyInstance) {
         listarIncidencias({ estado: "ABIERTA" }),
         rendimientoCacheado(),
       ]);
+      // Solo plantas habilitadas: las en trámite con UTE tienen la llave baja y
+      // quedaron con su última lectura "en falla" de antes del filtro.
+      const habilitadas = await proyectosHabilitados([
+        ...new Set([...estadosTodos.map((e) => e.projectId), ...estadosHuaweiTodos.map((h) => h.projectId)]),
+      ]);
+      const estados = estadosTodos.filter((e) => habilitadas.has(e.projectId));
+      const estadosHuawei = estadosHuaweiTodos.filter((h) => habilitadas.has(h.projectId));
       const lecturas = estados.map((e) => ({
         status: e.status,
         potenciaW: e.potenciaW,

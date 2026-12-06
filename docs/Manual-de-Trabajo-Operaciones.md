@@ -1,6 +1,6 @@
 # Manual de trabajo de Operaciones
 
-**Voltia · Uruguay** · Versión 1.18 · del 27/11/26
+**Voltia · Uruguay** · Versión 1.20 · del 06/12/26
 
 > Este manual explica **cómo trabaja Operaciones**: el procedimiento (qué se hace, quién lo hace, en qué orden y en qué plazo), los lineamientos (las reglas y el criterio para los casos que no son de manual) y las herramientas de Voltia PM que se usan y cómo se usan.
 >
@@ -199,7 +199,7 @@ Si todo sigue el procedimiento, el gerente de Operaciones no tiene que inventar 
 
 - **La cuadrilla propia:** un capataz y su equipo de operarios. Si el trabajo lo pide, el gerente de Operaciones puede sumar gente.
 - **Las cuadrillas tercerizadas:** empresas instaladoras que trabajan para Voltia, cada una en su zona.
-- **Los mantenimientos y las visitas de soporte** van a tener una persona de Operaciones dedicada a eso. Muchas visitas de soporte van a nacer de la **mesa de Soporte** de Voltia PM, que detecta en el día las plantas que no generan, no comunican o generan menos de lo normal, y dice qué vio el inversor (sin red, sin tensión de paneles, el código de falla). Antes de salir conviene leer el caso: a veces es la llave y la sube el cliente. Las fallas del inversor y las plantas que no generan traen además un **análisis con IA** (qué pasa, la causa probable y qué hacer: con qué instrumento o repuesto ir, o si es un reclamo de garantía al fabricante); es una ayuda para preparar la visita, no reemplaza mirar la planta. Los tickets también están en Voltia PM, en **Soporte → Tickets**. Mientras una planta tiene obra agendada en el calendario (la suya o una ampliación), la mesa no la marca como problema: por eso **la obra tiene que estar agendada**, también las ampliaciones.
+- **Los mantenimientos y las visitas de soporte** van a tener una persona de Operaciones dedicada a eso. Muchas visitas de soporte van a nacer de la **mesa de Soporte** de Voltia PM, que detecta en el día las plantas que no generan, no comunican o generan menos de lo normal, y dice qué vio el inversor (sin red, sin tensión de paneles, el código de falla). Antes de salir conviene leer el caso: a veces es la llave y la sube el cliente. Las fallas del inversor y las plantas que no generan traen además un **análisis con IA** (qué pasa, la causa probable y qué hacer: con qué instrumento o repuesto ir, o si es un reclamo de garantía al fabricante); es una ayuda para preparar la visita, no reemplaza mirar la planta. Los tickets también están en Voltia PM, en **Soporte → Tickets**. Mientras una planta tiene obra agendada en el calendario (la suya o una ampliación), la mesa no la marca como problema: por eso **la obra tiene que estar agendada**, también las ampliaciones. La mesa vigila **solo las plantas ya habilitadas por UTE**: una obra terminada que todavía está en trámite tiene la llave baja a propósito y no aparece en la mesa hasta que UTE la habilita.
 
 ### Los cargadores de autos eléctricos
 
@@ -1151,6 +1151,7 @@ No se manda a obra sin preguntar: se consulta con Ingeniería si sirve.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.20 | 6 de diciembre de 2026 | La mesa de Soporte vigila solo las plantas ya habilitadas por UTE: las que están en trámite, con la llave baja, no aparecen como problema. |
 | 1.18 | 27 de noviembre de 2026 | Se agregan los cargadores de autos eléctricos: una prueba con la misma cuadrilla solar los fines de semana. El cliente reserva el día desde una página de Voltia y aparece solo en el calendario. Se explica qué mira el gerente de Operaciones y cómo se usa la agenda de cargadores. |
 | 1.17 | 21 de noviembre de 2026 | Las horas extra y las faltas de la gente de Operaciones se pagan a mes vencido. El gerente de Operaciones se las carga a Finanzas antes del día 10 del mes siguiente. |
 | 1.16 | 19 de noviembre de 2026 | El proyecto muestra la ubicación GPS de la obra, debajo de la dirección, y la abre con un toque en Google Maps o en Waze para ir a instalar o a soporte. Si falta, se carga a mano. |

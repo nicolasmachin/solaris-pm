@@ -38,16 +38,27 @@ En la Mesa:
   rendimiento**.
 - **Problemas**: **todo lo que está abierto, de las dos fuentes juntas** —los
   casos de la revisión automática y las incidencias abiertas del monitoreo
-  diario—, **una columna por tipo**: falla del inversor, no genera, no comunica,
-  genera menos de lo normal, medidor mal conectado, no exporta, sin datos de la
-  plataforma. Cada columna lleva la cantidad en grande (pasando el mouse, qué
-  suele ser).
+  diario—, **una columna por tipo**: falla del inversor, no genera o no
+  comunica, genera menos de lo normal, medidor mal conectado, no exporta, sin
+  datos de la plataforma. Cada columna lleva la cantidad en grande (pasando el
+  mouse, qué suele ser).
+- **"No genera" y "No comunica" comparten columna** desde el 6-dic-2026
+  (`columnaDe()` y `COLUMNA` en `Soporte.tsx`): las dos son una planta caída o
+  que no se sabe si genera, y se atienden igual. La diferencia sigue en el
+  caso: *no genera* = el inversor manda datos y dice 0 W con sol (la llave, los
+  paneles, apagado); *no comunica* = dejó de mandar datos (casi siempre el wifi
+  o el datalogger) y puede estar generando. Esas tarjetas llevan el ícono del
+  wifi tachado. Es solo de pantalla: el tipo del caso, la Evolución y la
+  prioridad del reclamo siguen separándolos.
 - Cada alerta es **una tarjeta de dos líneas**: la planta, cuántos días lleva,
   una frase de qué pasa, los últimos 3 días en mini barras, y marcas de "cliente
-  avisado" y "en obra/silenciada". Está pensado para que **hasta unas 20
+  avisado", "en obra/silenciada" y **reclamo abierto** (ícono celeste de
+  mensaje: al tocarlo se abre el reclamo sin pasar por el detalle). El reclamo
+  es cualquier ticket abierto del proyecto, no uno atado a esa alerta. Está pensado para que **hasta unas 20
   alertas entren en la pantalla sin bajar** (pedido de Nicolás); con muchas más,
   cada columna crece hacia abajo.
-- **Al tocar una alerta se abre el detalle**: los kWp, desde cuándo, de dónde
+- **Al tocar una alerta se abre el detalle** (si es largo, baja con scroll
+  adentro de la ventana): los kWp, desde cuándo, de dónde
   salió (revisión automática, monitoreo diario o los dos), las barras con los
   kWh de cada día, qué se vio y las acciones:
   - casos de la revisión automática: **Avisar al cliente**, **Resuelto**,
@@ -158,6 +169,36 @@ total del primer sondeo del día (para "Hoy") y un `factorNormal` (cuánto rinde
 respecto de la mediana, promedio móvil, que no aprende con un caso abierto). El
 factor instantáneo **no se muestra**: depende de la hora y la orientación (un
 techo al este a las 17 h siempre rinde poco) y confundía.
+
+### Solo plantas habilitadas por UTE
+
+`habilitadas.ts` → `proyectosHabilitados()`. La mesa vigila **solo las plantas
+ya habilitadas**. Una planta en trámite está instalada pero con la llave baja a
+propósito (no puede encenderse hasta que UTE la habilite), y el inversor la da
+"en falla" o sin generar: el 6-dic-2026 había diez casos de "falla del
+inversor" abiertos sobre obras en trámite.
+
+El criterio es el mismo del monitoreo diario (capítulo 09,
+`reportesFv/monitor/habilitacion.ts`): `resolverHabilitadoEn()` (inicio de
+Post-Habilitación → trámite UTE principal finalizado → fin de la etapa de
+tramitación/habilitación → `actualUteEnd`) y, si no hay ninguna fecha, el mes
+desde el que se le manda el reporte mensual (`resolverOperativaDesde()`), para
+los clientes viejos que nunca pasaron por el pipeline. Sin ninguna de las dos,
+la planta no se vigila.
+
+Se aplica en los tres lugares:
+
+- **El vigía** (Growatt y Huawei): las no habilitadas no se evalúan ni entran a
+  la mediana de la cartera.
+- **"Genera menos"** (`revisarRendimiento()`): se saltean igual que las pausas.
+- **La mesa** (`GET /soporte/tablero`): no muestra sus lecturas, que pueden
+  haber quedado guardadas de antes del filtro.
+
+Al principio de cada vuelta, `descartarCasosNoHabilitadas()` pasa a
+`DESCARTADO` los casos abiertos de plantas sin habilitar, con el motivo "La
+planta todavía no está habilitada por UTE…", y los marca vistos para que no
+caigan en "Se arreglaron solas". Cuando UTE la habilita, entra sola en la vuelta
+siguiente.
 
 ### Plantas en obra o silenciadas: no avisan
 

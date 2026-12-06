@@ -13,6 +13,7 @@ import { listarPlantas, ultimoDatoInversor } from "../reportesFv/growatt/client.
 import { huaweiConfigurado, kpiTiempoReal } from "../reportesFv/huawei/client.js";
 import { evaluarHuawei } from "./vigia-huawei.js";
 import { pausasDePlantas } from "./pausas.js";
+import { descartarCasosNoHabilitadas, proyectosHabilitados } from "./habilitadas.js";
 import { kwpEfectivo } from "./kwp.js";
 import { analizarSiCorresponde } from "./analisisIa.js";
 import { abrirOActualizar, cerrarAutomatico, marcarSiSeRepite, TIPOS_CAIDA, type NuevoCaso } from "./casos.service.js";
@@ -50,6 +51,8 @@ export async function correrVigia(ahora = new Date()): Promise<ResultadoVigia> {
     // Una marca que falla no frena a la otra. Huawei usa la mediana de
     // Growatt para saber si hay sol (es el mismo cielo).
     let r: ResultadoVigia = { plantas: 0, plantasHuawei: 0, mediana: null, casosNuevos: 0, casosCerrados: 0, consultasInversor: 0 };
+    // Las plantas en trámite con UTE no se vigilan (ver habilitadas.ts).
+    await descartarCasosNoHabilitadas().catch((err) => console.error("[soporte] descartar no habilitadas:", err));
     try {
       r = await vuelta(ahora);
     } catch (err) {
@@ -85,11 +88,13 @@ async function vuelta(ahora: Date): Promise<ResultadoVigia> {
     }),
   ]);
   const porId = new Map(growatt.map((g) => [g.plantId, g]));
+  // En trámite con UTE: la llave está baja y Growatt la da en falla. Fuera.
+  const habilitadas = await proyectosHabilitados(vinculadas.flatMap((v) => (v.projectId ? [v.projectId] : [])), ahora);
 
   const filas = vinculadas
     .map((v) => {
       const g = porId.get(String(v.plantId));
-      if (!g || !v.projectId) return null;
+      if (!g || !v.projectId || !habilitadas.has(v.projectId)) return null;
       const kwp = kwpEfectivo({
         config: v.project?.reporteFvConfig?.potenciaInstaladaKwp,
         proyecto: v.project?.capacityKwp,
@@ -263,10 +268,13 @@ async function ultimaGeneracion(projectId: string, vista: Date | null, hoy: stri
 
 /** Plantas Huawei: una llamada para todas. Ver vigia-huawei.ts. */
 export async function vueltaHuawei(mediana: number | null, ahora: Date) {
-  const vinculadas = await prisma.huaweiPlant.findMany({
+  const todas = await prisma.huaweiPlant.findMany({
     where: { projectId: { not: null }, ignorada: false, project: { deletedAt: null } },
     select: { plantCode: true, projectId: true, monitoreoSilenciadoHasta: true, project: { select: { clientName: true } } },
   });
+  // En trámite con UTE: no se vigila (ver habilitadas.ts).
+  const habilitadas = await proyectosHabilitados(todas.map((v) => v.projectId!), ahora);
+  const vinculadas = todas.filter((v) => habilitadas.has(v.projectId!));
   if (vinculadas.length === 0) return { plantas: 0, casosNuevos: 0, casosCerrados: 0 };
 
   const kpis = await kpiTiempoReal(vinculadas.map((v) => v.plantCode));

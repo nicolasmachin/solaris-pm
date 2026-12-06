@@ -1,6 +1,20 @@
 # Novedades
 
-## v15.4
+## v15.5
+
+### 6 de diciembre de 2026
+
+#### Soporte: la Mesa solo vigila plantas habilitadas
+
+- La revisión automática de la **Mesa de Soporte** mira solo las plantas **ya habilitadas por UTE**. Las que están en trámite tienen la llave baja a propósito y aparecían como "falla del inversor": ya no abren casos, no entran al aviso de "genera menos" y no se ven en el tablero.
+- Los casos que ya estaban abiertos sobre plantas en trámite se **descartan solos**, con el motivo "todavía no está habilitada por UTE".
+- Cuando UTE habilita la planta, la Mesa empieza a vigilarla sola.
+
+#### Soporte: la Mesa más fácil de leer
+
+- **"No genera" y "No comunica" van en una sola columna**: las dos son una planta caída o que no se sabe si genera, y se atienden igual. Las que no comunican llevan el ícono del wifi tachado.
+- Si la planta tiene un **reclamo abierto**, su tarjeta lo muestra con un ícono celeste; al tocarlo se abre el reclamo directo.
+- El detalle de una alerta con mucho texto ahora **baja con scroll** y se llega a ver todo, con los botones del final.
 
 ### 2 de diciembre de 2026
 
@@ -10,6 +24,8 @@
 - En **Propuestas**, cada propuesta trae botones grandes con nombre: **Ver**, descargar el PDF, compartir y los demás.
 - En **Archivos**, cada adjunto es una tarjeta con su nombre entero y un botón **Descargar** bien a mano.
 - Al tocar un campo para escribir, la pantalla **ya no se agranda** sola.
+
+## v15.4
 
 ### 27 de noviembre de 2026
 

@@ -517,7 +517,18 @@ const GRUPOS: Record<SoporteGrupo, { titulo: string; queEs: string; icono: Lucid
     borde: "border-[var(--color-border)]",
   },
 };
-const ORDEN_GRUPOS: SoporteGrupo[] = ["FALLA", "NO_GENERA", "NO_COMUNICA", "GENERA_MENOS", "MEDIDOR", "NO_EXPORTA", "SIN_DATOS"];
+// "No genera" y "No comunica" van en la misma columna (pedido del 6-dic-2026):
+// las dos son una planta caída o que no se sabe si genera, y se atienden igual
+// (llamar al cliente, mirar la llave o el wifi). Cada tarjeta dice cuál es.
+const ORDEN_GRUPOS: SoporteGrupo[] = ["FALLA", "NO_GENERA", "GENERA_MENOS", "MEDIDOR", "NO_EXPORTA", "SIN_DATOS"];
+const columnaDe = (g: SoporteGrupo): SoporteGrupo => (g === "NO_COMUNICA" ? "NO_GENERA" : g);
+const COLUMNA: Partial<Record<SoporteGrupo, { titulo: string; queEs: string }>> = {
+  NO_GENERA: {
+    titulo: "No genera o no comunica",
+    queEs:
+      "No genera: comunica pero no genera con sol (la llave, el lado de los paneles o el inversor apagado). No comunica (ícono del wifi): dejó de mandar datos; suele ser el wifi o el datalogger y no quiere decir que no genere.",
+  },
+};
 
 function diasDesde(desde: string): number {
   const d = desde.length === 10 ? new Date(`${desde}T12:00:00`) : new Date(desde);
@@ -539,10 +550,11 @@ function Problemas({
   onCambio: () => void;
 }) {
   const [abierto, setAbierto] = useState<string | null>(null);
+  const [ticketId, setTicketId] = useState<string | null>(null);
   const caso = new Map(casos.map((c) => [c.id, c]));
   const grupos = ORDEN_GRUPOS.map((g) => ({
     g,
-    items: problemas.filter((p) => p.grupo === g).sort((a, b) => diasDesde(b.desde) - diasDesde(a.desde)),
+    items: problemas.filter((p) => columnaDe(p.grupo) === g).sort((a, b) => diasDesde(b.desde) - diasDesde(a.desde)),
   })).filter((x) => x.items.length);
   const elegido = problemas.find((p) => p.clave === abierto) ?? null;
 
@@ -552,18 +564,18 @@ function Problemas({
     <>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] items-start gap-3">
         {grupos.map(({ g, items }) => {
-          const G = GRUPOS[g];
+          const G = { ...GRUPOS[g], ...COLUMNA[g] };
           const Icono = G.icono;
           return (
             <div key={g} className={`rounded-xl border ${G.borde} bg-[var(--color-bg-card)] p-2`}>
               <div className="flex items-center gap-2 px-1 pb-2" title={G.queEs}>
                 <Icono className={`h-4 w-4 shrink-0 ${G.color}`} />
                 <span className={`font-display text-xl font-bold leading-none ${G.color}`}>{items.length}</span>
-                <span className="truncate text-sm font-semibold text-[var(--color-text-primary)]">{G.titulo}</span>
+                <span className="min-w-0 text-sm leading-tight font-semibold text-[var(--color-text-primary)]">{G.titulo}</span>
               </div>
               <div className="space-y-1.5">
                 {items.map((p) => (
-                  <TarjetaCompacta key={p.clave} p={p} onAbrir={() => setAbierto(p.clave)} />
+                  <TarjetaCompacta key={p.clave} p={p} onAbrir={() => setAbierto(p.clave)} onVerReclamo={setTicketId} />
                 ))}
               </div>
             </div>
@@ -578,6 +590,15 @@ function Problemas({
           puedeEditar={puedeEditar}
           onCambio={onCambio}
           onClose={() => setAbierto(null)}
+        />
+      )}
+      {ticketId && (
+        <TicketDetail
+          ticketId={ticketId}
+          onClose={() => {
+            setTicketId(null);
+            onCambio();
+          }}
         />
       )}
     </>
@@ -654,17 +675,48 @@ function Arregladas({
 }
 
 /** Una alerta en dos líneas: quién, cuántos días, qué, y los últimos días. */
-function TarjetaCompacta({ p, onAbrir }: { p: SoporteProblema; onAbrir: () => void }) {
+function TarjetaCompacta({
+  p,
+  onAbrir,
+  onVerReclamo,
+}: {
+  p: SoporteProblema;
+  onAbrir: () => void;
+  onVerReclamo: (ticketId: string) => void;
+}) {
   const dias = diasDesde(p.desde);
   const frase = p.titulo || p.detalle.replace(/^[^:]{0,60}:\s*/, "").split(/(?<=\.)\s/)[0];
+  // div y no button: adentro va el botón del reclamo, y un botón no puede tener otro adentro.
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onAbrir}
-      className="block w-full rounded-lg bg-[var(--color-bg-app)] px-2.5 py-2 text-left hover:bg-[var(--color-bg-card-hover)]"
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onAbrir();
+        }
+      }}
+      className="block w-full cursor-pointer rounded-lg bg-[var(--color-bg-app)] px-2.5 py-2 text-left hover:bg-[var(--color-bg-card-hover)]"
     >
       <div className="flex items-center gap-2">
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--color-text-primary)]">{p.cliente}</span>
+        {p.grupo === "NO_COMUNICA" && <WifiOff className="h-3 w-3 shrink-0 text-amber-300" aria-label="No comunica" />}
+        {p.reclamo && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onVerReclamo(p.reclamo!.id);
+            }}
+            title={`Reclamo abierto: ${p.reclamo.titulo}`}
+            aria-label="Ver reclamo abierto"
+            className="inline-flex shrink-0 items-center rounded bg-sky-500/15 p-0.5 text-sky-400 hover:bg-sky-500/30"
+          >
+            <MessageSquare className="h-3 w-3" />
+          </button>
+        )}
         {p.avisadoCliente && <Send className="h-3 w-3 shrink-0 text-emerald-400" aria-label="Cliente avisado" />}
         {p.pausa && <span className="shrink-0 rounded bg-blue-500/15 px-1 text-[10px] text-blue-400">{p.pausa.motivo === "OBRA" ? "obra" : "silenciada"}</span>}
         <span className="shrink-0 text-xs font-semibold tabular-nums text-[var(--color-text-secondary)]">{dias === 0 ? "hoy" : `${dias} d`}</span>
@@ -683,7 +735,7 @@ function TarjetaCompacta({ p, onAbrir }: { p: SoporteProblema; onAbrir: () => vo
           </span>
         )}
       </div>
-    </button>
+    </div>
   );
 }
 
@@ -710,7 +762,7 @@ function DetalleProblema({
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <div
-        className={`w-full max-w-xl rounded-xl border ${G.borde} bg-[var(--color-bg-card)] p-5`}
+        className={`max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-xl border ${G.borde} bg-[var(--color-bg-card)] p-5`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
       >
