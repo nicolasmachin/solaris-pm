@@ -11,23 +11,29 @@ import type { OrigenLead } from "../types/leads.types";
 
 const publico = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:4000",
-  headers: { "Content-Type": "application/json" },
 });
 
-export type FranjaCargador = "MANANA" | "TARDE";
-export type EstadoReservaCargador = "RESERVADA" | "A_CONFIRMAR" | "CANCELADA";
+export type EstadoReservaCargador = "PENDIENTE" | "CONFIRMADA" | "A_CONFIRMAR" | "RECHAZADA" | "CANCELADA";
 
 export interface ConfigPublicaCargadores {
   activa: boolean;
-  franjas: Record<FranjaCargador, { label: string; horario: string }>;
   departamentos: string[];
   departamentosEnZona: string[];
   localidadesEnZona: Array<{ departamento: string; localidad: string }>;
+  /** Tope del video del recorrido, en MB. */
+  maxVideoMb: number;
 }
 
 export interface DiaDisponible {
   fecha: string;
-  franjas: Array<{ franja: FranjaCargador; libres: number }>;
+  franjas: FranjaLibre[];
+}
+
+export interface FranjaLibre {
+  id: string;
+  nombre: string;
+  horario: string;
+  libres: number;
 }
 
 export interface NuevaReservaCargador {
@@ -38,7 +44,7 @@ export interface NuevaReservaCargador {
   departamento: string;
   localidad: string;
   fecha?: string | null;
-  franja?: FranjaCargador | null;
+  franjaId?: string | null;
   tieneCargador: boolean;
   modeloCargador?: string | null;
   modeloAuto?: string | null;
@@ -58,25 +64,51 @@ export async function getDisponibilidadCargadores(): Promise<DiaDisponible[]> {
   return data.dias;
 }
 
-export async function crearReservaCargador(body: NuevaReservaCargador) {
+/**
+ * Manda el formulario y el video juntos (multipart). Los datos van primero:
+ * el server los lee antes de empezar a recibir el video.
+ */
+export async function crearReservaCargador(
+  body: NuevaReservaCargador,
+  video: File,
+  onProgress?: (percent: number) => void,
+) {
+  const form = new FormData();
+  form.append("datos", JSON.stringify(body));
+  form.append("video", video);
   const { data } = await publico.post<{
     ok: boolean;
     estado: EstadoReservaCargador;
     fecha: string | null;
-    franja: FranjaCargador | null;
-  }>("/api/publico/cargadores/reservas", body);
+    horario: string | null;
+  }>("/api/publico/cargadores/reservas", form, {
+    timeout: 0,
+    onUploadProgress: (e) => {
+      if (onProgress && e.total) onProgress(Math.round((e.loaded / e.total) * 100));
+    },
+  });
   return data;
 }
 
 // ── Gestión interna ────────────────────────────────────────────────────────
 
+export interface FranjaCargadorConfig {
+  /** Clave estable que guardan las reservas. */
+  id: string;
+  nombre: string;
+  /** 0 = domingo … 6 = sábado. */
+  dias: number[];
+  horario: string;
+  cupo: number;
+}
+
 export interface ConfigCargadores {
   activa: boolean;
-  dias: number[];
-  franjas: Record<FranjaCargador, { horario: string; cupo: number }>;
+  franjas: FranjaCargadorConfig[];
   anticipacionDias: number;
   horizonteDias: number;
-  teamId: string | null;
+  /** Fechas puntuales (YYYY-MM-DD) que no se ofrecen. */
+  diasBloqueados: string[];
   departamentosEnZona: string[];
   localidadesEnZona: Array<{ departamento: string; localidad: string }>;
   avisarA: string[];
@@ -93,20 +125,36 @@ export interface ReservaCargador {
   localidad: string;
   enZona: boolean;
   fecha: string | null;
-  franja: FranjaCargador | null;
+  franjaId: string | null;
+  horario: string | null;
   tieneCargador: boolean;
   modeloCargador: string | null;
   modeloAuto: string | null;
   notas: string | null;
   leadId: string | null;
   leadCode: string | null;
-  agendaEventoId: string | null;
+  videoId: string | null;
+  video: { id: string; processingStatus: "PENDING" | "PROCESSING" | "READY" | "FAILED"; durationSeconds: number | null } | null;
+  aprobadaEn: string | null;
+  rechazadaEn: string | null;
+  motivoRechazo: string | null;
   createdAt: string;
   canceladaEn: string | null;
 }
 
-export async function getConfigCargadores(): Promise<{ config: ConfigCargadores; diasLibres: number }> {
-  const { data } = await apiClient.get<{ config: ConfigCargadores; diasLibres: number }>("/api/cargadores/config");
+export interface EstadoGoogleCargadores {
+  estado: "NO_CONFIGURADO" | "CONECTADO" | "ERROR";
+  detalle?: string;
+}
+
+export async function getConfigCargadores(): Promise<{
+  config: ConfigCargadores;
+  diasLibres: number;
+  google: EstadoGoogleCargadores;
+}> {
+  const { data } = await apiClient.get<{ config: ConfigCargadores; diasLibres: number; google: EstadoGoogleCargadores }>(
+    "/api/cargadores/config",
+  );
   return data;
 }
 
@@ -115,11 +163,20 @@ export async function guardarConfigCargadores(config: ConfigCargadores): Promise
   return data.config;
 }
 
-export async function getReservasCargadores(canceladas: boolean): Promise<ReservaCargador[]> {
+/** `cerradas` suma las canceladas y las rechazadas. */
+export async function getReservasCargadores(cerradas: boolean): Promise<ReservaCargador[]> {
   const { data } = await apiClient.get<{ reservas: ReservaCargador[] }>("/api/cargadores/reservas", {
-    params: canceladas ? { canceladas: "1" } : undefined,
+    params: cerradas ? { cerradas: "1" } : undefined,
   });
   return data.reservas;
+}
+
+export async function aprobarReservaCargador(id: string): Promise<void> {
+  await apiClient.post(`/api/cargadores/reservas/${id}/aprobar`);
+}
+
+export async function rechazarReservaCargador(id: string, motivo: string | null): Promise<void> {
+  await apiClient.post(`/api/cargadores/reservas/${id}/rechazar`, { motivo });
 }
 
 export async function cancelarReservaCargador(id: string): Promise<void> {
@@ -137,7 +194,7 @@ export function describirFecha(iso: string): string {
   return `${DIAS[f.getUTCDay()]} ${d} de ${MESES[m - 1]}`;
 }
 
-export const FRANJA_LABEL: Record<FranjaCargador, string> = { MANANA: "Mañana", TARDE: "Tarde" };
+export const DIAS_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
 export function mayuscula(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);

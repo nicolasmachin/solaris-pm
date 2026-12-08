@@ -2,6 +2,18 @@
 
 ## v15.5
 
+### 8 de diciembre de 2026
+
+#### Agenda de cargadores: franjas a medida, video y aprobación
+
+- Los horarios de la agenda se arman como **franjas**, cada una con su nombre, sus días y su cupo. Por ejemplo, "Mañana" y "Tarde" los sábados y domingos, y "Después del trabajo" de **lunes a viernes de 17 a 20 h**. Se agregan y se quitan desde Admin → Agenda de cargadores.
+- Al pedir la instalación, el cliente tiene que **subir un video** del recorrido, desde el tablero hasta donde quiere el cargador. Sin video no se puede enviar el pedido.
+- El pedido ya **no queda confirmado solo**: entra como **"Para aprobar"**, el lugar queda guardado y al cliente le llega un mail diciendo que **recibimos la solicitud**.
+- En Admin → Agenda de cargadores se mira el video y se **aprueba** o se **rechaza**:
+  - Al **aprobar**, al cliente le llega el mail de **confirmación** con el día y el horario, y la instalación aparece en el **Calendario de obras** (🔌 Cargador eléctrico).
+  - Al **rechazar**, le llega un mail avisando, con el motivo si se escribió uno, y el lugar se libera.
+- Los pedidos de fuera de la zona también traen su video. Se coordinan por fuera y, si no se pueden hacer, se rechazan desde la misma pantalla.
+
 ### 6 de diciembre de 2026
 
 #### Soporte: la Mesa solo vigila plantas habilitadas
@@ -27,15 +39,25 @@
 
 ## v15.4
 
+### 28 de noviembre de 2026
+
+#### Agenda de cargadores: Google Calendar
+
+- La agenda de cargadores tiene su **propio calendario de Google**, "Cargadores Voltia". Cada reserva aparece ahí con el nombre, celular, dirección y datos del cliente, y si se cancela en Voltia PM desaparece sola.
+- Para **bloquear** basta con crear un evento en ese calendario: uno **de día entero** saca ese día de la página pública; uno **con hora** saca el horario que pisa (por ejemplo, algo de 15 a 16 h un sábado saca la tarde de ese sábado).
+- Borrar o mover en Google el evento de una reserva **no la cancela**: las reservas se cancelan desde Admin → Agenda de cargadores.
+- En esa pantalla se ve si el calendario está conectado.
+
 ### 27 de noviembre de 2026
 
 #### Agenda de cargadores de autos eléctricos
 
-- Hay una **página pública para agendar la instalación del cargador** del auto eléctrico, sin llamar ni escribir: el cliente elige el día y el horario (**mañana** o **tarde**), deja sus datos y le llega un mail con la reserva. Se le puede pasar el enlace por WhatsApp o desde la web de Voltia.
+- Hay una **página pública para agendar la instalación del cargador** del auto eléctrico, sin llamar ni escribir: el cliente elige el día en un **calendario** (en verde los días con lugar, en rojo los que no) y después el horario (**mañana** o **tarde**), deja sus datos y le llega un mail con la reserva. Se le puede pasar el enlace por WhatsApp o desde la web de Voltia.
 - En **Montevideo y la zona metropolitana** el cliente reserva directo. Si está **más lejos**, o ya no quedan lugares, deja su pedido y se le confirma la fecha después.
-- Por ahora se ofrecen **sábados y domingos**, con un lugar por la mañana y uno por la tarde. Los días que el equipo ya tiene una obra agendada **no se ofrecen**.
-- Cada reserva aparece sola en el **Calendario**, con el tipo nuevo **«Cargadores eléctricos»** (🔌), y crea el **lead en Ventas** con todo lo que contó el cliente.
-- En **Calendario → 🔌 Cargadores** se ven todas las reservas y los pedidos a confirmar, se puede **cancelar** una (libera el lugar), y se configura qué días y horarios se ofrecen, con cuántos días de anticipación, qué equipo instala, qué localidades entran en la zona y a qué mails avisar de cada reserva nueva.
+- Por ahora se ofrecen **sábados y domingos**, con un lugar por la mañana y uno por la tarde.
+- Cada reserva crea el **lead en Ventas** con todo lo que contó el cliente.
+- En **Admin → Agenda de cargadores** se ven todas las reservas y los pedidos a confirmar, se puede **cancelar** una (libera el lugar), y se configura qué días y horarios se ofrecen, con cuántos días de anticipación, qué **fechas puntuales se bloquean**, qué localidades entran en la zona y a qué mails avisar de cada reserva nueva.
+- Es una agenda **aparte del Calendario de obras**: las reservas no aparecen ahí y las obras no le sacan lugares. Si la cuadrilla no puede un fin de semana, se bloquea esa fecha en la configuración.
 
 ## v15.3
 

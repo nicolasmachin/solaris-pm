@@ -82,6 +82,12 @@ services:
       # Días no laborables sueltos (puentes), AAAA-MM-DD separados por coma.
       FERIADOS_EXTRA: ${FERIADOS_EXTRA:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Agenda de cargadores: calendario de Google donde se anotan las reservas
+      # y donde el equipo bloquea días o franjas. Sin las dos, la agenda anda
+      # igual pero sin calendario. CREDENTIALS = JSON de la clave de la cuenta
+      # de servicio, en base64 (`base64 -w0 clave.json`).
+      GOOGLE_CARGADORES_CALENDAR_ID: ${GOOGLE_CARGADORES_CALENDAR_ID:-}
+      GOOGLE_CARGADORES_CREDENTIALS: ${GOOGLE_CARGADORES_CREDENTIALS:-}
       # Notificaciones push (Web Push) a celulares y computadoras. Sin las dos
       # claves, Voltia PM no ofrece activar los avisos y no manda nada. Se
       # generan una vez con `npx web-push generate-vapid-keys`; si se cambian,

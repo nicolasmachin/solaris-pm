@@ -45,6 +45,7 @@ export const ADMIN_GROUPS: AdminSidebarGroup[] = [
       { tab: "plantillas-materiales", label: "Plantillas de materiales" },
       { tab: "cuentas", label: "Cuentas" },
       { tab: "tarifas-ute", label: "Tarifas UTE" },
+      { tab: "cargadores", label: "Agenda de cargadores" },
     ],
   },
   {

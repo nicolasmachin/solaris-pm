@@ -47,6 +47,7 @@ import { TabClientes } from "./AdminClientes";
 import { TabCostosFijos } from "./AdminCostosFijos";
 import { TabChecklistTemplates } from "./AdminChecklistTemplates";
 import { ProposalDefaultsPage } from "./admin/ProposalDefaultsPage";
+import { AgendaCargadores } from "./AgendaCargadores";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -3363,6 +3364,7 @@ export function Admin() {
           {activeTab === "plantillas-email" && <TabPlantillasEmail />}
           {activeTab === "avisos-automaticos" && <TabAvisosAutomaticos />}
           {activeTab === "tarifas-ute" && <TabTarifasUte />}
+          {activeTab === "cargadores" && <AgendaCargadores />}
           {activeTab === "proposal-defaults" && <ProposalDefaultsPage />}
         </div>
       </main>

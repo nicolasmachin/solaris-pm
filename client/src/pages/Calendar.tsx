@@ -1152,13 +1152,6 @@ export function Calendar() {
                 + Agendar otra cosa
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => navigate("/calendario/cargadores")}
-              className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-xs text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-card-hover)] hover:text-[var(--color-text-primary)]"
-            >
-              🔌 Cargadores
-            </button>
           </div>
         </div>
 

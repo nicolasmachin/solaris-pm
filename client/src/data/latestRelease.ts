@@ -103,11 +103,12 @@ const RELEASE_15_4: Release = {
     {
       title: "Agenda de cargadores de autos eléctricos",
       items: [
-        "Hay una página pública para que el cliente agende la instalación de su cargador: elige el día y el horario (mañana o tarde) y deja sus datos, sin llamar.",
+        "Hay una página pública para que el cliente agende la instalación de su cargador: elige el día en un calendario (en verde los días con lugar, en rojo los que no) y el horario (mañana o tarde) y deja sus datos, sin llamar.",
         "En Montevideo y la zona metropolitana reserva directo; si está más lejos, deja su pedido y se le confirma la fecha después.",
-        "Cada reserva aparece sola en el Calendario (tipo «Cargadores eléctricos») y crea el lead en Ventas.",
-        "En Calendario → 🔌 Cargadores se ven las reservas, se cancelan, y se configura qué días y horarios se ofrecen, la zona y a quién avisar.",
-        "Los días que el equipo ya tiene una obra no se ofrecen.",
+        "Cada reserva crea el lead en Ventas.",
+        "En Admin → Agenda de cargadores se ven las reservas, se cancelan, y se configura qué días y horarios se ofrecen, qué fechas se bloquean, la zona y a quién avisar.",
+        "Es una agenda aparte del Calendario de obras: las reservas no aparecen ahí y las obras no le sacan lugares.",
+        "Tiene su propio Google Calendar (\"Cargadores Voltia\"): cada reserva aparece ahí con los datos del cliente, y lo que se agenda a mano en ese calendario bloquea el día entero o el horario que pisa.",
       ],
     },
   ],
@@ -117,6 +118,15 @@ export const LATEST_RELEASE: Release = {
   version: "15.5",
   date: "6 de diciembre de 2026",
   sections: [
+    {
+      title: "Agenda de cargadores: franjas a medida, video y aprobación",
+      items: [
+        "Los horarios se arman como franjas con su nombre, sus días y su cupo (por ejemplo, de lunes a viernes de 17 a 20 h).",
+        "El cliente tiene que subir un video del recorrido, del tablero a donde quiere el cargador.",
+        "El pedido entra como \"Para aprobar\" y al cliente le llega un mail de solicitud recibida.",
+        "Al aprobarlo le llega la confirmación y la instalación aparece en el Calendario de obras; al rechazarlo, un mail avisando.",
+      ],
+    },
     {
       title: "Soporte: la Mesa solo vigila plantas habilitadas",
       items: [

@@ -225,125 +225,268 @@ Desarrollado pero **no exigido** ("lo que se viene"). En la pestaña
   las devoluciones. Si los vales se empiezan a usar en serio, hay que restar
   los INGRESO con referencia `VALE_DEVOLUCION`.
 
-## Agenda de cargadores de autos eléctricos (27-nov-2026)
+## Agenda de cargadores de autos eléctricos (27-nov-2026; aprobación y franjas desde el 8-dic-2026)
 
 ### Para qué existe
 
-El cliente agenda solo la instalación del cargador de su auto eléctrico, sin
+El cliente pide solo la instalación del cargador de su auto eléctrico, sin
 llamar, como en Calendly. Es un **piloto**: lo instala la **misma cuadrilla
-solar los fines de semana**, y si escala se amplía. En la zona metropolitana el
-cliente elige día y franja. Más lejos, deja el pedido y se le confirma la fecha.
+solar**, y si escala se amplía. En la zona metropolitana el cliente elige día y
+franja. Más lejos, deja el pedido y se le coordina la fecha.
+
+Desde el 8-dic-2026 el pedido **no queda confirmado solo**: el cliente sube un
+**video del recorrido** (del tablero a donde quiere el cargador) y alguien de
+Voltia lo **aprueba o lo rechaza**. Recién al aprobarlo se le confirma por mail
+y la instalación entra al **Calendario de obras**.
+
+La agenda **no lee** el Calendario de obras: las obras no le sacan lugares. Lo
+único que escribe ahí son las instalaciones **aprobadas** (decidido por Nicolás
+el 8-dic-2026; antes, desde el 27-nov, era una agenda totalmente aparte).
+
+Tiene además **su propio calendario de Google** ("Cargadores Voltia", en la
+cuenta de Workspace de nicolas@voltia.com.uy): cada instalación aprobada se
+anota ahí, y lo que el equipo agenda a mano en ese calendario le saca lugares a
+la página pública (decidido el 28-nov-2026).
 
 ### Cómo se usa
 
-- **Página pública** `/agendar-cargador` (`pages/AgendarCargador.tsx`), sin login.
-  El cliente indica el departamento y el barrio o la localidad. Elige el día y la
-  franja (mañana o tarde) y deja sus datos: nombre, celular, mail, dirección, si
-  ya tiene el cargador y cuál, el auto, notas y cómo nos conoció.
-- **Gestión interna** en **Calendario → 🔌 Cargadores** (`/calendario/cargadores`,
-  `pages/CalendarioCargadores.tsx`). Tiene dos partes:
-  - La **lista de reservas**: activas por defecto, con un tilde para ver las
-    canceladas. Cada una tiene un enlace a su lead y el botón **Cancelar**.
-  - La **configuración** de lo que se ofrece.
+- **Página pública** `/carga` (en producción, `app.voltia.com.uy/carga`) (`pages/AgendarCargador.tsx`), sin login.
+  1. El cliente indica el departamento y el barrio o la localidad.
+  2. En zona, elige el día en un calendario mensual (`CalendarioMes`, semana de
+     lunes a domingo): en verde los días con lugar, en rojo los demás de hoy en
+     adelante, apagados los pasados; se navega del mes actual al del último día
+     con lugar. Al tocar un día verde aparecen las franjas que le quedan ese día,
+     con su nombre y su horario.
+  3. Sube el **video del recorrido** (obligatorio, `accept="video/*"`: en el
+     celular deja grabarlo en el momento). El tope es `MAX_VIDEO_SIZE_MB`, que
+     la página conoce por la config pública y controla antes de subir.
+  4. Deja sus datos: nombre, celular, mail, dirección, si ya tiene el cargador y
+     cuál, el auto, notas y cómo nos conoció.
+  5. Al enviar, el botón muestra el porcentaje de subida del video. Al terminar
+     ve "¡Recibimos tu solicitud!", con el aviso de que **todavía no está
+     confirmada**.
+- La página pública **no tiene botón ni entrada de menú** en Voltia PM: se llega
+  solo por el enlace.
+- **Gestión interna** en **Admin → Agenda de cargadores** (`/admin?tab=cargadores`,
+  grupo "Configuración del negocio" de `AdminSidebar`; el componente es
+  `pages/AgendaCargadores.tsx`). No tiene entrada propia en el menú.
+  Tiene dos partes:
+  - La **lista de pedidos**: los abiertos por defecto (para aprobar,
+    confirmados y fuera de zona), con un tilde para ver también los rechazados
+    y cancelados. Cada uno tiene el enlace a su lead, el botón **Ver video**
+    (o "Procesando video…" mientras ffmpeg lo comprime) y, según el estado:
+    - **Para aprobar** (`PENDIENTE`): **Aprobar** y **Rechazar**.
+    - **Fuera de zona** (`A_CONFIRMAR`): **Rechazar**. No se aprueba desde acá:
+      no tiene fecha.
+    - **Confirmada**: **Cancelar**.
+    Rechazar pide un motivo opcional, que va en el mail al cliente.
+  - La **configuración** de lo que se ofrece:
+    - Las **franjas**: una lista libre, cada una con nombre, días de la semana,
+      horario (texto, ej. "17 a 20 h") y cupo. Se agregan con "+ Agregar
+      franja" y se quitan con "Quitar". Por ejemplo, "Mañana" y "Tarde" sábados
+      y domingos, y "Después del trabajo" de lunes a viernes de 17 a 20 h.
+    - Los **días bloqueados**: fechas sueltas, escritas como `12/12` o
+      `12/12/2026` y separadas por coma. Sin año, se toma la próxima vez que
+      llega esa fecha.
+    - Si el **calendario de Google** está conectado, sin conectar o configurado
+      pero sin contestar.
+- **Bloquear desde Google Calendar**: en el calendario "Cargadores Voltia" se
+  crea un evento cualquiera. Uno **de día entero** saca ese día de la página;
+  uno **con hora** saca las franjas con las que se superpone (por ejemplo, un
+  evento de 15 a 16 h un sábado saca la tarde de ese sábado), aunque les quedara
+  cupo. Tarda hasta un minuto y medio en verse (cache).
 - La web de Voltia (WordPress) todavía **no enlaza** a la página: queda pendiente
   armar esa landing.
 
 ### Cómo funciona
 
-- **Modelo** `ReservaCargador` (`reservas_cargador`), con estado `RESERVADA` /
-  `A_CONFIRMAR` / `CANCELADA`.
-  - `fecha` y `franja` van solo en las reservadas.
-  - `leadId` y `agendaEventoId` son ids sueltos, sin relación Prisma.
-  - Se guarda la IP de quien reservó.
+- **Modelo** `ReservaCargador` (`reservas_cargador`), con estado:
+  - `PENDIENTE`: en zona, con día y franja, esperando aprobación. **Ocupa lugar.**
+  - `CONFIRMADA`: aprobada. Ocupa lugar.
+  - `A_CONFIRMAR`: sin día (fuera de zona, o en zona sin lugares libres).
+  - `RECHAZADA` y `CANCELADA`: cerradas, no ocupan lugar.
+  - `fecha`, `franjaId` y `horario` van solo en las que tienen día. `horario` es
+    una **copia del texto** de la franja al momento de pedir: si después se
+    edita o se borra la franja, la reserva conserva lo que se le prometió.
+  - `leadId` y `videoId` son ids sueltos, sin relación Prisma, para que borrar
+    el lead o el video no arrastre la reserva.
+  - `agendaEventoId`: el evento del Calendario de obras (solo las aprobadas).
+  - `googleEventId`: el evento del calendario de Google (solo las aprobadas, si
+    está conectado).
+  - `aprobadaEn` / `aprobadaPorId`, `rechazadaEn` / `motivoRechazo`,
+    `canceladaEn`, y la IP de quien pidió.
+  - La migración `20261208120000_reserva_cargadores_aprobacion` pasó `RESERVADA`
+    a `CONFIRMADA` y la franja vieja (`MANANA` / `TARDE`, enum) a `franjaId`
+    `manana` / `tarde` con su horario.
 - **Configuración**: `Setting` `AGENDA_CARGADORES`, leída con `leerConfig()`, que
-  completa con `CONFIG_DEFAULT` lo que falte. Campos:
+  completa con `CONFIG_DEFAULT` lo que falte y convierte el formato viejo
+  (`convertirFormatoViejo()`: días globales + franjas fijas → lista de franjas).
+  Campos:
   - si está activa;
-  - días de la semana;
-  - horario y cupo de cada franja (cupo 0 = la franja no se ofrece);
+  - `franjas`: lista de `{ id, nombre, dias, horario, cupo }` (hasta 20, ids
+    únicos; `dias` 0 = domingo … 6 = sábado; cupo 0 = no se ofrece). El `id` lo
+    genera la pantalla y no cambia, porque es lo que guardan las reservas;
   - anticipación mínima y horizonte, en días;
-  - equipo (`teamId`);
+  - días bloqueados (`diasBloqueados`, fechas `YYYY-MM-DD`, hasta 200);
   - departamentos enteros en zona y localidades sueltas en zona;
   - mails a los que se avisa.
 - **Configuración por defecto**:
-  - sábado y domingo, 9 a 13 h y 14 a 18 h, un lugar en cada franja;
+  - franjas "Mañana" (9 a 13 h) y "Tarde" (14 a 18 h), sábado y domingo, un
+    lugar en cada una;
   - 3 días de anticipación y 45 de horizonte;
+  - sin días bloqueados;
   - en zona entran Montevideo entero y las localidades de Canelones y San José
-    del área metropolitana;
-  - sin equipo fijo.
+    del área metropolitana.
 - **Zona** (`estaEnZona()`): compara sin tildes ni mayúsculas. Montevideo entra
   entero. Fuera de los departamentos enteros, solo entran las localidades de la
   lista.
 - **Días libres** (`calcularDisponibilidad()`):
-  1. Toma los días configurados entre hoy + anticipación y hoy + horizonte, con
-     la fecha de Uruguay.
-  2. Saca los días en que el equipo ya tiene un tramo de obra
-     (`InstallationSegment`) o cualquier otro evento de agenda que no sea de
-     cargador (`diasOcupadosPorEquipo()`). **Sin equipo configurado, bloquea el
-     día si cualquier equipo tiene algo.**
-  3. A cada franja le descuenta las reservas `RESERVADA`.
-- **Reserva** (`crearReserva()`):
-  - **En zona, con día y franja**: abre una transacción con
-    `pg_advisory_xact_lock` por fecha, recalcula la disponibilidad y graba. Si
-    la franja ya no está libre, devuelve 409 `FRANJA_OCUPADA` y la página
-    vuelve a cargar los días.
-  - **En los demás casos** queda `A_CONFIRMAR`: fuera de zona, o en zona pero
-    sin lugares libres.
-  - Después de grabar:
-    1. Crea el **lead** con `crearLead()`, firmado por el primer ADMIN (el
-       mismo criterio que los avisos automáticos). Va con origen `OTRO` y el
-       detalle "Agenda web de cargadores", salvo que el cliente haya elegido
-       otro origen, y con los datos de la reserva en las notas.
-    2. Si hay día, crea el **evento** `CARGADOR_EV` en el calendario, con el
-       equipo configurado.
-    3. Manda el **mail al cliente** (`client_facing`) y el **aviso interno** a
-       los mails configurados.
-  - Si falla alguno de esos tres pasos, la reserva **igual queda grabada** y el
-    error solo va al log.
-- **Cancelar** (`cancelarReserva()`) borra el evento del calendario, lo que
-  libera el lugar. Marca la reserva `CANCELADA` y deja una entrada de auditoría
-  en el lead. **El lead no se toca**.
-- **Calendario**: el tipo `CARGADOR_EV` ("Cargadores eléctricos", 🔌, celeste
-  `#12B5CB`) se suma a los filtros con `VERSION_FILTROS = 3`. Así aparece
-  prendido también para quien ya tenía filtros guardados.
+  1. Recorre los días entre hoy + anticipación y hoy + horizonte, con la fecha
+     de Uruguay, y en cada uno ofrece las franjas que tienen ese día de la
+     semana.
+  2. Saca los días bloqueados.
+  3. A cada franja le descuenta las reservas `PENDIENTE` y `CONFIRMADA` de ese
+     día con su `franjaId`.
+  4. Saca las franjas que se superponen con algún evento del calendario de
+     Google (`tramosOcupados()` en `google-calendar.service.ts`), salvo los que
+     creó Voltia PM para sus reservas: esos llevan la propiedad privada
+     `voltiaReservaCargador` y se ignoran, porque la reserva ya descontó cupo.
+  5. Ordena las franjas del día por hora de inicio.
+  No mira obras, tramos de obra ni eventos del Calendario de obras.
+- **Horas de una franja** (`horasDeFranja()`): salen del texto del horario
+  ("9 a 13 h", "14:30 a 18"). Si el texto no se entiende, la franja se toma como
+  el día entero: cualquier evento ese día la saca, y el evento de Google se
+  crea de día entero. Uruguay no tiene horario de verano, así que se usa el
+  offset fijo `-03:00`.
+- **Calendario de Google** (`google-calendar.service.ts`), sin librerías de
+  Google: arma el JWT de la cuenta de servicio con `crypto` y llama a la API
+  REST de Calendar con el alcance `calendar.events`.
+  - Variables del server: `GOOGLE_CARGADORES_CALENDAR_ID` y
+    `GOOGLE_CARGADORES_CREDENTIALS` (el JSON de la clave de la cuenta de
+    servicio, en base64; también acepta el JSON tal cual). Están en los dos
+    compose. Sin las dos, todo lo de Google no hace nada.
+  - La lectura de eventos se guarda 90 segundos por rango de fechas. Al
+    grabar un pedido se consulta sin cache (`fresco`).
+  - Si Google falla o no contesta (8 s), la agenda sigue **sin** sus bloqueos
+    (solo log). Se prefirió eso a dejar la página sin días.
+- **Pedido** (`POST /api/publico/cargadores/reservas`, multipart):
+  - Primero el campo `datos` (el JSON del formulario) y después el archivo
+    `video`. En ese orden el server valida los datos **antes** de recibir el
+    video; si no sirven, descarta el stream sin guardarlo.
+  - El video se guarda con `saveProjectVideoUpload()` en
+    `storage/cargadores/videos/.tmp/` con el límite `MAX_VIDEO_SIZE_MB` por
+    ruta (no el global). Si se pasa del límite, se borra y se devuelve 400.
+  - `crearReserva()`:
+    - **En zona, con día y franja**: abre una transacción con
+      `pg_advisory_xact_lock` por fecha, recalcula la disponibilidad y graba
+      `PENDIENTE` con el `franjaId` y la copia del horario. Si la franja ya no
+      está libre, devuelve 409 `FRANJA_OCUPADA`, se borra el video y la página
+      vuelve a cargar los días. La transacción tiene 20 s de tope porque adentro
+      se consulta Google.
+    - **En los demás casos** queda `A_CONFIRMAR`.
+    - Después de grabar:
+      1. Crea el **lead** con `crearLead()`, firmado por el primer ADMIN (el
+         mismo criterio que los avisos automáticos). Va con origen `OTRO` y el
+         detalle "Agenda web de cargadores", salvo que el cliente haya elegido
+         otro origen, y con los datos del pedido en las notas.
+      2. Mueve el video a la carpeta del lead (`leads/<leadId>/videos/.tmp/`),
+         crea el `ProjectVideo` (tipo `VISITA`, "Recorrido del cargador (agenda
+         web)", colgado del lead) y lo encola para comprimir con ffmpeg. Queda
+         visible también en los videos del lead en Ventas.
+      3. Manda el mail al cliente ("Recibimos tu solicitud…", o el de "a
+         confirmar") y el aviso interno ("Cargador para aprobar: …") a los mails
+         configurados.
+    - Si falla alguno de esos pasos, el pedido **igual queda grabado** y el
+      error va al log. Si lo que falla es el lead, el video queda huérfano en
+      `storage/cargadores/videos/.tmp/`.
+    - **No se crea** evento en Google ni en el Calendario de obras al pedir.
+- **Aprobar** (`aprobarReserva()`, solo `PENDIENTE`):
+  1. Crea el evento del **Calendario de obras** con `crearAgendaEvento()`, tipo
+     `CARGADOR_EV` (🔌 "Cargador eléctrico"), título "Cargador: nombre ·
+     localidad (horario)", la fecha del pedido y los datos del cliente y el
+     código del lead en las notas.
+  2. Pasa a `CONFIRMADA` con `aprobadaEn`, `aprobadaPorId` y `agendaEventoId`.
+  3. Crea el evento en **Google** (`anotarEnGoogle()`), si está conectado.
+  4. Manda el mail de **confirmación** al cliente ("Confirmamos la instalación
+     de tu cargador", con día y horario).
+  5. Deja una entrada de auditoría en el lead.
+- **Rechazar** (`rechazarReserva()`, `PENDIENTE` o `A_CONFIRMAR`): pasa a
+  `RECHAZADA` con el motivo, lo que libera el lugar, manda el mail al cliente
+  (con el motivo si hay) y audita en el lead. El lead no se toca.
+- **Cancelar** (`cancelarReserva()`): marca `CANCELADA`, lo que libera el lugar,
+  borra el evento del Calendario de obras (`eliminarAgendaEvento()`) y el de
+  Google, y audita en el lead. **No le manda mail al cliente**: la cancelación se
+  habla con él. El lead no se toca.
+- Los mails al cliente salen de `mailCliente()`, que arma el texto según el
+  estado, y van como `client_facing`.
+- `GET /api/cargadores/config` devuelve además `google` (`estadoGoogle()`):
+  `NO_CONFIGURADO`, `CONECTADO` o `ERROR` con el detalle.
 
 ### Permisos
 
 | Endpoint | Permiso |
 |---|---|
-| `GET /api/publico/cargadores/config` | público |
+| `GET /api/publico/cargadores/config` | público (sin mails internos ni días bloqueados) |
 | `GET /api/publico/cargadores/disponibilidad` | público |
 | `POST /api/publico/cargadores/reservas` | público, con límite por IP (10 cada 10 minutos, `cargadores:<ip>`) y campo trampa `web` para bots |
-| `GET /api/cargadores/config`, `GET /api/cargadores/reservas` | OPERACIONES · VIEW |
-| `PUT /api/cargadores/config`, `POST /api/cargadores/reservas/:id/cancelar` | OPERACIONES · EDIT |
+| `GET /api/cargadores/config`, `GET /api/cargadores/reservas` (`?cerradas=1` suma rechazadas y canceladas) | OPERACIONES · VIEW |
+| `PUT /api/cargadores/config`, `POST /api/cargadores/reservas/:id/aprobar`, `…/rechazar`, `…/cancelar` | OPERACIONES · EDIT |
+| Ver el video (`POST /api/videos/:id/stream-token`) | OPERACIONES · VIEW o VENTAS · VIEW (la regla general de videos) |
 
-La pantalla interna pide OPERACIONES · VIEW, igual que el Calendario. Sin EDIT,
-la configuración se ve en solo lectura y no aparece el botón Cancelar.
+La pantalla interna vive en Admin, así que en la práctica solo la ven los
+administradores completos (`AdminRoute`: USUARIOS · VIEW). Los endpoints
+siguen pidiendo OPERACIONES (VIEW para leer, EDIT para el resto), que los
+administradores tienen; un gerente de Operaciones sin Admin tendría permiso en
+el backend pero no tiene pantalla. Sin EDIT, la configuración se ve en solo
+lectura y no aparecen los botones.
 
 ### Reglas y decisiones
 
+- **Nada queda confirmado sin que alguien de Voltia mire el video** (decidido
+  el 8-dic-2026). El pedido en zona **guarda el lugar** mientras espera, para
+  que no se lo pise otro cliente, pero el mail le dice al cliente que todavía no
+  está confirmado.
+- **El video es obligatorio**, también fuera de zona: sin el recorrido no se
+  puede presupuestar la instalación.
+- **Al Calendario de obras va solo lo aprobado.** Lo pendiente no se ve ahí para
+  no llenar el calendario de pedidos que pueden rechazarse.
+- **Las franjas son libres** (8-dic-2026): cada una con sus días. Así se puede
+  ofrecer, por ejemplo, de lunes a viernes de tarde sin abrir el fin de semana
+  entero en el mismo horario.
+- **La agenda no lee el Calendario de obras**: las obras no le sacan lugares. El
+  cruce con las obras solares se controla a mano: si la cuadrilla no puede un
+  día, se bloquea en el calendario de Google o en la configuración, o se
+  rechaza el pedido.
+- **Google manda en una sola dirección para bloquear.** Voltia PM escribe sus
+  instalaciones en Google y lee de Google lo que se cargó a mano; no al revés.
 - **Las rutas públicas nunca devuelven datos de otras reservas.** Solo devuelven
   los días con lugar y cuántos quedan por franja.
-- **La IP sale de `X-Forwarded-For`**, que pone Caddy. Sin eso, todas las
-  reservas compartirían la IP del proxy y el límite frenaría a todo el mundo.
+- **La IP sale de `X-Forwarded-For`**, que pone Caddy. Sin eso, todos los
+  pedidos compartirían la IP del proxy y el límite frenaría a todo el mundo.
 - **El campo trampa contesta "OK"** sin grabar nada, para no darle pistas al bot.
-- **Al bloquear un día, los otros cargadores no cuentan.** Los cargadores
-  consumen cupo de su franja, pero un evento de cargador no bloquea el día
-  entero. Cualquier otro evento o tramo de obra sí lo bloquea.
-- **La reserva no se confirma a mano.** `RESERVADA` ya es un compromiso con el
-  cliente: le llega el mail diciendo que lo esperamos ese día.
 
 ### Casos borde
 
-- Si se agenda una obra solar sobre un día que ya tiene cargadores reservados,
-  **nadie avisa**. Ese día deja de ofrecerse, pero la reserva hecha sigue en
-  pie. Hay que mirar el calendario.
-- Si se baja el cupo o se saca un día, las reservas que ya existen no se tocan.
-- Las reservas `A_CONFIRMAR` no tienen un botón para pasarlas a reservadas. Se
-  coordinan con el cliente desde el lead y, si se agendan, se cargan a mano como
-  evento del calendario.
-- En desarrollo no salen mails, salvo que esté `DEV_EMAIL_REDIRECT_TO`.
-- Si no hay ningún usuario ADMIN, la reserva queda sin lead y sin evento (solo
-  log).
+- **Los pedidos pendientes no vencen**: si nadie los aprueba ni los rechaza,
+  el lugar queda tomado aunque la fecha pase. Hay que revisar la lista.
+- Si se agenda una obra solar el mismo día que un pedido de cargador,
+  **nadie avisa**: la agenda no lee las obras. Una vez aprobado, el cargador se
+  ve en el Calendario de obras, pero el conflicto se detecta a ojo.
+- Bloquear una fecha **no cancela** los pedidos que ya tenía; solo deja de
+  ofrecerla. Lo mismo al bajar el cupo, quitar una franja o sacarle un día, o
+  al crear un evento en Google encima de un pedido.
+- **Borrar o mover en Google** (o en el Calendario de obras) el evento de una
+  instalación **no la cancela** ni libera el lugar. Se cancela desde Admin, y
+  eso borra los dos eventos.
+- Los pedidos `A_CONFIRMAR` no tienen botón para aprobarlos (no tienen día): se
+  coordinan con el cliente desde el lead y, si se hacen, se agendan a mano en el
+  calendario. Solo se pueden rechazar desde la pantalla.
+- Si se cambia el texto de una franja, los pedidos ya hechos y sus eventos
+  quedan con el horario viejo.
+- **Cancelar no manda mail**; rechazar sí. Quien cancela una confirmada tiene
+  que avisarle al cliente.
+- Las instalaciones aprobadas **antes de conectar** Google no tienen evento allí:
+  no se crean hacia atrás.
 
 ## Qué tiene que cubrir este capítulo
 

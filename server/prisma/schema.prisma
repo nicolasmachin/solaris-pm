@@ -2451,8 +2451,9 @@ enum TipoEventoAgenda {
   // reunión en obra, una capacitación). Por eso el título es obligatorio en este
   // tipo: "Otro" solo no le dice nada a quien mira el calendario.
   OTRO
-  // Instalación de un cargador de auto eléctrico. Los crea sola la agenda
-  // pública de cargadores (ReservaCargador); también se pueden cargar a mano.
+  // Instalación de un cargador de auto eléctrico. Lo crea sola la agenda
+  // pública de cargadores cuando Operaciones aprueba la reserva
+  // (ReservaCargador); también se puede cargar a mano.
   CARGADOR_EV
 }
 
@@ -2515,18 +2516,17 @@ model AgendaEventoDia {
 }
 
 // ─── Agenda pública de cargadores de autos eléctricos ───────────────────────
-// Lo que deja el cliente desde la página pública /agendar-cargador. En la zona
-// metropolitana elige día y franja (RESERVADA, con su evento en el calendario);
-// fuera de ella deja sus datos para que se le confirme disponibilidad
-// (A_CONFIRMAR, sin evento). Cada reserva crea además un lead en Ventas.
-enum FranjaCargador {
-  MANANA
-  TARDE
-}
-
+// Lo que deja el cliente desde la página pública /carga, siempre con un video
+// del recorrido. En la zona metropolitana elige día y franja: la reserva entra
+// PENDIENTE (ya ocupa el lugar) hasta que Operaciones la aprueba (CONFIRMADA,
+// con su evento en el Calendario de obras) o la rechaza (RECHAZADA, libera el
+// lugar). Fuera de la zona deja sus datos para que se le confirme
+// disponibilidad (A_CONFIRMAR, sin día). Cada reserva crea además un lead.
 enum EstadoReservaCargador {
-  RESERVADA
+  PENDIENTE
+  CONFIRMADA
   A_CONFIRMAR
+  RECHAZADA
   CANCELADA
 }
 
@@ -2542,9 +2542,13 @@ model ReservaCargador {
   localidad    String
   enZona       Boolean
 
-  // Solo en las RESERVADA. Las A_CONFIRMAR no tienen día todavía.
-  fecha  DateTime?       @db.Date
-  franja FranjaCargador?
+  // Solo con día elegido (PENDIENTE / CONFIRMADA). `franjaId` apunta a una
+  // franja de la configuración (AGENDA_CARGADORES); `horario` es copia del
+  // texto de la franja al reservar, para que la reserva se siga leyendo bien
+  // aunque después se edite o se borre la franja.
+  fecha    DateTime? @db.Date
+  franjaId String?
+  horario  String?
 
   tieneCargador  Boolean
   modeloCargador String?
@@ -2552,17 +2556,25 @@ model ReservaCargador {
   notas          String?
 
   // Ids sueltos, sin relación: la reserva es el registro de lo que pidió el
-  // cliente y no se quiere que borrar el lead o el evento la arrastre.
+  // cliente y no se quiere que borrar el lead, el video o el evento la arrastre.
   leadId         String?
+  videoId        String?
   agendaEventoId String?
+  // Evento en el calendario de Google de la agenda, si está conectado.
+  googleEventId  String?
 
   ip String?
+
+  aprobadaEn    DateTime? @db.Timestamptz(6)
+  aprobadaPorId String?
+  rechazadaEn   DateTime? @db.Timestamptz(6)
+  motivoRechazo String?
 
   createdAt   DateTime  @default(now()) @db.Timestamptz(6)
   updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
   canceladaEn DateTime? @db.Timestamptz(6)
 
-  @@index([fecha, franja])
+  @@index([fecha, franjaId])
   @@index([estado])
   @@map("reservas_cargador")
 }

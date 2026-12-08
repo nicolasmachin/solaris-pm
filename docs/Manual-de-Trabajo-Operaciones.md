@@ -1,6 +1,6 @@
 # Manual de trabajo de Operaciones
 
-**Voltia · Uruguay** · Versión 1.20 · del 06/12/26
+**Voltia · Uruguay** · Versión 1.21 · del 08/12/26
 
 > Este manual explica **cómo trabaja Operaciones**: el procedimiento (qué se hace, quién lo hace, en qué orden y en qué plazo), los lineamientos (las reglas y el criterio para los casos que no son de manual) y las herramientas de Voltia PM que se usan y cómo se usan.
 >
@@ -203,13 +203,18 @@ Si todo sigue el procedimiento, el gerente de Operaciones no tiene que inventar 
 
 ### Los cargadores de autos eléctricos
 
-Voltia también instala **cargadores de autos eléctricos** en la casa del cliente. Por ahora es una **prueba**: los instala **la misma cuadrilla de las obras solares, los fines de semana**, para no sacarle días a las obras. Si la demanda crece, se va a armar otra forma de trabajar.
+Voltia también instala **cargadores de autos eléctricos** en la casa del cliente. Por ahora es una **prueba**: los instala **la misma cuadrilla de las obras solares**, en los días y horarios que se abren para eso (por defecto, los fines de semana), para no sacarle días a las obras. Si la demanda crece, se va a armar otra forma de trabajar.
 
-El cliente **elige él mismo el día**, desde una página de Voltia en internet, sin llamar. Lo que reserva aparece solo en el calendario de Voltia PM, con un enchufe (🔌). El gerente de Operaciones:
+El cliente **pide él mismo el día**, desde una página de Voltia en internet, sin llamar. Al pedirlo tiene que subir un **video del recorrido**: desde dónde sale la conexión (el tablero) hasta dónde quiere el cargador. El pedido **no queda confirmado solo**: alguien de Voltia mira el video y lo **aprueba** o lo **rechaza**. Mientras tanto, el lugar queda guardado para ese cliente.
 
-- **Mira los cargadores del fin de semana** cuando coordina la semana con los capataces, igual que las obras.
-- **No agenda una obra solar encima de un cargador ya reservado.** Voltia PM deja de ofrecerle ese día a los clientes nuevos, pero no avisa si el cargador ya estaba reservado: hay que mirar el calendario antes de agendar.
-- **Si un cargador no se puede hacer el día reservado,** se avisa al cliente ese mismo día (regla 7 del PGT), se le ofrece otro y se cancela la reserva en Voltia PM para liberar el lugar.
+Los pedidos se ven en **Admin → Agenda de cargadores** de Voltia PM, que solo ve quien administra Voltia PM. Recién **cuando se aprueba**, la instalación aparece en el **Calendario de obras**, el día pedido. Lo que todavía no se aprobó no aparece ahí. Las obras del Calendario, en cambio, **no le sacan días** a la página de los cargadores. Por eso el gerente de Operaciones:
+
+- **Antes de aprobar un pedido, mira el video y el Calendario de obras** ese día: si la cuadrilla tiene obra o el trabajo no se puede hacer como está, lo rechaza.
+- **Mira los cargadores aprobados** cuando coordina la semana con los capataces, igual que las obras.
+- **Antes de agendar una obra solar en un día con cargadores, mira la agenda de cargadores.** Voltia PM no avisa si ese día ya hay un cargador pedido.
+- **Bloquea en la agenda de cargadores los días en que la cuadrilla no puede** (porque tiene obra, porque es feriado, porque no hay gente), así a los clientes no se les ofrece ese día. La forma más simple es crear un evento en el calendario de Google de los cargadores (se explica más abajo).
+- **No deja pedidos sin contestar.** Un pedido que nadie aprueba ni rechaza tiene el lugar tomado para siempre, aunque la fecha pase.
+- **Si un cargador aprobado no se puede hacer el día pedido,** se avisa al cliente ese mismo día (regla 7 del PGT), se le ofrece otro y se cancela en Voltia PM para liberar el lugar.
 
 Los pedidos de clientes **lejos de Montevideo** no traen día: el cliente deja sus datos y se le confirma la fecha después. Esos los coordina el asesor que toma el lead, con el gerente de Operaciones.
 
@@ -440,20 +445,31 @@ Se abre tocando una tarjeta del recorrido. Tiene:
 
 ### La agenda de cargadores
 
-Se entra desde el **Calendario**, con el botón **🔌 Cargadores**. Tiene dos partes:
+Se entra desde **Admin → Agenda de cargadores** (Admin es la parte de Voltia PM donde se configura el sistema, y solo la ven quienes lo administran). La página que ve el cliente no tiene botón en Voltia PM: se llega solo con el enlace. Tiene dos partes:
 
-- **Reservas:** todas las que dejaron los clientes, con su estado. **Reservada** quiere decir que el cliente eligió día y horario, y ya recibió el mail diciendo que lo esperamos. **A confirmar** quiere decir que está lejos o que no quedaban lugares, así que hay que coordinarle la fecha. De cada una se ve el cliente, el celular, la dirección, si ya tiene el cargador y qué auto tiene. El enlace lleva a su lead en Ventas. **Cancelar** saca la reserva del calendario y libera el lugar. Voltia PM no le avisa al cliente que se canceló: se le avisa por WhatsApp. Con **Ver canceladas** se ven también las anuladas.
+- **Pedidos:** los que dejaron los clientes, con su estado:
+  - **Para aprobar**: el cliente eligió día y horario, y recibió un mail diciendo que se recibió su solicitud y que todavía no está confirmada. Tiene los botones **Aprobar** y **Rechazar**.
+  - **Confirmada**: ya se aprobó. Al aprobar, al cliente le llega el mail de confirmación con el día y el horario, y la instalación entra al Calendario de obras. Tiene el botón **Cancelar**.
+  - **Fuera de zona: coordinar fecha**: el cliente está lejos o no quedaban lugares, así que no tiene día. Se le coordina la fecha desde su lead y, si se hace, se agenda a mano en el Calendario de obras. Desde esta pantalla solo se puede **Rechazar**.
+
+  De cada pedido se ve el cliente, el celular, la dirección, si ya tiene el cargador, qué auto tiene y el enlace a su lead en Ventas. Con **Ver video** se mira el recorrido que subió (unos minutos después de que llega, mientras Voltia PM lo prepara, dice «Procesando video…»).
+
+  **Rechazar** pide un motivo, que no es obligatorio: si se escribe, va en el mail que le llega al cliente avisándole que no se puede hacer. **Cancelar** anula una instalación ya confirmada, libera el lugar y la saca del Calendario de obras, pero **Voltia PM no le avisa al cliente**: se le avisa por WhatsApp. Con **Ver rechazadas y canceladas** se ven también las cerradas.
 - **Configuración:** lo que la página le ofrece al cliente. Sirve para elegir:
-  - qué días de la semana se ofrecen (hoy, sábado y domingo);
-  - el horario de la mañana y de la tarde, y cuántos cargadores entran en cada uno (con 0, ese horario no se ofrece);
-  - con cuántos días de anticipación mínima se puede reservar, y hasta cuántos días adelante;
-  - qué equipo instala;
+  - las **franjas**: cada una con un nombre, los días de la semana en que se ofrece, el horario y cuántos cargadores entran (con 0, no se ofrece). Se agregan y se quitan libremente. Por ejemplo, «Mañana» y «Tarde» los sábados y domingos, y «Después del trabajo» de lunes a viernes de 17 a 20 h. Cambiar el horario de una franja no cambia los pedidos que ya se hicieron;
+  - con cuántos días de anticipación mínima se puede pedir, y hasta cuántos días adelante;
+  - qué **días bloqueados** no se ofrecen: fechas sueltas, escritas como día/mes y separadas por coma (por ejemplo, «12/12, 19/12»). Bloquear un día no cancela los pedidos que ya tenía: esos hay que moverlos a mano;
   - qué localidades se consideran zona metropolitana;
-  - a qué mails llega el aviso de cada reserva nueva.
+  - a qué mails llega el aviso de cada pedido nuevo.
 
-  Con **Tomar reservas** apagado, la página le dice al cliente que por ahora no se toman reservas. Solo el gerente de Operaciones cambia la configuración.
+  Con **Tomar reservas** apagado, la página le dice al cliente que por ahora no se toman reservas. La configuración la cambia quien administra Voltia PM. Ahí mismo se ve si el calendario de Google está conectado.
 
-Los días en que el equipo ya tiene una obra o cualquier otro evento agendado no se le ofrecen al cliente.
+**El calendario de Google de los cargadores.** Además de la pantalla de Voltia PM, la agenda tiene un calendario propio en Google Calendar, llamado **«Cargadores Voltia»**. Se puede compartir con quien lo necesite (por ejemplo, el gerente de Operaciones o los capataces), aunque no entre a Admin: lo ven en el Google Calendar del celular, junto con su propio calendario.
+
+- **Cada instalación aprobada aparece sola** en ese calendario, el día y en el horario pedidos, con el nombre, el celular, la dirección, si tiene el cargador y qué auto. Los pedidos sin aprobar no aparecen. Si se cancela en Voltia PM, el evento desaparece.
+- **Para bloquear, se crea un evento** en ese calendario, con cualquier título (por ejemplo, «Sin cuadrilla»). Si el evento es **de día entero**, ese día deja de ofrecerse. Si tiene **hora**, deja de ofrecerse el horario que pisa: un evento de 15 a 16 un sábado saca la tarde de ese sábado. Al borrar el evento, el lugar vuelve a ofrecerse. Tarda uno o dos minutos en verse en la página.
+- **Las instalaciones no se cancelan ni se cambian desde Google** (ni desde el Calendario de obras). Borrar o mover su evento no la anula: sigue en pie y el lugar sigue ocupado. Se cancela siempre desde Admin → Agenda de cargadores.
+- Si se crea un evento encima de un pedido que ya existe, el pedido no se cancela: hay que moverlo a mano, igual que con los días bloqueados.
 
 ### Las fotos de obra
 
@@ -1151,8 +1167,10 @@ No se manda a obra sin preguntar: se consulta con Ingeniería si sirve.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.21 | 8 de diciembre de 2026 | Los pedidos de cargadores se aprueban: el cliente sube un video del recorrido, alguien de Voltia lo aprueba o lo rechaza, y recién aprobado se le confirma por mail y entra al Calendario de obras. Las franjas horarias se arman libremente, cada una con sus días (por ejemplo, de lunes a viernes de tarde). |
 | 1.20 | 6 de diciembre de 2026 | La mesa de Soporte vigila solo las plantas ya habilitadas por UTE: las que están en trámite, con la llave baja, no aparecen como problema. |
-| 1.18 | 27 de noviembre de 2026 | Se agregan los cargadores de autos eléctricos: una prueba con la misma cuadrilla solar los fines de semana. El cliente reserva el día desde una página de Voltia y aparece solo en el calendario. Se explica qué mira el gerente de Operaciones y cómo se usa la agenda de cargadores. |
+| 1.19 | 28 de noviembre de 2026 | La agenda de cargadores tiene su propio calendario de Google: cada reserva aparece ahí, y se bloquean días u horarios creando un evento. Se explica qué se puede hacer desde Google y qué no. |
+| 1.18 | 27 de noviembre de 2026 | Se agregan los cargadores de autos eléctricos: una prueba con la misma cuadrilla solar los fines de semana. El cliente reserva el día desde una página de Voltia, en una agenda de cargadores aparte del Calendario de obras. Se explica qué mira el gerente de Operaciones, cómo se bloquean los fines de semana en que la cuadrilla no puede y cómo se usa la agenda de cargadores. |
 | 1.17 | 21 de noviembre de 2026 | Las horas extra y las faltas de la gente de Operaciones se pagan a mes vencido. El gerente de Operaciones se las carga a Finanzas antes del día 10 del mes siguiente. |
 | 1.16 | 19 de noviembre de 2026 | El proyecto muestra la ubicación GPS de la obra, debajo de la dirección, y la abre con un toque en Google Maps o en Waze para ir a instalar o a soporte. Si falta, se carga a mano. |
 | 1.15 | 19 de noviembre de 2026 | Se corrige: el proyecto no se crea solo al ganar el lead, lo crea el asesor con «Crear proyecto desde lead». Desde el chat de Claude se puede crear un proyecto desde cero; antes avisa si ya hay un proyecto o un lead con ese nombre y lo crea cuando se confirma. |

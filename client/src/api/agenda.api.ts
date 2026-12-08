@@ -47,7 +47,7 @@ export const TIPO_CALENDARIO_META: Record<
   // Comodín. El rosa es el único tono que no se confunde con los otros cuatro ni
   // con el gris de "completado" en una barra de 3 px.
   OTRO: { label: "Otros", corto: "Otro", color: "#D9568C", icono: "📌" },
-  // Instalaciones de cargadores de autos eléctricos (agenda pública /agendar-cargador).
+  // Instalaciones de cargadores de autos eléctricos (agenda pública /carga, al aprobarse).
   CARGADOR_EV: { label: "Cargadores eléctricos", corto: "Cargador", color: "#12B5CB", icono: "🔌" },
 };
 

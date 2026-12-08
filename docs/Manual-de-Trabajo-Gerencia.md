@@ -1,6 +1,6 @@
 # Manual de trabajo de Gerencia
 
-**Voltia · Uruguay** · Versión 0.38 — 27 de noviembre de 2026 · *en armado*
+**Voltia · Uruguay** · Versión 0.40 — 8 de diciembre de 2026 · *en armado*
 
 > Este manual reúne **los criterios y las decisiones estratégicas** de Voltia: qué
 > se decidió, por qué, y cómo se aplica cuando aparece un caso nuevo. No es un
@@ -1220,20 +1220,56 @@ cliente como **prueba**, con **la misma cuadrilla de las obras solares, los
 fines de semana**. El cliente agenda solo la instalación desde una página de
 Voltia, sin llamar:
 
-- En **Montevideo y la zona metropolitana** elige el día y el horario, y queda
-  reservado.
+- En **Montevideo y la zona metropolitana** elige el día y el horario (desde
+  el 8 de diciembre de 2026, queda pendiente de aprobación; ver más abajo).
 - **Más lejos**, deja su pedido y se le confirma la fecha después.
 
-Los días en que la cuadrilla ya tiene obra no se ofrecen. Rige desde el 27 de
-noviembre de 2026.
+La agenda de cargadores **no lee el Calendario de obras**: las obras no le
+sacan días. Los días en que la cuadrilla no puede, Operaciones los bloquea a
+mano en la agenda de cargadores. Rige desde el 27 de noviembre de 2026.
+
+Desde el 28 de noviembre de 2026 la agenda de cargadores tiene **su propio
+calendario de Google** («Cargadores Voltia», en la cuenta de Workspace de
+Voltia): cada reserva se anota ahí sola, y para bloquear un día o un horario
+alcanza con crear un evento en ese calendario. **Por qué:** es la herramienta que el equipo ya usa en el
+celular, se comparte con quien haga falta sin darle acceso a Admin, y bloquear
+pasa a ser tan simple como anotar algo en el calendario. Las reservas, en
+cambio, se cancelan solo desde Voltia PM, para que el lugar se libere y el lead
+quede al tanto.
 
 **Por qué.** Sirve para ver si hay demanda sin sumar gente ni sacarle días a las
 obras solares. Si la prueba escala, se amplía (otra cuadrilla, días de semana).
 Que el cliente agende solo sigue la regla de no exigir llamadas, y le ahorra al
-asesor coordinar una agenda que Voltia PM ya conoce.
+asesor coordinar la fecha. La agenda va separada porque es pública: lo que ve el
+cliente no tiene que depender del calendario interno de las obras solares, ni
+mezclarse con él. El costo es que el cruce entre las dos lo controla Operaciones
+a mano.
 
-**A qué manuales afecta:** Operaciones (la cuadrilla y el calendario) y Ventas
-(los pedidos entran como leads).
+**Desde el 8 de diciembre de 2026, nada se confirma sin aprobación.**
+
+- El cliente **sube un video obligatorio** del recorrido, desde dónde sale la
+  conexión hasta dónde quiere el cargador, también si está lejos.
+- El pedido queda **para aprobar**: guarda el lugar, y el cliente recibe un mail
+  diciendo que se recibió su solicitud y que todavía no está confirmada.
+- Alguien de Voltia mira el video y **aprueba o rechaza**. Al aprobar, el
+  cliente recibe la confirmación para el día y el horario que pidió, y la
+  instalación entra al **Calendario de obras**. Al rechazar, recibe un mail
+  avisándole, con el motivo si se escribe.
+- Los horarios dejan de ser fijos (mañana y tarde del fin de semana): se arman
+  **franjas a medida**, cada una con sus días, por ejemplo de lunes a viernes
+  de 17 a 20 h.
+
+**Por qué:** sin ver el lugar no se sabe si la instalación se puede hacer en
+una franja ni cuánto cuesta; confirmar a ciegas obligaba a cancelar después. El
+lugar se guarda mientras se decide para que no se lo pise otro cliente. Lo
+aprobado va al Calendario de obras porque es trabajo de la cuadrilla y se tiene
+que ver junto a las obras; lo pendiente no, para no llenarlo de pedidos que
+pueden rechazarse. Las franjas libres permiten probar días de semana sin abrir
+el fin de semana entero. El costo: un pedido que nadie contesta tiene el lugar
+tomado, así que alguien tiene que revisar la lista.
+
+**A qué manuales afecta:** Operaciones (la cuadrilla, la aprobación y la agenda
+de cargadores) y Ventas (los pedidos entran como leads, con el video).
 
 ## 4 · Cómo se toman y se comunican las decisiones
 
@@ -1264,7 +1300,9 @@ decisión vigente.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
-| 0.38 | 27 de noviembre de 2026 | Se registra la prueba de los cargadores de autos eléctricos: la misma cuadrilla solar los fines de semana, y el cliente agenda solo desde una página de Voltia (reserva directa en la zona metropolitana; más lejos, a confirmar). |
+| 0.40 | 8 de diciembre de 2026 | Los cargadores pasan a necesitar aprobación: video obligatorio del recorrido, mail al pedir y al aprobar o rechazar, y lo aprobado entra al Calendario de obras. Los horarios se arman en franjas a medida. |
+| 0.39 | 28 de noviembre de 2026 | La agenda de cargadores suma su propio calendario de Google: ahí se ven las reservas y se bloquean días u horarios. |
+| 0.38 | 27 de noviembre de 2026 | Se registra la prueba de los cargadores de autos eléctricos: la misma cuadrilla solar los fines de semana, y el cliente agenda solo desde una página de Voltia (reserva directa en la zona metropolitana; más lejos, a confirmar), en una agenda aparte del Calendario de obras. |
 | 0.37 | 23 de noviembre de 2026 | Una venta sin factura marcada se puede facturar igual: Finanzas la ve en su lista, después de las que sí la piden. |
 | 0.36 | 21 de noviembre de 2026 | En el asistente del primer mensaje de WhatsApp: el speech va siempre completo con el precio estimado, porque es lo que filtra antes de cotizar, y nunca deriva a otro asesor. |
 | 0.35 | 21 de noviembre de 2026 | Se registran tres decisiones: el área pasa a llamarse Administración y Finanzas, con la contadora de la empresa como responsable y todos los objetivos financieros a su cargo; el reclamo de las cuotas vencidas ya lo hace Finanzas; y las horas extra y las faltas se pagan a mes vencido, cargadas por cada gerente antes del día 10. Donde decía «el contador», ahora dice «la contadora». |

@@ -34,6 +34,12 @@ services:
       # API key del modelo Claude (Anthropic). Se lee del .env del host
       # (raíz del repo) — agregar `ANTHROPIC_API_KEY=sk-ant-...` ahí.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Agenda de cargadores: calendario de Google donde se anotan las reservas
+      # y donde el equipo bloquea días o franjas. Sin las dos, la agenda anda
+      # igual pero sin calendario. CREDENTIALS = JSON de la clave de la cuenta
+      # de servicio, en base64 (`base64 -w0 clave.json`).
+      GOOGLE_CARGADORES_CALENDAR_ID: ${GOOGLE_CARGADORES_CALENDAR_ID:-}
+      GOOGLE_CARGADORES_CREDENTIALS: ${GOOGLE_CARGADORES_CREDENTIALS:-}
       # Marketing → Instagram: conexión con el contestador (conector de indicadores).
       INSTAGRAM_CONECTOR_URL: ${INSTAGRAM_CONECTOR_URL:-}
       INSTAGRAM_CONECTOR_SECRETO: ${INSTAGRAM_CONECTOR_SECRETO:-}
