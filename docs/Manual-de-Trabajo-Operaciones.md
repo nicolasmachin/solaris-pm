@@ -456,7 +456,7 @@ Se entra desde **Admin → Agenda de cargadores** (Admin es la parte de Voltia P
 
   **Rechazar** pide un motivo, que no es obligatorio: si se escribe, va en el mail que le llega al cliente avisándole que no se puede hacer. **Cancelar** anula una instalación ya confirmada, libera el lugar y la saca del Calendario de obras, pero **Voltia PM no le avisa al cliente**: se le avisa por WhatsApp. Con **Ver rechazadas y canceladas** se ven también las cerradas.
 - **Configuración:** lo que la página le ofrece al cliente. Sirve para elegir:
-  - las **franjas**: cada una con un nombre, los días de la semana en que se ofrece, el horario y cuántos cargadores entran (con 0, no se ofrece). Se agregan y se quitan libremente. Por ejemplo, «Mañana» y «Tarde» los sábados y domingos, y «Después del trabajo» de lunes a viernes de 17 a 20 h. Cambiar el horario de una franja no cambia los pedidos que ya se hicieron;
+  - las **franjas**: cada una con su horario, los días de la semana en que se ofrece y cuántos cargadores entran (con 0, no se ofrece). El cliente ve solo el horario. Se agregan y se quitan libremente. Por ejemplo, de 9 a 13 h y de 14 a 18 h los sábados y domingos, y de 17 a 20 h de lunes a viernes. Cambiar el horario de una franja no cambia los pedidos que ya se hicieron;
   - con cuántos días de anticipación mínima se puede pedir, y hasta cuántos días adelante;
   - qué **días bloqueados** no se ofrecen: fechas sueltas, escritas como día/mes y separadas por coma (por ejemplo, «12/12, 19/12»). Bloquear un día no cancela los pedidos que ya tenía: esos hay que moverlos a mano;
   - qué localidades se consideran zona metropolitana;

@@ -300,7 +300,7 @@ function ConfigPanel({ puedeEditar }: { puedeEditar: boolean }) {
           ...prev,
           franjas: [
             ...prev.franjas,
-            { id: crypto.randomUUID().slice(0, 8), nombre: "", dias: [1, 2, 3, 4, 5], horario: "", cupo: 1 },
+            { id: crypto.randomUUID().slice(0, 8), dias: [1, 2, 3, 4, 5], horario: "", cupo: 1 },
           ],
         },
     );
@@ -329,8 +329,8 @@ function ConfigPanel({ puedeEditar }: { puedeEditar: boolean }) {
       .map((s) => s.trim())
       .filter(Boolean)
       .map(aIso);
-    if (c.franjas.some((f) => !f.nombre.trim() || !f.horario.trim())) {
-      toast.error("Cada franja necesita un nombre y un horario");
+    if (c.franjas.some((f) => !f.horario.trim())) {
+      toast.error("Cada franja necesita un horario");
       return;
     }
     if (diasBloqueados.some((d) => !d)) {
@@ -368,14 +368,7 @@ function ConfigPanel({ puedeEditar }: { puedeEditar: boolean }) {
                   <input
                     className={`${inputCls} w-40`}
                     disabled={dis}
-                    placeholder="Nombre (ej. Tarde)"
-                    value={f.nombre}
-                    onChange={(e) => setFranja(i, { nombre: e.target.value })}
-                  />
-                  <input
-                    className={`${inputCls} w-32`}
-                    disabled={dis}
-                    placeholder="ej. 17 a 20 h"
+                    placeholder="Horario (ej. 17 a 20 h)"
                     value={f.horario}
                     onChange={(e) => setFranja(i, { horario: e.target.value })}
                   />

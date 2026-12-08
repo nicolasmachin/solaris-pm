@@ -58,11 +58,10 @@ import {
 const franjaConfigSchema = z.object({
   /** Clave estable: las reservas la guardan. Se genera al crear la franja. */
   id: z.string().trim().min(1).max(40),
-  /** Nombre que ve el cliente, p. ej. "Mañana" o "Tarde de semana". */
-  nombre: z.string().trim().min(1).max(40),
   /** Días de la semana en que se ofrece (0 = domingo … 6 = sábado). */
   dias: z.array(z.number().int().min(0).max(6)).max(7),
-  /** Texto del horario, p. ej. "9 a 13 h". Se lee para cruzarlo con Google. */
+  /** Texto del horario, p. ej. "9 a 13 h": es lo que ve el cliente y se lee para cruzarlo con Google.
+   *  (Hasta el 8-dic las franjas tenían además un nombre; las guardadas así lo traen y zod lo descarta.) */
   horario: z.string().trim().min(1).max(40),
   /** Instalaciones que entran en la franja cada día. 0 = no se ofrece. */
   cupo: z.number().int().min(0).max(10),
@@ -99,8 +98,8 @@ export type ConfigCargadores = z.infer<typeof configSchema>;
 export const CONFIG_DEFAULT: ConfigCargadores = {
   activa: true,
   franjas: [
-    { id: "manana", nombre: "Mañana", dias: [6, 0], horario: "9 a 13 h", cupo: 1 },
-    { id: "tarde", nombre: "Tarde", dias: [6, 0], horario: "14 a 18 h", cupo: 1 },
+    { id: "manana", dias: [6, 0], horario: "9 a 13 h", cupo: 1 },
+    { id: "tarde", dias: [6, 0], horario: "14 a 18 h", cupo: 1 },
   ],
   anticipacionDias: 3,
   horizonteDias: 45,
@@ -165,11 +164,11 @@ function convertirFormatoViejo(raw: Record<string, unknown>): Record<string, unk
   return {
     ...resto,
     franjas: [
-      ["MANANA", "manana", "Mañana"],
-      ["TARDE", "tarde", "Tarde"],
+      ["MANANA", "manana"],
+      ["TARDE", "tarde"],
     ]
       .filter(([k]) => franjas[k])
-      .map(([k, id, nombre]) => ({ id, nombre, dias, horario: franjas[k].horario, cupo: franjas[k].cupo })),
+      .map(([k, id]) => ({ id, dias, horario: franjas[k].horario, cupo: franjas[k].cupo })),
   };
 }
 
@@ -217,7 +216,7 @@ export function estaEnZona(c: ConfigCargadores, departamento: string, localidad:
 
 export interface DiaDisponible {
   fecha: string;
-  franjas: Array<{ id: string; nombre: string; horario: string; libres: number }>;
+  franjas: Array<{ id: string; horario: string; libres: number }>;
 }
 
 /** Estados que ocupan lugar: la pendiente también, para que no se reserve dos veces mientras se revisa. */
@@ -271,7 +270,7 @@ export async function calcularDisponibilidad(
     if (bloqueados.has(iso)) continue;
     const franjas = franjasActivas
       .filter((f) => f.dias.includes(d.getUTCDay()))
-      .map((f) => ({ id: f.id, nombre: f.nombre, horario: f.horario, libres: f.cupo - (usados.get(`${iso}|${f.id}`) ?? 0) }))
+      .map((f) => ({ id: f.id, horario: f.horario, libres: f.cupo - (usados.get(`${iso}|${f.id}`) ?? 0) }))
       .filter((f) => f.libres > 0)
       .filter((f) => !seSuperpone(limitesFranja(iso, f.horario), ocupadoGoogle))
       .sort((a, b) => (horasDeFranja(a.horario)?.inicio ?? "").localeCompare(horasDeFranja(b.horario)?.inicio ?? ""));

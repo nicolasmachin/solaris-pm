@@ -310,8 +310,7 @@ function Formulario({
                             : "border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-accent)]"
                         }`}
                       >
-                        {f.nombre}
-                        <span className="block text-xs text-[var(--color-text-muted)]">{f.horario}</span>
+                        {f.horario}
                       </button>
                     ))}
                   </div>

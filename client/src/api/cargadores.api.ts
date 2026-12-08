@@ -31,7 +31,6 @@ export interface DiaDisponible {
 
 export interface FranjaLibre {
   id: string;
-  nombre: string;
   horario: string;
   libres: number;
 }
@@ -95,7 +94,6 @@ export async function crearReservaCargador(
 export interface FranjaCargadorConfig {
   /** Clave estable que guardan las reservas. */
   id: string;
-  nombre: string;
   /** 0 = domingo … 6 = sábado. */
   dias: number[];
   horario: string;

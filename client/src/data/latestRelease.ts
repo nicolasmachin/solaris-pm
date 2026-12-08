@@ -121,7 +121,7 @@ export const LATEST_RELEASE: Release = {
     {
       title: "Agenda de cargadores: franjas a medida, video y aprobación",
       items: [
-        "Los horarios se arman como franjas con su nombre, sus días y su cupo (por ejemplo, de lunes a viernes de 17 a 20 h).",
+        "Los horarios se arman como franjas con su horario, sus días y su cupo (por ejemplo, de lunes a viernes de 17 a 20 h).",
         "El cliente tiene que subir un video del recorrido, del tablero a donde quiere el cargador.",
         "El pedido entra como \"Para aprobar\" y al cliente le llega un mail de solicitud recibida.",
         "Al aprobarlo le llega la confirmación y la instalación aparece en el Calendario de obras; al rechazarlo, un mail avisando.",

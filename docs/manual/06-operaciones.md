@@ -281,10 +281,11 @@ la página pública (decidido el 28-nov-2026).
     - **Confirmada**: **Cancelar**.
     Rechazar pide un motivo opcional, que va en el mail al cliente.
   - La **configuración** de lo que se ofrece:
-    - Las **franjas**: una lista libre, cada una con nombre, días de la semana,
-      horario (texto, ej. "17 a 20 h") y cupo. Se agregan con "+ Agregar
-      franja" y se quitan con "Quitar". Por ejemplo, "Mañana" y "Tarde" sábados
-      y domingos, y "Después del trabajo" de lunes a viernes de 17 a 20 h.
+    - Las **franjas**: una lista libre, cada una con horario (texto, ej. "17 a
+      20 h"), días de la semana y cupo. No tienen nombre: el cliente ve solo el
+      horario. Se agregan con "+ Agregar franja" y se quitan con "Quitar". Por
+      ejemplo, 9 a 13 h y 14 a 18 h sábados y domingos, y 17 a 20 h de lunes a
+      viernes.
     - Los **días bloqueados**: fechas sueltas, escritas como `12/12` o
       `12/12/2026` y separadas por coma. Sin año, se toma la próxima vez que
       llega esa fecha.
@@ -323,16 +324,19 @@ la página pública (decidido el 28-nov-2026).
   (`convertirFormatoViejo()`: días globales + franjas fijas → lista de franjas).
   Campos:
   - si está activa;
-  - `franjas`: lista de `{ id, nombre, dias, horario, cupo }` (hasta 20, ids
+  - `franjas`: lista de `{ id, dias, horario, cupo }` (hasta 20, ids
     únicos; `dias` 0 = domingo … 6 = sábado; cupo 0 = no se ofrece). El `id` lo
-    genera la pantalla y no cambia, porque es lo que guardan las reservas;
+    genera la pantalla y no cambia, porque es lo que guardan las reservas. Hasta
+    el 8-dic-2026 llevaban también un `nombre` ("Mañana", "Tarde"); se sacó
+    porque repetía el horario. Las guardadas con nombre siguen andando: el
+    schema zod lo descarta al leer;
   - anticipación mínima y horizonte, en días;
   - días bloqueados (`diasBloqueados`, fechas `YYYY-MM-DD`, hasta 200);
   - departamentos enteros en zona y localidades sueltas en zona;
   - mails a los que se avisa.
 - **Configuración por defecto**:
-  - franjas "Mañana" (9 a 13 h) y "Tarde" (14 a 18 h), sábado y domingo, un
-    lugar en cada una;
+  - franjas de 9 a 13 h y de 14 a 18 h, sábado y domingo, un lugar en cada
+    una;
   - 3 días de anticipación y 45 de horizonte;
   - sin días bloqueados;
   - en zona entran Montevideo entero y las localidades de Canelones y San José

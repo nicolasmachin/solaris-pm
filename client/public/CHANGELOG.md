@@ -6,7 +6,7 @@
 
 #### Agenda de cargadores: franjas a medida, video y aprobación
 
-- Los horarios de la agenda se arman como **franjas**, cada una con su nombre, sus días y su cupo. Por ejemplo, "Mañana" y "Tarde" los sábados y domingos, y "Después del trabajo" de **lunes a viernes de 17 a 20 h**. Se agregan y se quitan desde Admin → Agenda de cargadores.
+- Los horarios de la agenda se arman como **franjas**, cada una con su horario, sus días y su cupo. Por ejemplo, de 9 a 13 h los sábados y domingos, y de **17 a 20 h de lunes a viernes**. El cliente ve solo el horario. Se agregan y se quitan desde Admin → Agenda de cargadores.
 - Al pedir la instalación, el cliente tiene que **subir un video** del recorrido, desde el tablero hasta donde quiere el cargador. Sin video no se puede enviar el pedido.
 - El pedido ya **no queda confirmado solo**: entra como **"Para aprobar"**, el lugar queda guardado y al cliente le llega un mail diciendo que **recibimos la solicitud**.
 - En Admin → Agenda de cargadores se mira el video y se **aprueba** o se **rechaza**:
