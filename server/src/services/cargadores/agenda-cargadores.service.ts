@@ -10,8 +10,8 @@
 //
 // La reserva con día entra PENDIENTE y ya ocupa el lugar. Operaciones mira el
 // video y la aprueba —pasa a CONFIRMADA, aparece en el Calendario de obras como
-// evento "Cargador eléctrico", se anota en el calendario de Google y el cliente
-// recibe la confirmación— o la rechaza, que libera el lugar y le avisa.
+// evento "Cargador eléctrico", se anota en el calendario de Google, el cliente
+// recibe la confirmación y al equipo le llega quién la aprobó— o la rechaza, que libera el lugar y le avisa.
 //
 // Lo que se ofrece sale de la configuración (franjas con sus días, horario y
 // cupo), de las propias reservas y, si está conectado, del calendario de Google
@@ -726,8 +726,32 @@ export async function aprobarReserva(id: string, user: { id: string }) {
     console.error("[cargadores] no se pudo anotar la reserva en Google Calendar:", err),
   );
   void mandarMailCliente(aprobada).catch((err) => console.error("[cargadores] fallo el mail de confirmación:", err));
+  void avisarAprobacion(aprobada, user.id).catch((err) =>
+    console.error("[cargadores] fallo el aviso interno de aprobación:", err),
+  );
   await auditarEnLead(aprobada, user.id, `Se aprobó la instalación de cargador del ${cuandoTexto(aprobada)}`);
   return aprobada;
+}
+
+/**
+ * Aviso a los mismos mails que reciben "Cargador para aprobar": quién la aprobó
+ * y para cuándo. Varias personas pueden aprobar, y sin esto los demás no se
+ * enteran de que ya se resolvió.
+ */
+async function avisarAprobacion(r: Reserva, aprobadorId: string): Promise<void> {
+  const c = await leerConfig();
+  if (c.avisarA.length === 0 || !r.fecha) return;
+  const aprobador = await prisma.user.findUnique({ where: { id: aprobadorId }, select: { name: true } });
+  const quien = aprobador?.name ?? "Alguien del equipo";
+  await sendEmail({
+    to: c.avisarA,
+    subject: `Cargador aprobado: ${r.nombre} · ${describirDia(r.fecha)}`,
+    html: plantilla(`
+          <p style="margin:0 0 14px;"><strong>${esc(quien)}</strong> aprobó la instalación de cargador de <strong>${esc(r.nombre)}</strong>:</p>
+          ${cajaCuando(r)}
+          <p style="margin:0 0 14px;">Al cliente ya le llegó el mail de confirmación y la instalación quedó en el Calendario de obras. No hace falta hacer nada más con esta reserva.</p>
+          <p style="margin:0;color:#4b5563;">Celular del cliente: ${esc(r.celular)}</p>`),
+  });
 }
 
 /** Rechaza una reserva pendiente o a confirmar: libera el lugar y le avisa al cliente. */

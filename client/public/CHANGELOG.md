@@ -1,5 +1,13 @@
 # Novedades
 
+## v15.6
+
+### 9 de diciembre de 2026
+
+#### Agenda de cargadores: aviso al aprobar
+
+- Cuando alguien **aprueba** un pedido de cargador, a todos los que reciben el aviso de pedidos nuevos les llega un mail **«Cargador aprobado»** con quién lo aprobó, el día, el horario y el celular del cliente. Así, si hay varias personas mirando la agenda, saben que ese pedido ya está resuelto.
+
 ## v15.5
 
 ### 8 de diciembre de 2026

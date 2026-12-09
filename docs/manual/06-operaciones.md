@@ -413,7 +413,13 @@ la página pública (decidido el 28-nov-2026).
   3. Crea el evento en **Google** (`anotarEnGoogle()`), si está conectado.
   4. Manda el mail de **confirmación** al cliente ("Confirmamos la instalación
      de tu cargador", con día y horario).
-  5. Deja una entrada de auditoría en el lead.
+  5. Manda el aviso interno **"Cargador aprobado: nombre · día"**
+     (`avisarAprobacion()`) a los mismos mails de `avisarA` que reciben el de
+     "para aprobar", con el nombre de quien aprobó, el día, el horario, la
+     dirección y el celular del cliente. Existe porque varias personas pueden
+     aprobar: sin él, los demás no se enteraban de que ya estaba resuelta. Le
+     llega también a quien aprobó.
+  6. Deja una entrada de auditoría en el lead.
 - **Rechazar** (`rechazarReserva()`, `PENDIENTE` o `A_CONFIRMAR`): pasa a
   `RECHAZADA` con el motivo, lo que libera el lugar, manda el mail al cliente
   (con el motivo si hay) y audita en el lead. El lead no se toca.
@@ -423,6 +429,10 @@ la página pública (decidido el 28-nov-2026).
   habla con él. El lead no se toca.
 - Los mails al cliente salen de `mailCliente()`, que arma el texto según el
   estado, y van como `client_facing`.
+- Los dos avisos internos ("para aprobar" y "aprobado") van sin
+  `client_facing`, así que `sendEmail()` **solo los entrega a usuarios de
+  Voltia PM**: un mail de `avisarA` que no sea de un usuario se bloquea y queda
+  en el log. Rechazar y cancelar **no** mandan aviso interno.
 - `GET /api/cargadores/config` devuelve además `google` (`estadoGoogle()`):
   `NO_CONFIGURADO`, `CONECTADO` o `ERROR` con el detalle.
 

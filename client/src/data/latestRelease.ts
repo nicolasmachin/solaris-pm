@@ -115,6 +115,19 @@ const RELEASE_15_4: Release = {
 };
 
 export const LATEST_RELEASE: Release = {
+  version: "15.6",
+  date: "9 de diciembre de 2026",
+  sections: [
+    {
+      title: "Agenda de cargadores: aviso al aprobar",
+      items: [
+        "Cuando alguien aprueba un pedido de cargador, a todos los que reciben el aviso de pedidos nuevos les llega un mail «Cargador aprobado» con quién lo aprobó, el día y el horario.",
+      ],
+    },
+  ],
+};
+
+const RELEASE_15_5: Release = {
   version: "15.5",
   date: "6 de diciembre de 2026",
   sections: [
@@ -1461,6 +1474,11 @@ export type OldRelease = {
 };
 
 export const OLDER_RELEASES: OldRelease[] = [
+  {
+    version: "15.5",
+    shortDate: "8 dic",
+    highlights: RELEASE_15_5.sections.map((sec) => sec.title),
+  },
   {
     version: "15.4",
     shortDate: "27 nov",

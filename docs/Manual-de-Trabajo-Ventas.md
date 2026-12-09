@@ -1,6 +1,6 @@
 # Manual de trabajo de Ventas
 
-**Voltia · Uruguay** · Versión 1.32 · del 08/12/26
+**Voltia · Uruguay** · Versión 1.33 · del 09/12/26
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Ventas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio y
@@ -582,7 +582,7 @@ Las instalaciones aprobadas aparecen en el **Calendario de obras** y también en
 
 Cada pedido **entra solo como lead en Ventas**, sin vendedor asignado, con todo lo que contó el cliente: la dirección, el día que pidió, si ya tiene el cargador y cuál, qué auto tiene y cómo nos conoció. El video del recorrido queda guardado en el lead, con los demás videos. Lo toma el primer asesor que lo agarra, igual que los demás leads que entran sin vendedor.
 
-- **Si el cliente pidió día**, el lugar queda guardado y el cliente recibió un mail diciendo que se recibió su solicitud y que todavía no está confirmada. Quien administra la agenda la aprueba o la rechaza; al aprobarla, al cliente le llega el mail de confirmación, y al rechazarla, uno avisándole que no se puede hacer. El asesor no tiene que agendarla: se ocupa de lo comercial. Si el cliente **no tiene el cargador**, le arma una **cotización a medida** con el cargador y la instalación. Si **ya lo tiene**, cotiza solo la instalación.
+- **Si el cliente pidió día**, el lugar queda guardado y el cliente recibió un mail diciendo que se recibió su solicitud y que todavía no está confirmada. Quien administra la agenda la aprueba o la rechaza; al aprobarla, al cliente le llega el mail de confirmación (y al equipo que recibe los avisos, uno que dice quién la aprobó), y al rechazarla, uno avisándole que no se puede hacer. El asesor no tiene que agendarla: se ocupa de lo comercial. Si el cliente **no tiene el cargador**, le arma una **cotización a medida** con el cargador y la instalación. Si **ya lo tiene**, cotiza solo la instalación.
 - **Si el pedido dice «sin fecha»**, el cliente está lejos de Montevideo o no quedaban lugares. El asesor le escribe, coordina la fecha con el gerente de Operaciones y se la confirma al cliente.
 
 ## 3 · Lineamientos
@@ -1507,6 +1507,7 @@ la Dirección, para resolverlo con el cliente y para que no se repita.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.33 | 9 de diciembre de 2026 | Al aprobar un pedido de cargador, al equipo que recibe los avisos le llega un mail con quién lo aprobó. |
 | 1.32 | 8 de diciembre de 2026 | Los pedidos de cargadores llegan con un video del recorrido y no quedan confirmados solos: alguien de Voltia los aprueba o los rechaza, y el cliente recibe un mail en cada paso. Los aprobados aparecen en el Calendario de obras. |
 | 1.31 | 2 de diciembre de 2026 | El panel del lead se puede usar en el celular: pantalla completa, cuatro pestañas (Datos, Propuestas, Archivos y Seguimiento) y botones grandes para ver y descargar propuestas y adjuntos. |
 | 1.30 | 28 de noviembre de 2026 | Las reservas de cargadores aparecen también en un calendario de Google propio, que se le puede compartir al asesor para ver los días tomados. |
