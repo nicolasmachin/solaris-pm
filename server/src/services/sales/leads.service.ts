@@ -8,7 +8,7 @@
 // Cada función recibe un `actor` —quién la ejecuta— y un `metadata` opcional
 // que viaja a la auditoría. El conector lo usa para marcar `source: "mcp"`.
 
-import { AuditAction, AuditEntityType, OrigenLead, Prisma, ProposalVariante, SalesStage } from "@prisma/client";
+import { AuditAction, AuditEntityType, LineaNegocio, OrigenLead, Prisma, ProposalVariante, SalesStage } from "@prisma/client";
 
 import { prisma } from "../../lib/prisma.js";
 import { createAuditEntriesForChanges, createAuditEntry } from "../audit.service.js";
@@ -97,6 +97,11 @@ export async function buildLeadSearchFilter(
   return { OR: or };
 }
 
+export const LINEA_NEGOCIO_LABEL: Record<LineaNegocio, string> = {
+  FOTOVOLTAICA: "Fotovoltaica",
+  MOVILIDAD_ELECTRICA: "Movilidad eléctrica",
+};
+
 // ── Alta ───────────────────────────────────────────────────────────────────
 
 export interface CrearLeadInput {
@@ -115,6 +120,8 @@ export interface CrearLeadInput {
   /** "¿Cómo nos conoció?". Opcional acá: la pantalla lo exige, la API y el conector no. */
   origen?: OrigenLead | null;
   origenDetalle?: string | null;
+  /** Fotovoltaica por defecto. Movilidad eléctrica queda fuera de indicadores y métricas. */
+  lineaNegocio?: LineaNegocio;
   /** CRM: si no vienen, se buscan o crean a partir del nombre, el teléfono y el mail. */
   contactoId?: string | null;
   empresaId?: string | null;
@@ -163,6 +170,7 @@ export async function crearLead(params: {
       assignedToId: data.assignedToId ?? null,
       origen: origen.origen ?? null,
       origenDetalle: origen.origenDetalle ?? null,
+      lineaNegocio: data.lineaNegocio ?? LineaNegocio.FOTOVOLTAICA,
       // Fecha de alta comercial. Si vino explícita (cargar un lead viejo con su
       // fecha real), se respeta; si no, ahora.
       leadCreatedAt: data.leadCreatedAt ? new Date(data.leadCreatedAt) : new Date(),
@@ -209,6 +217,7 @@ function toDateOrNull(value: string | null | undefined): Date | null {
 const CAMPO_LABEL: Record<string, string> = {
   origen: "cómo nos conoció",
   origenDetalle: "el detalle de cómo nos conoció",
+  lineaNegocio: "la línea de negocio",
 };
 
 const FECHA_LABEL: Record<string, string> = {
@@ -263,6 +272,7 @@ export async function editarLead(params: {
       }),
       ...(data.roofType !== undefined && { roofType: data.roofType }),
       ...(data.tipoCliente !== undefined && { tipoCliente: data.tipoCliente }),
+      ...(data.lineaNegocio !== undefined && { lineaNegocio: data.lineaNegocio }),
       ...(data.notes !== undefined && { notes: data.notes }),
       ...(data.assignedToId !== undefined && { assignedToId: data.assignedToId }),
       ...(data.leadCreatedAt !== undefined && { leadCreatedAt: toDateOrNull(data.leadCreatedAt) }),
@@ -297,6 +307,7 @@ export async function editarLead(params: {
       assignedToId: lead.assignedToId,
       origen: lead.origen,
       origenDetalle: lead.origenDetalle,
+      lineaNegocio: lead.lineaNegocio,
       // Las fechas del proceso también quedan auditadas: se pueden corregir a
       // mano y cambian las métricas.
       leadCreatedAt: lead.leadCreatedAt,
@@ -314,7 +325,9 @@ export async function editarLead(params: {
             ? fechaUruguayCorta(v)
             : field === "origen"
               ? (ORIGEN_LEAD_LABEL[v as OrigenLead] ?? v)
-              : v;
+              : field === "lineaNegocio"
+                ? (LINEA_NEGOCIO_LABEL[v as LineaNegocio] ?? v)
+                : v;
       return `Actualizó ${label} del lead '${existing.clientName}' de ${fmt(oldValue) ?? "vacío"} a ${fmt(newValue) ?? "vacío"}`;
     },
     metadata: params.metadata,

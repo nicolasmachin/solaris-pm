@@ -5,7 +5,7 @@
 // justamente lo que uno no sabe cuando arranca el día.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { Action, Module, SalesStage, TaskStatus } from "@prisma/client";
+import { Action, LineaNegocio, Module, SalesStage, TaskStatus } from "@prisma/client";
 import { z } from "zod";
 
 import { prisma } from "../../../lib/prisma.js";
@@ -79,6 +79,7 @@ export function registerMiDiaTools(server: McpServer, user: McpUser) {
           proposalSentAt: true,
           leadCreatedAt: true,
           createdAt: true,
+          lineaNegocio: true,
           assignedTo: { select: { name: true } },
           activities: { select: { createdAt: true }, orderBy: { createdAt: "desc" }, take: 1 },
         },
@@ -94,7 +95,11 @@ export function registerMiDiaTools(server: McpServer, user: McpUser) {
 
       // ── Embudo ──
       const porEtapa = new Map<SalesStage, number>();
-      for (const l of leads) porEtapa.set(l.stage, (porEtapa.get(l.stage) ?? 0) + 1);
+      // Solo lo fotovoltaico: los cargadores se listan abajo, pero no son embudo.
+      for (const l of leads) {
+        if (l.lineaNegocio !== LineaNegocio.FOTOVOLTAICA) continue;
+        porEtapa.set(l.stage, (porEtapa.get(l.stage) ?? 0) + 1);
+      }
       const embudo = ETAPAS_ABIERTAS.filter((e) => porEtapa.has(e))
         .map((e) => `${ETAPA_LABEL[e] ?? e}: ${porEtapa.get(e)}`)
         .join(" · ");
@@ -103,7 +108,9 @@ export function registerMiDiaTools(server: McpServer, user: McpUser) {
       const pasadoManana = new Date(hoy.getTime() + 2 * 86_400_000);
 
       const etiqueta = (l: (typeof leads)[number]) =>
-        `${l.clientName} [${l.code}]` + (soloMios ? "" : ` · ${l.assignedTo?.name ?? "sin asesor"}`);
+        `${l.clientName} [${l.code}]` +
+        (l.lineaNegocio === LineaNegocio.MOVILIDAD_ELECTRICA ? " (cargador)" : "") +
+        (soloMios ? "" : ` · ${l.assignedTo?.name ?? "sin asesor"}`);
 
       // ── Piden acción hoy ──
       // El rango va acotado por los dos lados: sin el piso, "visitas de hoy y

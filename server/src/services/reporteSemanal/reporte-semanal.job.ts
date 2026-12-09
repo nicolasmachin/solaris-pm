@@ -17,6 +17,7 @@ import { GoalPeriod, TipoMovimiento } from "@prisma/client";
 import { prisma } from "../../lib/prisma.js";
 import { sendEmail } from "../email.service.js";
 import {
+  LEAD_FV,
   META_LABEL,
   contarPeriodo,
   fraccionTranscurrida,
@@ -183,8 +184,8 @@ export async function recolectarIndicadores(
   const diasTrimestre = diasDeInstantesUruguay(trimestre);
 
   const [leads, propuestasEnviadas, ventasRaw, visitasRaw, gastosRegistrados, obras, goals] = await Promise.all([
-    prisma.salesLead.count({ where: { deletedAt: null, createdAt: { gte: periodo.inicio, lt: periodo.fin } } }),
-    prisma.salesLead.count({ where: { deletedAt: null, proposalSentAt: { gte: periodo.inicio, lt: periodo.fin } } }),
+    prisma.salesLead.count({ where: { ...LEAD_FV, createdAt: { gte: periodo.inicio, lt: periodo.fin } } }),
+    prisma.salesLead.count({ where: { ...LEAD_FV, proposalSentAt: { gte: periodo.inicio, lt: periodo.fin } } }),
     ventasGanadas(diasPeriodo),
     visitasRealizadas(diasPeriodo),
     // Los movimientos se guardan a medianoche: se cortan por día.

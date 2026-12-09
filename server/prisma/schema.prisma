@@ -575,6 +575,12 @@ enum SalesStage {
 // De dónde vino el lead ("¿Cómo nos conoció?"). Es la base para medir qué
 // canal trae ventas, no solo consultas. Los leads anteriores al campo quedan
 // en null: no se reconstruye un dato que nadie preguntó.
+/// Línea de negocio de un lead: lo fotovoltaico o la movilidad eléctrica.
+enum LineaNegocio {
+  FOTOVOLTAICA
+  MOVILIDAD_ELECTRICA
+}
+
 enum OrigenLead {
   ANUNCIO_META
   REDES_ORGANICO
@@ -1961,6 +1967,10 @@ model SalesLead {
   // de los valores es una aclaración libre (quién lo recomendó, qué marca).
   origen                  OrigenLead?
   origenDetalle           String?
+  // Línea de negocio. Los de MOVILIDAD_ELECTRICA (cargadores de autos) se ven
+  // en Ventas como cualquier lead, pero no cuentan en indicadores, métricas,
+  // reportes ni metas, que son de lo fotovoltaico.
+  lineaNegocio            LineaNegocio            @default(FOTOVOLTAICA)
   instagramConversaciones InstagramConversacion[]
   instagramContactos      InstagramContacto[]
   lastReclamoAt           DateTime?               @db.Timestamptz(6)
@@ -2003,6 +2013,7 @@ model SalesLead {
 
   @@index([stage])
   @@index([origen])
+  @@index([lineaNegocio])
   @@index([tenantId])
   @@index([assignedToId])
   @@index([createdAt])

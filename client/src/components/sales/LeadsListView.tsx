@@ -19,6 +19,7 @@ import { LostReasonModal } from "./LostReasonModal";
 import { MarkAsWonModal } from "./MarkAsWonModal";
 import { LeadToProjectModal } from "./LeadToProjectModal";
 import { SIN_TOMAR } from "./LeadsSinTomar";
+import { LineaNegocioBadge } from "./LineaNegocio";
 
 const LOST_STAGE: SalesStage = "CERRADO_PERDIDO";
 const WON_STAGE: SalesStage = "CERRADO_GANADO";
@@ -268,7 +269,10 @@ export function LeadsListView({ onOpenLead }: Props) {
       sortable: true,
       render: (lead) => (
         <div className="min-w-0">
-          <div className="text-sm font-medium text-[var(--color-text-primary)]">{lead.clientName}</div>
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-[var(--color-text-primary)]">{lead.clientName}</span>
+            <LineaNegocioBadge linea={lead.lineaNegocio} />
+          </div>
           {lead.address ? (
             <div className="max-w-[280px] truncate text-[11px] text-[var(--color-text-muted)]">{lead.address}</div>
           ) : null}

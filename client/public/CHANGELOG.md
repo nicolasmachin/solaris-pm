@@ -8,6 +8,13 @@
 
 - Cuando alguien **aprueba** un pedido de cargador, a todos los que reciben el aviso de pedidos nuevos les llega un mail **«Cargador aprobado»** con quién lo aprobó, el día, el horario y el celular del cliente. Así, si hay varias personas mirando la agenda, saben que ese pedido ya está resuelto.
 
+#### Ventas: los cargadores aparte de lo fotovoltaico
+
+- Cada lead tiene una **línea de negocio**: fotovoltaica o **movilidad eléctrica** (cargadores de autos). Los que llegan desde la agenda de cargadores ya vienen marcados.
+- Los de movilidad eléctrica llevan la etiqueta **⚡ Cargador** en el tablero y en la lista, y arriba hay un selector para ver **todas las líneas, solo fotovoltaica o solo cargadores**.
+- **No cuentan** en indicadores, métricas, el panel de tiempos de Ventas, metas ni reportes semanales y mensuales: esos números son solo de lo fotovoltaico.
+- La línea se elige al crear el lead y se puede cambiar desde el panel del lead.
+
 ## v15.5
 
 ### 8 de diciembre de 2026

@@ -42,6 +42,7 @@ import { getLeadCommission } from "../api/comisiones.api";
 import { LeadProposalsList } from "../components/sales/LeadProposalsList";
 import { LeadTasks } from "../components/sales/LeadTasks";
 import { OrigenLeadField, origenIncompleto } from "../components/sales/OrigenLeadField";
+import { LineaNegocioField } from "../components/sales/LineaNegocio";
 import { LargeModal } from "../components/ui/LargeModal";
 import { PresentacionExperienciaSolar } from "../components/sales/PresentacionExperienciaSolar";
 import { DeleteConfirmModal } from "../components/ui/DeleteConfirmModal";
@@ -58,7 +59,7 @@ import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { Spinner } from "../components/ui/Spinner";
 import { useAuthStore } from "../store/auth.store";
 import type { User } from "../types/api.types";
-import type { LeadListItem, LeadStageGroup, OrigenLead, SalesStage } from "../types/leads.types";
+import type { LeadListItem, LeadStageGroup, LineaNegocio, OrigenLead, SalesStage } from "../types/leads.types";
 import { KANBAN_COLUMNS, STAGE_COLORS, STAGE_LABELS } from "../types/leads.types";
 import { LeadsListView } from "../components/sales/LeadsListView";
 import { SalesViewToggle, useSalesView } from "../components/sales/SalesViewToggle";
@@ -104,12 +105,14 @@ function formatRelative(value: string) {
   return `hace ${days} día${days === 1 ? "" : "s"}`;
 }
 
-function useLeadGroups(params: { search?: string; assignedTo?: "me"; ownerId?: string } = {}) {
+function useLeadGroups(
+  params: { search?: string; assignedTo?: "me"; ownerId?: string; lineaNegocio?: LineaNegocio } = {},
+) {
   const search = params.search?.trim() || undefined;
   const ownerId = params.ownerId || undefined;
   return useQuery({
-    queryKey: ["lead-groups", search ?? "", params.assignedTo ?? "all", ownerId ?? "all"],
-    queryFn: () => getLeads({ search, assignedTo: params.assignedTo, ownerId }),
+    queryKey: ["lead-groups", search ?? "", params.assignedTo ?? "all", ownerId ?? "all", params.lineaNegocio ?? "all"],
+    queryFn: () => getLeads({ search, assignedTo: params.assignedTo, ownerId, lineaNegocio: params.lineaNegocio }),
     staleTime: 30_000,
   });
 }
@@ -144,6 +147,7 @@ function NewLeadModal({
     assignedToId: user?.id ?? "",
     origen: "" as OrigenLead | "",
     origenDetalle: "",
+    lineaNegocio: "FOTOVOLTAICA" as LineaNegocio,
   });
   // "¿Cómo nos conoció?" es obligatorio al crear desde acá: sin ese dato no se
   // puede medir qué canal trae ventas.
@@ -164,6 +168,7 @@ function NewLeadModal({
         assignedToId: form.assignedToId || null,
         origen: form.origen || null,
         origenDetalle: form.origenDetalle.trim() || null,
+        lineaNegocio: form.lineaNegocio,
       }),
     onSuccess: () => {
       toast.success("Lead creado");
@@ -212,6 +217,12 @@ function NewLeadModal({
             />
           </label>
         ))}
+
+        <LineaNegocioField
+          className="md:col-span-2"
+          value={form.lineaNegocio}
+          onChange={(lineaNegocio) => setForm((current) => ({ ...current, lineaNegocio }))}
+        />
 
         <OrigenLeadField
           className="md:col-span-2"
@@ -531,6 +542,7 @@ function LeadPanel({
     tipoCliente: "RESIDENCIAL" as ProposalVariante,
     origen: "" as OrigenLead | "",
     origenDetalle: "",
+    lineaNegocio: "FOTOVOLTAICA" as LineaNegocio,
   });
 
   useEffect(() => {
@@ -549,6 +561,7 @@ function LeadPanel({
       tipoCliente: lead.tipoCliente ?? "RESIDENCIAL",
       origen: lead.origen ?? "",
       origenDetalle: lead.origenDetalle ?? "",
+      lineaNegocio: lead.lineaNegocio ?? "FOTOVOLTAICA",
     });
     setLostReason(lead.lostReason ?? "");
     setDates({
@@ -576,6 +589,7 @@ function LeadPanel({
         tipoCliente: form.tipoCliente,
         origen: form.origen || null,
         origenDetalle: form.origenDetalle.trim() || null,
+        lineaNegocio: form.lineaNegocio,
       }),
     onSuccess: () => {
       toast.success("Lead actualizado");
@@ -835,6 +849,10 @@ function LeadPanel({
                 <option value="EMPRESA">Empresa (B2B)</option>
               </select>
             </label>
+            <LineaNegocioField
+              value={form.lineaNegocio}
+              onChange={(lineaNegocio) => setForm((current) => ({ ...current, lineaNegocio }))}
+            />
             <OrigenLeadField
               origen={form.origen}
               detalle={form.origenDetalle}
@@ -1094,6 +1112,8 @@ export function Sales() {
   const [onlyMine, setOnlyMine] = useState(false);
   // Filtro por vendedor asignado ("" = todos, "unassigned" = sin asignar, o userId).
   const [ownerId, setOwnerId] = useState("");
+  // Línea de negocio ("" = todas): para ver solo los cargadores o solo lo fotovoltaico.
+  const [linea, setLinea] = useState<LineaNegocio | "">("");
   useEffect(() => {
     const t = setTimeout(() => setSearch(searchInput.trim()), 300);
     return () => clearTimeout(t);
@@ -1102,6 +1122,7 @@ export function Sales() {
     search,
     assignedTo: onlyMine ? "me" : undefined,
     ownerId: ownerId || undefined,
+    lineaNegocio: linea || undefined,
   });
   // El panel del lead se puede abrir por URL (`/ventas?lead=<id>`), que es lo que
   // permite enlazar a un cliente desde los otros módulos. Sin esto, el panel sólo
@@ -1128,7 +1149,7 @@ export function Sales() {
   const [closeSelector, setCloseSelector] = useState<string | null>(null);
   const [closeIntent, setCloseIntent] = useState<{ leadId: string; kind: "won" | "lost" } | null>(null);
   // Filtros activos del Kanban para el badge del botón "Filtros" en móvil.
-  const activeFilterCount = (searchInput.trim() ? 1 : 0) + (onlyMine ? 1 : 0) + (ownerId ? 1 : 0);
+  const activeFilterCount = (searchInput.trim() ? 1 : 0) + (onlyMine ? 1 : 0) + (ownerId ? 1 : 0) + (linea ? 1 : 0);
 
   // Set de stages con columna colapsada. No se persiste: cada refresh
   // arranca con todas las columnas abiertas (decisión del usuario).
@@ -1283,6 +1304,16 @@ export function Sales() {
                 ))}
               </select>
             ) : null}
+            <select
+              value={linea}
+              onChange={(event) => setLinea(event.target.value as LineaNegocio | "")}
+              title="Filtrar por línea de negocio"
+              className="hidden rounded-md border border-[var(--color-border)] bg-[var(--color-bg-app)] py-1.5 px-2 text-xs text-[var(--color-text-primary)] focus:border-[var(--color-accent)] focus:outline-none md:block"
+            >
+              <option value="">Todas las líneas</option>
+              <option value="FOTOVOLTAICA">Fotovoltaica</option>
+              <option value="MOVILIDAD_ELECTRICA">Cargadores</option>
+            </select>
             {/* Móvil: botón "Filtros" que abre el sheet (búsqueda + "Solo míos"). */}
             <button
               type="button"
@@ -1435,6 +1466,18 @@ export function Sales() {
             </select>
           </label>
         ) : null}
+        <label className="mt-4 block">
+          <span className="mb-1 block font-mono text-[10px] uppercase tracking-widest text-[var(--color-text-muted)]">Línea de negocio</span>
+          <select
+            value={linea}
+            onChange={(event) => setLinea(event.target.value as LineaNegocio | "")}
+            className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-bg-app)] py-2 px-2 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-accent)] focus:outline-none"
+          >
+            <option value="">Todas las líneas</option>
+            <option value="FOTOVOLTAICA">Fotovoltaica</option>
+            <option value="MOVILIDAD_ELECTRICA">Cargadores</option>
+          </select>
+        </label>
       </Sheet>
     </div>
   );

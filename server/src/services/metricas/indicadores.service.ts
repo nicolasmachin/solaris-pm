@@ -20,6 +20,7 @@
 import {
   GoalArea,
   GoalMetric,
+  LineaNegocio,
   GoalPeriod,
   ProjectStatus,
   SalesStage,
@@ -31,6 +32,12 @@ import {
 import { prisma } from "../../lib/prisma.js";
 import { instantesUruguay, type RangoDias } from "../../utils/uruguay.js";
 import { resumirPorOrigen, type FilaOrigen } from "../sales/origen-lead.js";
+
+/**
+ * Leads que cuentan para indicadores, métricas, reportes y metas: los
+ * fotovoltaicos. Los de movilidad eléctrica (cargadores) quedan afuera.
+ */
+export const LEAD_FV = { deletedAt: null, lineaNegocio: LineaNegocio.FOTOVOLTAICA } as const;
 
 // ─── Obras realizadas ─────────────────────────────────────────────────────────
 
@@ -191,7 +198,7 @@ export interface Venta {
 export async function ventasGanadas(dias: RangoDias): Promise<Venta[]> {
   const { inicio, fin } = instantesUruguay(dias);
   const leads = await prisma.salesLead.findMany({
-    where: { deletedAt: null, stage: SalesStage.CERRADO_GANADO, closedAt: { gte: inicio, lt: fin } },
+    where: { ...LEAD_FV, stage: SalesStage.CERRADO_GANADO, closedAt: { gte: inicio, lt: fin } },
     select: {
       id: true,
       code: true,
@@ -231,7 +238,7 @@ export interface Visita {
 export async function visitasRealizadas(dias: RangoDias): Promise<Visita[]> {
   const { inicio, fin } = instantesUruguay(dias);
   const leads = await prisma.salesLead.findMany({
-    where: { deletedAt: null, visitCompletedAt: { gte: inicio, lt: fin } },
+    where: { ...LEAD_FV, visitCompletedAt: { gte: inicio, lt: fin } },
     select: { clientName: true, visitCompletedAt: true, assignedTo: { select: { name: true } } },
     orderBy: { visitCompletedAt: "asc" },
   });
@@ -250,15 +257,15 @@ export async function leadsPorOrigen(dias: RangoDias): Promise<FilaOrigen[]> {
   const { inicio, fin } = instantesUruguay(dias);
   const [leads, propuestas, ventas] = await Promise.all([
     prisma.salesLead.findMany({
-      where: { deletedAt: null, createdAt: { gte: inicio, lt: fin } },
+      where: { ...LEAD_FV, createdAt: { gte: inicio, lt: fin } },
       select: { origen: true },
     }),
     prisma.salesLead.findMany({
-      where: { deletedAt: null, proposalSentAt: { gte: inicio, lt: fin } },
+      where: { ...LEAD_FV, proposalSentAt: { gte: inicio, lt: fin } },
       select: { origen: true },
     }),
     prisma.salesLead.findMany({
-      where: { deletedAt: null, stage: SalesStage.CERRADO_GANADO, closedAt: { gte: inicio, lt: fin } },
+      where: { ...LEAD_FV, stage: SalesStage.CERRADO_GANADO, closedAt: { gte: inicio, lt: fin } },
       select: {
         origen: true,
         estimatedBudgetUsd: true,
@@ -293,10 +300,10 @@ export interface ConteosPeriodo {
 export async function contarPeriodo(dias: RangoDias, obras?: ObraRealizada[]): Promise<ConteosPeriodo> {
   const { inicio, fin } = instantesUruguay(dias);
   const [leads, propuestas, ganados, todas] = await Promise.all([
-    prisma.salesLead.count({ where: { deletedAt: null, createdAt: { gte: inicio, lt: fin } } }),
-    prisma.salesLead.count({ where: { deletedAt: null, proposalSentAt: { gte: inicio, lt: fin } } }),
+    prisma.salesLead.count({ where: { ...LEAD_FV, createdAt: { gte: inicio, lt: fin } } }),
+    prisma.salesLead.count({ where: { ...LEAD_FV, proposalSentAt: { gte: inicio, lt: fin } } }),
     prisma.salesLead.count({
-      where: { deletedAt: null, stage: SalesStage.CERRADO_GANADO, closedAt: { gte: inicio, lt: fin } },
+      where: { ...LEAD_FV, stage: SalesStage.CERRADO_GANADO, closedAt: { gte: inicio, lt: fin } },
     }),
     obras ?? listarObrasRealizadas(),
   ]);
@@ -374,7 +381,7 @@ export async function indicadoresDelPeriodo(dias: RangoDias): Promise<Indicadore
 
   const [leads, ventas, visitas, obras, gastosRegistrados] = await Promise.all([
     prisma.salesLead.findMany({
-      where: { deletedAt: null },
+      where: { ...LEAD_FV },
       select: {
         stage: true,
         createdAt: true,

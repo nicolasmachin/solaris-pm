@@ -41,6 +41,7 @@ import {
   PhaseType,
   Prisma,
   ProjectStatus,
+  LineaNegocio,
   OrigenLead,
   ProposalVariante,
   Role,
@@ -197,7 +198,7 @@ import { notifyEngineeringCompleted } from "../services/notify.service.js";
 import { autoPromoteLeadToCotizado } from "../services/proposal/promote-lead.service.js";
 import { crearTraspasoSiNoExiste, STAGE_TO_TRASPASO, STAGE_TO_TRASPASO_EXTRA } from "../services/traspasos/index.js";
 import { fetchBcuRatePreview } from "../services/exchange-rate.service.js";
-import { obrasRealizadasDe, promedioDias } from "../services/metricas/indicadores.service.js";
+import { LEAD_FV, obrasRealizadasDe, promedioDias } from "../services/metricas/indicadores.service.js";
 import { diaManualUruguay, hoyUruguay, inicioDiaUruguay, instantesUruguay } from "../utils/uruguay.js";
 import { tiemposPorEtapa } from "../services/metricas/tiempos-etapa.service.js";
 import { ejecutarReporteMensual } from "../services/reporteSemanal/reporte-mensual.job.js";
@@ -4885,7 +4886,7 @@ export async function registerApiRoutes(app: FastifyInstance) {
   // ve solo lo suyo.
   function leadsAbiertosWhere(userId: string, verTodo: boolean) {
     return {
-      deletedAt: null,
+      ...LEAD_FV,
       stage: { not: SalesStage.CERRADO_PERDIDO },
       convertedAt: null,
       ...(verTodo ? {} : { assignedToId: userId }),
@@ -4944,7 +4945,7 @@ export async function registerApiRoutes(app: FastifyInstance) {
     const user = ensureUser(request);
     const verTodo = puedeVerTodoElEmbudo(user.role);
     const leads = await prisma.salesLead.findMany({
-      where: { deletedAt: null, ...(verTodo ? {} : { assignedToId: user.id }) },
+      where: { ...LEAD_FV, ...(verTodo ? {} : { assignedToId: user.id }) },
       select: LEAD_TIMES_SELECT,
     });
     const slaMap = await getSalesSlaMap();
@@ -5001,7 +5002,7 @@ export async function registerApiRoutes(app: FastifyInstance) {
     const user = ensureUser(request);
     if (!puedeVerTodoElEmbudo(user.role)) return { rows: [] };
     const leads = await prisma.salesLead.findMany({
-      where: { deletedAt: null, stage: { not: SalesStage.CERRADO_PERDIDO }, convertedAt: null },
+      where: { ...LEAD_FV, stage: { not: SalesStage.CERRADO_PERDIDO }, convertedAt: null },
       select: LEAD_TIMES_SELECT,
     });
     const slaMap = await getSalesSlaMap();
@@ -5127,7 +5128,7 @@ export async function registerApiRoutes(app: FastifyInstance) {
     const weekEnd = new Date(weekStart.getTime() + 7 * 86_400_000);
 
     const leads = await prisma.salesLead.findMany({
-      where: { deletedAt: null },
+      where: { ...LEAD_FV },
       select: {
         stage: true,
         createdAt: true,
@@ -7106,6 +7107,7 @@ export async function registerApiRoutes(app: FastifyInstance) {
     // leads sin preguntarlo); la pantalla de Ventas lo exige.
     origen: z.nativeEnum(OrigenLead).optional().nullable(),
     origenDetalle: z.string().max(500).optional().nullable(),
+    lineaNegocio: z.nativeEnum(LineaNegocio).optional(),
   });
 
   const leadPatchSchema = z.object({
@@ -7127,6 +7129,7 @@ export async function registerApiRoutes(app: FastifyInstance) {
     closedAt: z.string().datetime({ offset: true }).optional().nullable(),
     origen: z.nativeEnum(OrigenLead).optional().nullable(),
     origenDetalle: z.string().max(500).optional().nullable(),
+    lineaNegocio: z.nativeEnum(LineaNegocio).optional(),
   });
 
   const leadStagePatchSchema = z
@@ -7162,6 +7165,7 @@ export async function registerApiRoutes(app: FastifyInstance) {
         dateField: z.enum(["leadCreatedAt", "proposalSentAt", "closedAt"]).optional(),
         dateFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
         dateTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        lineaNegocio: z.nativeEnum(LineaNegocio).optional(),
         sortBy: z
           .enum(["clientName", "stage", "leadCreatedAt", "proposalSentAt", "closedAt", "owner"])
           .optional(),
@@ -7224,6 +7228,7 @@ export async function registerApiRoutes(app: FastifyInstance) {
       ...(stageFilter ?? {}),
       ...(ownerFilter ?? {}),
       ...(dateFilter ?? {}),
+      ...(query.lineaNegocio ? { lineaNegocio: query.lineaNegocio } : {}),
     };
 
     // ───── Modo flat (vista de lista) ─────
@@ -7257,6 +7262,7 @@ export async function registerApiRoutes(app: FastifyInstance) {
           stage: lead.stage,
           tipoCliente: lead.tipoCliente,
           address: lead.address,
+          lineaNegocio: lead.lineaNegocio,
           estimatedKwp: lead.estimatedKwp ? decimalToNumber(lead.estimatedKwp) : null,
           estimatedBudgetUsd: lead.estimatedBudgetUsd ? decimalToNumber(lead.estimatedBudgetUsd) : null,
           leadCreatedAt: serializeDate(lead.leadCreatedAt),
@@ -7308,6 +7314,7 @@ export async function registerApiRoutes(app: FastifyInstance) {
             clientName: lead.clientName,
             stage: lead.stage,
             tipoCliente: lead.tipoCliente,
+            lineaNegocio: lead.lineaNegocio,
             estimatedKwp: lead.estimatedKwp ? decimalToNumber(lead.estimatedKwp) : null,
             estimatedBudgetUsd: lead.estimatedBudgetUsd ? decimalToNumber(lead.estimatedBudgetUsd) : null,
             assignedTo: lead.assignedTo,
@@ -7394,6 +7401,7 @@ export async function registerApiRoutes(app: FastifyInstance) {
       tipoCliente: lead.tipoCliente,
       origen: lead.origen,
       origenDetalle: lead.origenDetalle,
+      lineaNegocio: lead.lineaNegocio,
       estimatedKwp: lead.estimatedKwp ? decimalToNumber(lead.estimatedKwp) : null,
       estimatedBudgetUsd: lead.estimatedBudgetUsd ? decimalToNumber(lead.estimatedBudgetUsd) : null,
       uteBillMonthlyUsd: lead.uteBillMonthlyUsd ? decimalToNumber(lead.uteBillMonthlyUsd) : null,

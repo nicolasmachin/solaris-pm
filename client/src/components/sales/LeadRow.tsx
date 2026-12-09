@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import type { LeadListItem } from "../../types/leads.types";
 import { STAGE_COLORS, STAGE_LABELS } from "../../types/leads.types";
+import { LineaNegocioBadge } from "./LineaNegocio";
 
 function formatMoney(value: number | null) {
   if (value === null) return "—";
@@ -41,6 +42,7 @@ export function LeadRow({
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <p className="truncate text-sm font-medium text-[var(--color-text-primary)]">{lead.clientName}</p>
+          <LineaNegocioBadge linea={lead.lineaNegocio} />
           {showStageBadge ? (
             <span
               className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold leading-none"

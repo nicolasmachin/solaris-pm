@@ -93,6 +93,7 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
           stage: true,
           origen: true,
           origenDetalle: true,
+          lineaNegocio: true,
           assignedTo: { select: { name: true } },
         },
       });
@@ -108,6 +109,7 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
         .map((l) => {
           const datos = [
             ETAPA_LABEL[l.stage] ?? l.stage,
+            l.lineaNegocio === "MOVILIDAD_ELECTRICA" ? "cargador de auto (movilidad eléctrica)" : null,
             l.clientPhone,
             l.address,
             l.assignedTo ? `asesor: ${l.assignedTo.name}` : null,
@@ -167,6 +169,12 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
       const datos = campos([
         ["Código", lead.code],
         ["Etapa", ETAPA_LABEL[lead.stage] ?? lead.stage],
+        [
+          "Línea",
+          lead.lineaNegocio === "MOVILIDAD_ELECTRICA"
+            ? "Movilidad eléctrica (cargador): no cuenta en indicadores"
+            : null,
+        ],
         ["Asesor", lead.assignedTo?.name],
         ["Cómo nos conoció", describirOrigen(lead.origen, lead.origenDetalle)],
         ["Reclamos", lead.reclamosCount > 0 ? `${lead.reclamosCount} (último: ${fechaCorta(lead.lastReclamoAt)})` : null],

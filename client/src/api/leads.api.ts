@@ -1,5 +1,5 @@
 import { apiClient as api } from "./axios";
-import type { LeadDetail, LeadProposal, LeadStageGroup, OrigenLead, ProposalListItem, SalesStage } from "../types/leads.types";
+import type { LeadDetail, LeadProposal, LeadStageGroup, LineaNegocio, OrigenLead, ProposalListItem, SalesStage } from "../types/leads.types";
 import type { Project } from "../types/api.types";
 import type { ProposalVariante } from "../types/proposals-v2";
 
@@ -7,6 +7,7 @@ export async function getLeads(params?: {
   assignedTo?: "me";
   search?: string;
   ownerId?: string; // filtrar por vendedor asignado (userId; "unassigned" = sin asignar)
+  lineaNegocio?: LineaNegocio;
 }): Promise<LeadStageGroup[]> {
   const { data } = await api.get<LeadStageGroup[]>("/api/leads", { params });
   return data;
@@ -19,6 +20,7 @@ export interface LeadFlatRow {
   code: string;
   clientName: string;
   stage: SalesStage;
+  lineaNegocio?: LineaNegocio;
   address: string | null;
   estimatedKwp: number | null;
   estimatedBudgetUsd: number | null;
@@ -45,6 +47,7 @@ export interface GetLeadsFlatParams {
   dateField?: "leadCreatedAt" | "proposalSentAt" | "closedAt";
   dateFrom?: string; // YYYY-MM-DD
   dateTo?: string; // YYYY-MM-DD
+  lineaNegocio?: LineaNegocio;
   sortBy?: "clientName" | "stage" | "leadCreatedAt" | "proposalSentAt" | "closedAt" | "owner";
   sortOrder?: "asc" | "desc";
   page?: number;
@@ -77,6 +80,7 @@ export async function createLead(body: {
   assignedToId?: string | null;
   origen?: OrigenLead | null;
   origenDetalle?: string | null;
+  lineaNegocio?: LineaNegocio;
 }): Promise<{ id: string; code: string }> {
   const { data } = await api.post<{ id: string; code: string }>("/api/leads", body);
   return data;
@@ -103,6 +107,7 @@ export async function patchLead(
     closedAt?: string | null;
     origen?: OrigenLead | null;
     origenDetalle?: string | null;
+    lineaNegocio?: LineaNegocio;
   },
 ): Promise<void> {
   await api.patch(`/api/leads/${id}`, body);

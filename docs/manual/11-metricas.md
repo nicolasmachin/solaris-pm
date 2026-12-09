@@ -139,6 +139,12 @@ y las cuentas viven en un solo lugar: `services/metricas/indicadores.service.ts`
 | Tiempos del embudo | días promedio entre dos hitos, sobre los leads cuyo hito final cae en el período | `promedioDias()` |
 | Tiempos por etapa | duración real de cada etapa COMPLETED, filtrada por su fecha de fin; cumplimiento contra el plazo en días hábiles | `tiemposPorEtapa()` |
 
+**Solo lo fotovoltaico**: todas las cuentas de leads (leads, propuestas,
+visitas, ventas, perdidos, tiempos del embudo y metas) filtran con `LEAD_FV`, que
+deja afuera los leads de movilidad eléctrica (cargadores de autos). Ver cap. 02,
+"Línea de negocio". Un lead de cargador convertido en proyecto nace "fuera de
+métricas", así que tampoco cuenta como obra.
+
 **Obra realizada**: el proyecto tiene la etapa "Ejecución de obra" finalizada
 con fecha de fin, o está finalizado aunque esa etapa no figure cerrada. La fecha
 es la del fin de la obra, o si no hay, la de finalización del proyecto. Los

@@ -5,7 +5,7 @@
 > instalaciones en una misma propuesta", "Costeo a medida de una cotización",
 > "Cotizaciones a medida", "Cotizador B2B: propuestas a empresas", "Qué se le factura: se define al
 > crear el proyecto", "Comisión del asesor: cómo se registra al ganar",
-> "Leads sin tomar", "Instagram: contestar desde Ventas", "Contactos y empresas (CRM)" y "El panel del lead en el celular". El resto del módulo funciona en producción pero
+> "Leads sin tomar", "Línea de negocio: fotovoltaica o movilidad eléctrica", "Instagram: contestar desde Ventas", "Contactos y empresas (CRM)" y "El panel del lead en el celular". El resto del módulo funciona en producción pero
 > todavía no está documentado.
 
 Leads, pipeline comercial, reclamos, propuestas, conversión a proyecto y comisiones.
@@ -279,6 +279,87 @@ Los del lead: crear con `VENTAS:CREATE`, editar con `VENTAS:EDIT`, ver con
   cuántas son.
 - El listado de leads y el Kanban **no** muestran el origen todavía; solo el
   panel del lead.
+
+---
+
+# Línea de negocio: fotovoltaica o movilidad eléctrica
+
+## Para qué existe
+
+Para que los leads de **cargadores de autos eléctricos** se trabajen en Ventas
+como cualquier otro pero **no ensucien los números de lo fotovoltaico**:
+leads nuevos, propuestas, visitas, ventas, tasa de conversión, tiempos del
+embudo, metas y reportes son del negocio solar. Pedido de Nicolás el
+9-dic-2026, cuando la agenda de cargadores empezó a crear leads sola.
+
+## Cómo se usa
+
+- **Kanban, lista y vista priorizada**: los de movilidad eléctrica llevan la
+  etiqueta **⚡ Cargador** (en el kanban reemplaza a la línea de kWp). El
+  selector **Todas las líneas / Fotovoltaica / Cargadores** filtra el tablero;
+  en el celular está en el sheet de **Filtros**. Las sumas en USD del pie de
+  cada columna salen de lo que se ve, así que con "Todas las líneas" mezclan.
+- **Nuevo lead** y **panel del lead**: selector **Línea de negocio**
+  (Fotovoltaica por defecto). Al elegir movilidad eléctrica avisa que no cuenta
+  en indicadores.
+- Los que entran por la **agenda de cargadores** nacen como movilidad
+  eléctrica (`crearReserva()` → `crearLead({ lineaNegocio })`).
+- **Chat de Claude**: `buscar_lead` dice "cargador de auto (movilidad
+  eléctrica)" y `ficha_lead` muestra la línea; `mi_dia` los lista con
+  "(cargador)" pero no los cuenta en el embudo. `crear_lead` y `editar_lead`
+  **no** reciben la línea todavía: un lead de cargador creado por el conector
+  queda fotovoltaico hasta que se cambie en la pantalla.
+
+## Cómo funciona
+
+- Columna `sales_leads.lineaNegocio` (enum `LineaNegocio`: `FOTOVOLTAICA`,
+  `MOVILIDAD_ELECTRICA`), no nula, default `FOTOVOLTAICA`, con índice. La
+  migración `20261209171919_lead_linea_negocio` además marca como movilidad
+  eléctrica los leads que ya tenían una reserva de cargador.
+- `crearLead()` y `editarLead()` (`services/sales/leads.service.ts`) la aceptan;
+  el cambio queda en la auditoría como "la línea de negocio"
+  (`LINEA_NEGOCIO_LABEL`). `POST /leads` y `PATCH /leads/:id` la validan con
+  `z.nativeEnum`; `GET /leads` acepta `?lineaNegocio=` en kanban y lista, y la
+  devuelve en cada fila y en el detalle.
+- **Lo que la deja afuera**: la constante `LEAD_FV`
+  (`services/metricas/indicadores.service.ts`, `{ deletedAt: null,
+  lineaNegocio: FOTOVOLTAICA }`) reemplaza a `deletedAt: null` en todas las
+  consultas de leads que alimentan números: `ventasGanadas()`,
+  `visitasRealizadas()`, `leadsPorOrigen()`, `contarPeriodo()`,
+  `indicadoresDelPeriodo()`; el reporte semanal y mensual
+  (`recolectarIndicadores()`); `GET /metrics/sales`; y el panel de tiempos de
+  Ventas (`leadsAbiertosWhere()` → risk-summary y leads-trabados,
+  `/ventas/embudo-por-tramo`, `/ventas/por-vendedor`). Por eso también quedan
+  afuera de las herramientas del conector que usan esas funciones
+  (`indicadores`, `leads_por_origen`, `metas`) y de la planilla externa de
+  indicadores, que se carga desde `indicadores`.
+- **Si un lead de cargador se convierte en proyecto**,
+  `convertirLeadAProyecto()` lo crea con `excludedFromMetrics: true`: no cuenta
+  como obra ni en kWp. Se puede volver a incluir a mano como cualquier proyecto.
+
+## Reglas y decisiones
+
+- Se eligió una **columna propia** y no el origen ("¿Cómo nos conoció?") porque
+  son cosas distintas: un cliente de cargador también llega por Instagram o por
+  recomendación, y ese dato se sigue midiendo.
+- Las **listas de trabajo** (pipeline, buscar, leads sin tomar, bandejas de
+  WhatsApp, cotizaciones) **no filtran**: un cargador es trabajo del asesor
+  igual. Solo se excluye de lo que se mide.
+- **Comisiones**: no se tocaron. La comisión automática al ganar sale de una
+  propuesta fotovoltaica publicada, que un lead de cargador normalmente no
+  tiene, así que en la práctica no se congela; si se carga a mano, cuenta en las
+  métricas de comisiones.
+
+## Casos borde
+
+- Cambiar la línea de un lead viejo **mueve los números hacia atrás**: los
+  indicadores se recalculan cada vez, así que un período ya informado puede dar
+  distinto al volver a pedirlo.
+- El asistente de consultas libres (Text-to-SQL) no conoce la columna: una
+  pregunta suelta sobre "cuántos leads" puede contar los cargadores.
+- La franja de **Leads sin tomar** no muestra la etiqueta; los de la agenda se
+  reconocen por la nota, que empieza con "Instalación de cargador de auto
+  eléctrico".
 
 ---
 

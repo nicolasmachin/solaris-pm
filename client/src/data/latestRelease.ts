@@ -124,6 +124,14 @@ export const LATEST_RELEASE: Release = {
         "Cuando alguien aprueba un pedido de cargador, a todos los que reciben el aviso de pedidos nuevos les llega un mail «Cargador aprobado» con quién lo aprobó, el día y el horario.",
       ],
     },
+    {
+      title: "Ventas: los cargadores aparte de lo fotovoltaico",
+      items: [
+        "Cada lead tiene una línea de negocio: fotovoltaica o movilidad eléctrica (cargadores). Los de la agenda de cargadores ya vienen marcados.",
+        "Los cargadores llevan la etiqueta ⚡ Cargador y hay un selector para ver todas las líneas, solo fotovoltaica o solo cargadores.",
+        "No cuentan en indicadores, métricas, metas ni reportes: esos números son solo de lo fotovoltaico.",
+      ],
+    },
   ],
 };
 

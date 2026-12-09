@@ -7,6 +7,7 @@
 import {
   AuditAction,
   AuditEntityType,
+  LineaNegocio,
   ModalidadPago,
   Prisma,
   ProjectStatus,
@@ -190,6 +191,9 @@ export async function convertirLeadAProyecto(params: {
       ubicacionEn: lead.ubicacionEn,
       ubicacionOrigen: lead.ubicacionOrigen,
       status: ProjectStatus.ACTIVE,
+      // Un cargador de auto no es una obra fotovoltaica: si se convierte en
+      // proyecto, queda afuera de las métricas (se puede cambiar a mano).
+      excludedFromMetrics: lead.lineaNegocio === LineaNegocio.MOVILIDAD_ELECTRICA,
       startDate,
       // Fecha de venta = momento en que se cerró el lead como ganado (Tanda 3).
       saleDate: lead.closedAt ?? null,

@@ -6,6 +6,7 @@ import { KANBAN_COLUMNS, STAGE_COLORS, STAGE_LABELS } from "../../types/leads.ty
 import { Sheet } from "../ui/Sheet";
 import { usePermission } from "../../hooks/usePermission";
 import { SIN_TOMAR, useTomarLead } from "./LeadsSinTomar";
+import { LineaNegocioBadge } from "./LineaNegocio";
 
 function formatMoney(value: number | null) {
   if (value === null) return "—";
@@ -89,7 +90,13 @@ export function LeadCard({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm font-medium text-[var(--color-text-primary)]">{lead.clientName}</p>
-            <p className="font-mono text-[10px] text-[var(--color-text-muted)]">{lead.estimatedKwp ?? "—"} kWp</p>
+            {lead.lineaNegocio === "MOVILIDAD_ELECTRICA" ? (
+              <div className="mt-1">
+                <LineaNegocioBadge linea={lead.lineaNegocio} />
+              </div>
+            ) : (
+              <p className="font-mono text-[10px] text-[var(--color-text-muted)]">{lead.estimatedKwp ?? "—"} kWp</p>
+            )}
           </div>
           <button
             type="button"

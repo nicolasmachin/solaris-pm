@@ -1,6 +1,6 @@
 # Manual de trabajo de Gerencia
 
-**Voltia · Uruguay** · Versión 0.40 — 8 de diciembre de 2026 · *en armado*
+**Voltia · Uruguay** · Versión 0.41 — 9 de diciembre de 2026 · *en armado*
 
 > Este manual reúne **los criterios y las decisiones estratégicas** de Voltia: qué
 > se decidió, por qué, y cómo se aplica cuando aparece un caso nuevo. No es un
@@ -1271,6 +1271,20 @@ tomado, así que alguien tiene que revisar la lista.
 **A qué manuales afecta:** Operaciones (la cuadrilla, la aprobación y la agenda
 de cargadores) y Ventas (los pedidos entran como leads, con el video).
 
+**Desde el 9 de diciembre de 2026, los cargadores no cuentan en los
+indicadores.** Los leads de cargadores se marcan como **movilidad eléctrica** y
+quedan fuera de todos los números del negocio solar: leads nuevos, propuestas,
+visitas, ventas, conversión, tiempos de Ventas, metas y reportes. Se siguen
+trabajando en Ventas como cualquier lead, con una etiqueta que los distingue.
+Si alguno termina como proyecto, queda fuera de las métricas de obras.
+
+**Por qué:** los indicadores y las metas miden el negocio fotovoltaico; si los
+cargadores se mezclan, los alteran y dejan de decir cómo va lo solar. Se
+mantienen en el mismo tablero de Ventas porque los atiende el mismo equipo. Los
+cargadores todavía no tienen indicadores propios.
+
+**A qué manuales afecta:** Ventas (la marca, la etiqueta y el filtro).
+
 ## 4 · Cómo se toman y se comunican las decisiones
 
 *Por escribir.*
@@ -1300,6 +1314,7 @@ decisión vigente.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 0.41 | 9 de diciembre de 2026 | Los leads de cargadores de autos quedan fuera de los indicadores, métricas, metas y reportes del negocio solar. |
 | 0.40 | 8 de diciembre de 2026 | Los cargadores pasan a necesitar aprobación: video obligatorio del recorrido, mail al pedir y al aprobar o rechazar, y lo aprobado entra al Calendario de obras. Los horarios se arman en franjas a medida. |
 | 0.39 | 28 de noviembre de 2026 | La agenda de cargadores suma su propio calendario de Google: ahí se ven las reservas y se bloquean días u horarios. |
 | 0.38 | 27 de noviembre de 2026 | Se registra la prueba de los cargadores de autos eléctricos: la misma cuadrilla solar los fines de semana, y el cliente agenda solo desde una página de Voltia (reserva directa en la zona metropolitana; más lejos, a confirmar), en una agenda aparte del Calendario de obras. |

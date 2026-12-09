@@ -66,11 +66,15 @@ export const KANBAN_COLUMNS: SalesStage[] = [
   "VISITADO",
 ];
 
+/** Fotovoltaica o movilidad eléctrica (cargadores): la segunda no cuenta en métricas. */
+export type LineaNegocio = "FOTOVOLTAICA" | "MOVILIDAD_ELECTRICA";
+
 export interface LeadListItem {
   id: string;
   code: string;
   clientName: string;
   stage: SalesStage;
+  lineaNegocio?: LineaNegocio;
   estimatedKwp: number | null;
   estimatedBudgetUsd: number | null;
   assignedTo: { id: string; name: string } | null;
@@ -149,6 +153,7 @@ export interface LeadDetail {
   /** "¿Cómo nos conoció?". null en los leads anteriores a la pregunta. */
   origen: OrigenLead | null;
   origenDetalle: string | null;
+  lineaNegocio: LineaNegocio;
   estimatedKwp: number | null;
   estimatedBudgetUsd: number | null;
   uteBillMonthlyUsd: number | null;
