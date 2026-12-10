@@ -677,6 +677,30 @@ export async function listarReservas(filtro: { incluirCerradas?: boolean }) {
   }));
 }
 
+/**
+ * Los pedidos de un lead, el más nuevo primero, para la caja "Pedido de
+ * instalación" del panel del lead: desde ahí se aprueba o se rechaza sin ir a
+ * Admin. Mismo formato que `listarReservas()`.
+ */
+export async function reservasDeLead(leadId: string) {
+  const reservas = await prisma.reservaCargador.findMany({
+    where: { leadId },
+    orderBy: { createdAt: "desc" },
+    take: 10,
+  });
+  const videos = await prisma.projectVideo.findMany({
+    where: { id: { in: reservas.map((r) => r.videoId).filter((x): x is string => !!x) }, deletedAt: null },
+    select: { id: true, processingStatus: true, durationSeconds: true },
+  });
+  const video = new Map(videos.map((v) => [v.id, v]));
+  return reservas.map((r) => ({
+    ...r,
+    fecha: toDateOnlyString(r.fecha),
+    leadCode: null,
+    video: r.videoId ? (video.get(r.videoId) ?? null) : null,
+  }));
+}
+
 async function buscar(id: string): Promise<Reserva> {
   const r = await prisma.reservaCargador.findUnique({ where: { id } });
   if (!r) throw notFound("RESERVA_NOT_FOUND", "La reserva no existe.");

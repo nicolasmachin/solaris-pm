@@ -2,6 +2,13 @@
 
 ## v15.6
 
+### 10 de diciembre de 2026
+
+#### Cargadores: aprobar desde el lead
+
+- El lead de un pedido de cargador muestra arriba la caja **«Pedido de instalación de cargador»**, con el día, el horario, la dirección y el estado del pedido.
+- Desde ahí mismo se **aprueba** o se **rechaza**, sin ir a Admin. Los botones los ve quien puede aprobar pedidos de cargadores.
+
 ### 9 de diciembre de 2026
 
 #### Agenda de cargadores: aviso al aprobar

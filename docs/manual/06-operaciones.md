@@ -445,6 +445,7 @@ la página pública (decidido el 28-nov-2026).
 | `POST /api/publico/cargadores/reservas` | público, con límite por IP (10 cada 10 minutos, `cargadores:<ip>`) y campo trampa `web` para bots |
 | `GET /api/cargadores/config`, `GET /api/cargadores/reservas` (`?cerradas=1` suma rechazadas y canceladas) | OPERACIONES · VIEW |
 | `PUT /api/cargadores/config`, `POST /api/cargadores/reservas/:id/aprobar`, `…/rechazar`, `…/cancelar` | OPERACIONES · EDIT |
+| `GET /api/cargadores/reservas/del-lead/:leadId` (caja del panel del lead, cap. 02) | VENTAS · VIEW |
 | Ver el video (`POST /api/videos/:id/stream-token`) | OPERACIONES · VIEW o VENTAS · VIEW (la regla general de videos) |
 
 La pantalla interna vive en Admin, así que en la práctica solo la ven los

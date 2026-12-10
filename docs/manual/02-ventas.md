@@ -304,6 +304,16 @@ embudo, metas y reportes son del negocio solar. Pedido de Nicolás el
   en indicadores.
 - Los que entran por la **agenda de cargadores** nacen como movilidad
   eléctrica (`crearReserva()` → `crearLead({ lineaNegocio })`).
+- **Pedido de instalación en el panel del lead**: si el lead es de movilidad
+  eléctrica, arriba de la columna de datos aparece la caja «Pedido de
+  instalación de cargador» (`components/sales/PedidoCargadorLead.tsx`) con cada
+  pedido de ese lead: día y horario, dirección, si tiene el cargador, el auto y
+  el estado. Con **Aprobar** y **Rechazar** hace lo mismo que Admin → Agenda de
+  cargadores (`aprobarReserva()` / `rechazarReserva()`, mismos mails). Los datos
+  salen de `GET /api/cargadores/reservas/del-lead/:leadId`
+  (`reservasDeLead()`), que pide **VENTAS · VIEW**; los botones se muestran con
+  **OPERACIONES · EDIT**, el permiso que exigen las rutas de aprobar y rechazar.
+  Cancelar una confirmada sigue siendo solo desde Admin.
 - **Chat de Claude**: `buscar_lead` dice "cargador de auto (movilidad
   eléctrica)" y `ficha_lead` muestra la línea; `mi_dia` los lista con
   "(cargador)" pero no los cuenta en el embudo. `crear_lead` y `editar_lead`

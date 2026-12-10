@@ -1,6 +1,6 @@
 # Manual de trabajo de Ventas
 
-**Voltia · Uruguay** · Versión 1.34 · del 09/12/26
+**Voltia · Uruguay** · Versión 1.35 · del 10/12/26
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Ventas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio y
@@ -583,6 +583,8 @@ Las instalaciones aprobadas aparecen en el **Calendario de obras** y también en
 Cada pedido **entra solo como lead en Ventas**, sin vendedor asignado, con todo lo que contó el cliente: la dirección, el día que pidió, si ya tiene el cargador y cuál, qué auto tiene y cómo nos conoció. El video del recorrido queda guardado en el lead, con los demás videos. Lo toma el primer asesor que lo agarra, igual que los demás leads que entran sin vendedor.
 
 **Los leads de cargadores no cuentan en los números de Ventas.** Cada lead tiene una **línea de negocio**: **fotovoltaica** (los paneles solares, que es lo de siempre) o **movilidad eléctrica** (los cargadores de autos). Los que entran desde la página de cargadores ya vienen marcados como movilidad eléctrica y llevan la etiqueta **⚡ Cargador** en el tablero. Se trabajan igual que cualquier otro lead, pero **no se cuentan** en los indicadores, las métricas, los reportes semanales y mensuales ni las metas, que miden solo lo fotovoltaico. Si un cliente pide un cargador por otro lado (por WhatsApp, por ejemplo), el asesor crea el lead y elige **Movilidad eléctrica** en **Línea de negocio**; si un lead quedó mal marcado, se corrige desde el mismo campo en el panel del lead. Para ver solo los cargadores, o solo lo fotovoltaico, está el selector **Todas las líneas** arriba del tablero.
+
+**El pedido se aprueba desde el lead.** Al abrir el lead de un pedido de cargador aparece arriba la caja **«Pedido de instalación de cargador»**, con el día y el horario que pidió el cliente, la dirección, si tiene el cargador, qué auto tiene y en qué estado está el pedido («Para aprobar», «Confirmada», «Rechazada»…). El video del recorrido está en los videos del mismo lead. Quien tiene permiso para aprobar pedidos de cargadores ve ahí los botones **Aprobar** y **Rechazar**, que hacen lo mismo que en Admin → Agenda de cargadores: al aprobar, al cliente le llega la confirmación y la instalación entra al Calendario de obras; al rechazar, se pide el motivo y al cliente le llega el aviso. Una instalación ya confirmada se cancela solo desde Admin → Agenda de cargadores.
 
 - **Si el cliente pidió día**, el lugar queda guardado y el cliente recibió un mail diciendo que se recibió su solicitud y que todavía no está confirmada. Quien administra la agenda la aprueba o la rechaza; al aprobarla, al cliente le llega el mail de confirmación (y al equipo que recibe los avisos, uno que dice quién la aprobó), y al rechazarla, uno avisándole que no se puede hacer. El asesor no tiene que agendarla: se ocupa de lo comercial. Si el cliente **no tiene el cargador**, le arma una **cotización a medida** con el cargador y la instalación. Si **ya lo tiene**, cotiza solo la instalación.
 - **Si el pedido dice «sin fecha»**, el cliente está lejos de Montevideo o no quedaban lugares. El asesor le escribe, coordina la fecha con el gerente de Operaciones y se la confirma al cliente.
@@ -1509,6 +1511,7 @@ la Dirección, para resolverlo con el cliente y para que no se repita.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.35 | 10 de diciembre de 2026 | Los pedidos de cargadores se aprueban o se rechazan desde el propio lead, en la caja «Pedido de instalación de cargador». |
 | 1.34 | 9 de diciembre de 2026 | Los leads de cargadores se marcan como «movilidad eléctrica», llevan la etiqueta ⚡ Cargador y no cuentan en indicadores, métricas, reportes ni metas. Se agrega el filtro por línea en el tablero. |
 | 1.33 | 9 de diciembre de 2026 | Al aprobar un pedido de cargador, al equipo que recibe los avisos le llega un mail con quién lo aprobó. |
 | 1.32 | 8 de diciembre de 2026 | Los pedidos de cargadores llegan con un video del recorrido y no quedan confirmados solos: alguien de Voltia los aprueba o los rechaza, y el cliente recibe un mail en cada paso. Los aprobados aparecen en el Calendario de obras. |

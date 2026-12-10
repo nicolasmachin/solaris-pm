@@ -169,6 +169,12 @@ export async function getReservasCargadores(cerradas: boolean): Promise<ReservaC
   return data.reservas;
 }
 
+/** Los pedidos de un lead (panel del lead en Ventas). */
+export async function getReservasDeLead(leadId: string): Promise<ReservaCargador[]> {
+  const { data } = await apiClient.get<{ reservas: ReservaCargador[] }>(`/api/cargadores/reservas/del-lead/${leadId}`);
+  return data.reservas;
+}
+
 export async function aprobarReservaCargador(id: string): Promise<void> {
   await apiClient.post(`/api/cargadores/reservas/${id}/aprobar`);
 }

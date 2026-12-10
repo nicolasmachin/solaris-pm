@@ -43,6 +43,7 @@ import { LeadProposalsList } from "../components/sales/LeadProposalsList";
 import { LeadTasks } from "../components/sales/LeadTasks";
 import { OrigenLeadField, origenIncompleto } from "../components/sales/OrigenLeadField";
 import { LineaNegocioField } from "../components/sales/LineaNegocio";
+import { PedidoCargadorLead } from "../components/sales/PedidoCargadorLead";
 import { LargeModal } from "../components/ui/LargeModal";
 import { PresentacionExperienciaSolar } from "../components/sales/PresentacionExperienciaSolar";
 import { DeleteConfirmModal } from "../components/ui/DeleteConfirmModal";
@@ -794,6 +795,8 @@ function LeadPanel({
             <PresentacionExperienciaSolar clientName={lead.clientName} />
           </div>
         )}
+
+        {lead.lineaNegocio === "MOVILIDAD_ELECTRICA" ? <PedidoCargadorLead leadId={lead.id} /> : null}
 
         <TarjetaCliente
           destino={{ leadId: lead.id }}

@@ -29,6 +29,7 @@ import {
   leerConfig,
   listarReservas,
   rechazarReserva,
+  reservasDeLead,
   reservaInputSchema,
   VIDEO_TMP_DIR,
 } from "../services/cargadores/agenda-cargadores.service.js";
@@ -133,6 +134,17 @@ export async function registerCargadoresRoutes(app: FastifyInstance) {
     const q = z.object({ cerradas: z.enum(["0", "1"]).optional() }).parse(request.query);
     return { reservas: await listarReservas({ incluirCerradas: q.cerradas === "1" }) };
   });
+
+  // Para el panel del lead en Ventas: quien ve el lead ve su pedido. Aprobar y
+  // rechazar siguen pidiendo OPERACIONES · EDIT.
+  app.get(
+    "/cargadores/reservas/del-lead/:leadId",
+    { preHandler: [authenticate, authorize(Module.VENTAS, Action.VIEW)] },
+    async (request) => {
+      const { leadId } = z.object({ leadId: z.string().min(1) }).parse(request.params);
+      return { reservas: await reservasDeLead(leadId) };
+    },
+  );
 
   app.post("/cargadores/reservas/:id/aprobar", { preHandler: guardEditar }, async (request) => {
     const user = ensureUser(request);

@@ -132,6 +132,12 @@ export const LATEST_RELEASE: Release = {
         "No cuentan en indicadores, métricas, metas ni reportes: esos números son solo de lo fotovoltaico.",
       ],
     },
+    {
+      title: "Cargadores: aprobar desde el lead",
+      items: [
+        "El lead de un pedido de cargador muestra la caja «Pedido de instalación de cargador» con el día, el horario y el estado, y desde ahí se aprueba o se rechaza.",
+      ],
+    },
   ],
 };
 
