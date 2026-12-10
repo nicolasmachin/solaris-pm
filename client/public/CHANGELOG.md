@@ -9,6 +9,11 @@
 - El lead de un pedido de cargador muestra arriba la caja **«Pedido de instalación de cargador»**, con el día, el horario, la dirección y el estado del pedido.
 - Desde ahí mismo se **aprueba** o se **rechaza**, sin ir a Admin. Los botones los ve quien puede aprobar pedidos de cargadores.
 
+#### Portal del cliente: el Inicio mientras sigue el trámite
+
+- Antes de que UTE habilite la planta, el **Inicio** del portal ahora se presenta como Inicio: saluda al cliente, lleva el título **Tu instalación** y le avisa que, cuando UTE habilite su planta, en esa misma pantalla va a ver lo que genera. Debajo sigue el avance del trámite.
+- Antes se veía igual que la sección *Trámite UTE*, y había clientes que creían estar en otra pantalla y no volvían a Inicio a ver su generación.
+
 ### 9 de diciembre de 2026
 
 #### Agenda de cargadores: aviso al aprobar

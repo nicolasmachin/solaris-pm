@@ -1,6 +1,6 @@
 # Manual de Posventa — Experiencia Solar
 
-**Voltia · Uruguay** · Versión 1.53 · del 06/12/26
+**Voltia · Uruguay** · Versión 1.54 · del 10/12/26
 
 > Este manual es **el procedimiento y el manual de uso de Voltia PM, juntos**. Cada
 > paso dice qué hay que hacer, quién lo hace, en qué plazo, **y en qué pantalla de
@@ -408,11 +408,18 @@ le pide entrar de nuevo si pasan 10 días sin abrirlo.
 
 **Qué gana el cliente con el portal:** ve el avance de su trámite, la
 documentación, sus reportes de generación cuando arranquen, y **puede abrirnos un
-reclamo por ahí** en vez de por WhatsApp. Lo primero que ve al entrar cambia con
-la habilitación: antes, el avance del trámite UTE; después, **su planta**, con un
+reclamo por ahí** en vez de por WhatsApp. Lo primero que ve al entrar, en el
+**Inicio**, cambia con la habilitación. Antes, el avance del trámite UTE, bajo el
+título **Tu instalación** y con una línea que le avisa que, cuando UTE habilite
+su planta, en esa misma pantalla va a ver lo que genera. La planta no se le
+muestra antes porque, mientras dura el trámite, la llave queda baja y la vería
+en cero. Después de la habilitación, el Inicio pasa a ser **su planta**, con un
 dibujo de cuánto están generando los paneles en ese momento, cuánto consume la
 casa y cuánto le vende o le compra a UTE, y los gráficos de cada día, mes y año.
-El trámite le queda en el menú, en **Trámite UTE**.
+El trámite le queda en el menú, en **Trámite UTE**. Si el cliente entró al portal
+antes de la habilitación, conviene recordarle, cuando se le avisa que ya está
+habilitado, que su generación la ve en el **Inicio**: un cliente que conoció el
+portal en trámite puede no volver a tocar Inicio.
 
 **Que lo instale y active los avisos.** El portal se puede instalar en el
 celular como una aplicación más: queda el ícono "Voltia" en la pantalla. Al
@@ -2205,6 +2212,7 @@ sacar y se suben, no se retocan a mano.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.54 | 10 de diciembre de 2026 | En el portal, antes de la habilitación, el Inicio muestra el trámite bajo el título «Tu instalación» y le avisa al cliente que ahí mismo va a ver su planta cuando UTE la habilite. Se agrega recordarle al cliente, al avisarle la habilitación, que su generación está en el Inicio. |
 | 1.53 | 6 de diciembre de 2026 | La mesa de Soporte vigila solo las plantas ya habilitadas por UTE: las que están en trámite, con la llave baja, no aparecen como falla. Las plantas que no generan y las que no comunican van en una sola columna, y la tarjeta muestra si la planta tiene un reclamo abierto. |
 | 1.52 | 23 de noviembre de 2026 | La conversación de cada día por WhatsApp con un cliente queda sola en sus Novedades, en una sola entrada: lo que escribió el cliente y lo que se le contestó, también desde el celular. Ya no hace falta registrarla a mano. Si la conversación parece cumplir un paso del recorrido, Voltia PM lo sugiere y Experiencia Solar lo confirma. |
 | 1.51 | 21 de noviembre de 2026 | El reclamo de las cuotas vencidas lo hace Finanzas, no Experiencia Solar. Si el cliente pregunta por un pago atrasado, se le contesta lo que dice la pestaña Cobros y se le avisa a Finanzas. |

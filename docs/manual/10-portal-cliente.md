@@ -36,9 +36,14 @@ según dónde está el cliente.
 `PortalInicio.tsx` (`/portal`) mira `GET /client/projects` (`uteFinalized` de
 cada proyecto) y `GET /client/energia/plantas`:
 
-- **Ningún proyecto habilitado:** el trámite UTE, como antes. Con un solo
-  proyecto, el detalle directo (`PortalProjectUte` con `projectId`, sin el
-  "Volver"); con varios, la lista.
+- **Ningún proyecto habilitado:** el trámite UTE, pero con encabezado propio de
+  Inicio: "Hola, {nombre}", el título **Tu instalación** y una línea que avisa
+  que, cuando UTE habilite la planta, en esa misma pantalla va a ver lo que
+  genera. Debajo, con un solo proyecto, el detalle (`PortalProjectUte` con
+  `projectId`: sin el "Volver", sin su propio saludo y sin el centrado
+  `max-w-5xl`, para alinearse con el encabezado); con varios, una tarjeta por
+  trámite (`TarjetaTramite`, la misma del aviso de abajo). Sin proyectos,
+  `PortalProjects` con su cartel de lista vacía.
 - **Alguno habilitado:** "Tu planta solar" con la vista de energía de cada planta
   (flujo de ahora + Hora/Día/Mes/Año). Si otro proyecto suyo sigue en trámite,
   arriba va un aviso que lleva a su detalle. Si está habilitado pero no tiene
@@ -48,6 +53,18 @@ cada proyecto) y `GET /client/energia/plantas`:
 
 El trámite queda siempre en el menú, **Trámite UTE** (`/portal/ute`,
 `PortalProjects`: con un solo proyecto va directo a `/portal/:id`).
+
+## Reglas y decisiones
+
+- **Antes de la habilitación no se muestra la planta, aunque esté vinculada.**
+  Mientras dura el trámite la llave queda baja a propósito (la mesa de Soporte
+  tampoco vigila esas plantas): el cliente vería "Tu planta solar" en cero.
+- **El Inicio en trámite tiene que parecer el Inicio** (10-dic-2026). Antes se
+  mostraba la pantalla del trámite a secas, con el subtítulo "Trámite UTE": un
+  cliente (Machado) entró antes de que se cerrara su trámite, creyó que estaba
+  en otra sección y nunca volvió a tocar Inicio, así que no se enteró de que su
+  generación estaba ahí. De ahí el encabezado "Tu instalación" y la línea que
+  anuncia la planta.
 
 ## Casos borde
 

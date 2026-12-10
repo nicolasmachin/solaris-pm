@@ -22,7 +22,8 @@ function fmtDate(iso: string | null): string {
 
 /**
  * Avance del trámite UTE de un proyecto. Es la página `/portal/:id` y también
- * el Inicio del portal mientras el cliente no está habilitado (`projectId`).
+ * el Inicio del portal mientras el cliente no está habilitado (`projectId`),
+ * debajo del encabezado del Inicio.
  */
 export function PortalProjectUte({ projectId }: { projectId?: string } = {}) {
   const params = useParams<{ id: string }>();
@@ -41,7 +42,7 @@ export function PortalProjectUte({ projectId }: { projectId?: string } = {}) {
   });
 
   return (
-    <div className="max-w-5xl mx-auto">
+    <div className={embebido ? "" : "max-w-5xl mx-auto"}>
       {conVolver && (
         <Link
           to="/portal/ute"
@@ -64,10 +65,13 @@ export function PortalProjectUte({ projectId }: { projectId?: string } = {}) {
         <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-5 space-y-5">
           {/* Header */}
           <div className="border-b border-[var(--color-border)] pb-4">
-            <p className="text-[11px] text-[var(--color-text-muted)]">
-              Hola, {(preview?.clientName ?? user?.name ?? '').split(' ')[0]}
-            </p>
-            <h2 className="text-base font-semibold text-[var(--color-text-primary)] mt-1">
+            {/* Embebido en el Inicio, el saludo ya va en el encabezado del Inicio. */}
+            {!embebido && (
+              <p className="text-[11px] text-[var(--color-text-muted)]">
+                Hola, {(preview?.clientName ?? user?.name ?? '').split(' ')[0]}
+              </p>
+            )}
+            <h2 className={`text-base font-semibold text-[var(--color-text-primary)] ${embebido ? '' : 'mt-1'}`}>
               {data.clientName}{' '}
               <span className="text-[var(--color-text-muted)] font-normal">
                 · {data.capacityKwp} kWp
