@@ -934,9 +934,15 @@ function normalizeProjectInput(input: Record<string, unknown>) {
   if (source.actualEndDate !== undefined) {
     normalized.actualEndDate = source.actualEndDate ? parseDateOnly(source.actualEndDate) : null;
   }
-  if (source.budgetUsd !== undefined) normalized.budgetUsd = new Prisma.Decimal(source.budgetUsd);
+  // El schema acepta null (borrar el presupuesto); new Decimal(null) revienta.
+  if (source.budgetUsd !== undefined) {
+    normalized.budgetUsd = source.budgetUsd == null ? null : new Prisma.Decimal(source.budgetUsd);
+  }
   if (source.executedUsd !== undefined) normalized.executedUsd = new Prisma.Decimal(source.executedUsd);
-  if (source.estimatedMwhYear !== undefined) {
+  if (source.estimatedMwhYear === null) {
+    normalized.estimatedMwhYear = null;
+    normalized.co2TonsAvoided = null;
+  } else if (source.estimatedMwhYear !== undefined) {
     const estimatedMwhYear = Number(source.estimatedMwhYear);
     normalized.estimatedMwhYear = new Prisma.Decimal(estimatedMwhYear);
     normalized.co2TonsAvoided = new Prisma.Decimal((estimatedMwhYear * 0.5).toFixed(2));

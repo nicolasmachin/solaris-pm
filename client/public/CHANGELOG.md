@@ -1,5 +1,13 @@
 # Novedades
 
+## v15.7
+
+### 14 de diciembre de 2026
+
+#### Arreglos
+
+- Los proyectos sin presupuesto cargado daban «Error interno del servidor» al guardar cualquier cambio (por ejemplo, el mail del cliente). Ya se guardan bien.
+
 ## v15.6
 
 ### 10 de diciembre de 2026

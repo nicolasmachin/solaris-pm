@@ -115,6 +115,19 @@ const RELEASE_15_4: Release = {
 };
 
 export const LATEST_RELEASE: Release = {
+  version: "15.7",
+  date: "14 de diciembre de 2026",
+  sections: [
+    {
+      title: "Arreglos",
+      items: [
+        "Los proyectos sin presupuesto cargado daban \"Error interno del servidor\" al guardar cualquier cambio (por ejemplo, el mail del cliente). Ya se guardan bien.",
+      ],
+    },
+  ],
+};
+
+const RELEASE_15_6: Release = {
   version: "15.6",
   date: "9 de diciembre de 2026",
   sections: [
@@ -1488,6 +1501,11 @@ export type OldRelease = {
 };
 
 export const OLDER_RELEASES: OldRelease[] = [
+  {
+    version: "15.6",
+    shortDate: "10 dic",
+    highlights: RELEASE_15_6.sections.map((sec) => sec.title),
+  },
   {
     version: "15.5",
     shortDate: "8 dic",
