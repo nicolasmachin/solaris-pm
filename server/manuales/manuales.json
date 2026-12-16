@@ -91,8 +91,8 @@
   },
   {
     "slug": "reglamento-operaciones",
-    "titulo": "Reglamento interno de Operaciones (borrador)",
-    "descripcion": "Las reglas obligatorias del trabajo de Operaciones: horario, horas extra, seguridad, licencias, avisos y sanciones. Borrador: falta confirmar algunos puntos con el estudio contable antes de firmarlo.",
+    "titulo": "Reglamento interno de Operaciones",
+    "descripcion": "Las reglas obligatorias del trabajo de Operaciones: horario, horas extra, lo que marca la ley, lo que da Voltia, avisos, seguridad y sanciones.",
     "categoria": "Reglamentos",
     "archivo": "Reglamento-Interno-Operaciones.pdf",
     "fuente": "docs/Reglamento-Interno-Operaciones.md",
