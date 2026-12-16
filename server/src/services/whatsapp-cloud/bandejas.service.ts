@@ -699,6 +699,7 @@ function textoDeRenglon(m: { tipo: string; texto: string | null; plantilla: stri
     document: "[Documento]",
     sticker: "[Sticker]",
     location: "[Ubicación]",
+    media_placeholder: "[Foto o archivo anterior a la conexión, no disponible]",
   };
   const e = etiqueta[m.tipo];
   if (e) return t ? `${e} ${t}` : e;

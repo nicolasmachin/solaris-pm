@@ -180,6 +180,9 @@ const TIPOS: Record<string, { icono: typeof Camera; texto: string }> = {
   // Coexistencia: Meta a veces no pasa el contenido (error 131060, típico en el
   // primer mensaje de alguien o si se usa WhatsApp para Windows). Está en el celular.
   unsupported: { icono: Smartphone, texto: "Mensaje no disponible acá: miralo en el celular" },
+  // Historial importado al conectar el número: Meta manda solo el aviso de que
+  // hubo una foto o un archivo, sin el archivo, y no hay forma de pedirlo después.
+  media_placeholder: { icono: Smartphone, texto: "Foto o archivo anterior a la conexión, no disponible" },
 };
 
 /** "Foto", "Audio"… con su ícono, para mensajes sin texto. */

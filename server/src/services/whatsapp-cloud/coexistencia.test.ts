@@ -24,6 +24,11 @@ describe("coexistencia: mensajes del celular e historial", () => {
     assert.equal(direccionDe({ from: "599", id: "x", timestamp: "1", type: "text" }), "ENTRANTE");
   });
 
+  test("en el historial lo del negocio no trae `to`: se reconoce porque no lo mandó el cliente del hilo", () => {
+    assert.equal(direccionDe({ from: "59899000000", id: "x", timestamp: "1", type: "text" }, "59898333444"), "SALIENTE");
+    assert.equal(direccionDe({ from: "59898333444", id: "x", timestamp: "1", type: "text" }, "59898333444"), "ENTRANTE");
+  });
+
   test("un eco del celular se guarda como saliente, con el teléfono del cliente", async () => {
     const id = `wamid.ECO_${sufijo}`;
     const r = await procesarWebhook(
@@ -52,7 +57,7 @@ describe("coexistencia: mensajes del celular e historial", () => {
                 id: "59898333444",
                 messages: [
                   { from: "59898333444", id: ids[0], timestamp: "1750000000", type: "text", text: { body: "hola" } },
-                  { from: "59899000000", to: "59898333444", id: ids[1], timestamp: "1750000100", type: "text", text: { body: "buenas" } },
+                  { from: "59899000000", id: ids[1], timestamp: "1750000100", type: "text", text: { body: "buenas" } },
                 ],
               },
             ],

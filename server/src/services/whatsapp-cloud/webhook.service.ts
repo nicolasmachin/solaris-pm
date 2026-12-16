@@ -92,15 +92,19 @@ function esDuplicado(err: unknown): boolean {
 }
 
 /**
- * Un mensaje del lado del negocio (eco o historial) lleva `to`; uno del cliente,
- * no. En el historial vienen mezclados dentro del mismo hilo.
+ * Un eco del celular lleva `to`; un mensaje del cliente, no. En el historial
+ * vienen mezclados dentro del mismo hilo y los del negocio tampoco traen `to`:
+ * traen `from` = el número propio. Ahí se compara con el teléfono del hilo, que
+ * es el del cliente: si lo mandó otro, lo mandó el negocio.
  */
-export function direccionDe(m: MetaMensaje): "ENTRANTE" | "SALIENTE" {
-  return m.to ? "SALIENTE" : "ENTRANTE";
+export function direccionDe(m: MetaMensaje, telefonoCliente?: string): "ENTRANTE" | "SALIENTE" {
+  if (m.to) return "SALIENTE";
+  if (telefonoCliente && m.from && m.from !== telefonoCliente) return "SALIENTE";
+  return "ENTRANTE";
 }
 
 async function guardarMensaje(m: MetaMensaje, phoneNumberId: string, origen: "API" | "CELULAR" | "HISTORIAL", telefonoCliente?: string) {
-  const direccion = origen === "API" ? "ENTRANTE" : direccionDe(m);
+  const direccion = origen === "API" ? "ENTRANTE" : direccionDe(m, telefonoCliente);
   try {
     const creado = await prisma.whatsAppMensaje.create({
       data: {

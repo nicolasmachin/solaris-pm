@@ -56,6 +56,7 @@ const ETIQUETA: Record<string, string> = {
   location: "Ubicación",
   reaction: "Reacción",
   unsupported: "MENSAJE NO DISPONIBLE (verlo en el celular)",
+  media_placeholder: "Foto o archivo anterior a la conexión, no disponible",
 };
 
 /** Un mensaje en una línea de texto, con la transcripción si es audio. */

@@ -194,8 +194,16 @@ prefijo `/api` y sin login:
 - `smb_message_echoes`: lo que el dueño escribe desde el celular. Se guarda como
   saliente con `origen = CELULAR`.
 - `history`: las conversaciones de hasta 6 meses atrás, por tandas que pueden
-  llegar desordenadas. Cada mensaje se guarda con `origen = HISTORIAL`; los del
-  negocio se reconocen porque traen `to`. `historialProgreso` solo sube. Si el
+  llegar desordenadas. Cada mensaje se guarda con `origen = HISTORIAL` y con el
+  teléfono del hilo (el cliente). Los del negocio **no traen `to`**: traen
+  `from` = el número propio, así que `direccionDe()` los marca salientes cuando
+  `from` no es el teléfono del hilo. Hasta el 16-dic-2026 se miraba solo `to` y
+  todo el historial quedó entrante; la migración
+  `20261216150000_whatsapp_historial_salientes` lo corrige con la misma regla.
+  Las fotos, audios y documentos del historial llegan como `media_placeholder`:
+  Meta avisa que hubo un archivo pero no lo manda, y no hay forma de pedirlo
+  después. La bandeja y el secretario los muestran como «Foto o archivo anterior
+  a la conexión, no disponible». `historialProgreso` solo sube. Si el
   dueño tiene apagado "compartir historial", llega el error 2593109 y queda en
   `historialError`.
 - `account_update` con `PARTNER_REMOVED`: el número se desconectó; pasa a
