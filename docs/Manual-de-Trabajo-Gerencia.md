@@ -1,6 +1,6 @@
 # Manual de trabajo de Gerencia
 
-**Voltia · Uruguay** · Versión 0.41 — 9 de diciembre de 2026 · *en armado*
+**Voltia · Uruguay** · Versión 0.42 — 16 de diciembre de 2026 · *en armado*
 
 > Este manual reúne **los criterios y las decisiones estratégicas** de Voltia: qué
 > se decidió, por qué, y cómo se aplica cuando aparece un caso nuevo. No es un
@@ -1003,7 +1003,7 @@ de coincidir con su estado de cuenta.
 cómo conoció a Voltia, y la respuesta se carga en Voltia PM al registrarlo: sin
 ese dato, no se lo puede crear. Las respuestas posibles son fijas (anuncio pago en
 Instagram o Facebook, redes sin anuncio, recomendación, Google o la web,
-LinkedIn, inteligencia artificial, ya es cliente, marca aliada u otro). A los
+LinkedIn, inteligencia artificial, ya es cliente, marca aliada, prospección u otro). A los
 leads cargados antes no se les inventa: quedan sin dato, salvo que el cliente lo
 cuente.
 
@@ -1012,8 +1012,15 @@ ventas: al pasar a lead se perdía de dónde venía. Las metas de Marketing a 20
 (por ejemplo, que un 30 % de las ventas no venga de la publicidad paga en Meta)
 se miden con este dato.
 
+Los clientes que Voltia **sale a buscar** (por ejemplo, los mails a empresas) se
+cargan como **prospección**, no como inteligencia artificial ni como otro: así se
+mide la prospección por su cuenta y no se infla lo que llega recomendado por una
+inteligencia artificial, que es una meta de Marketing.
+
 **Desde cuándo rige.** Aprobado el 21 de octubre de 2026; en Voltia PM desde el
-22 de octubre de 2026.
+22 de octubre de 2026. La respuesta «prospección» se aprobó el 2 de noviembre de
+2026 y está en Voltia PM desde el 16 de diciembre de 2026; los leads de
+prospección cargados antes como «otro» se pasaron a esa respuesta.
 
 **A qué manuales afecta.** Al Manual de trabajo de Ventas (la primera charla y la
 carga del lead).
@@ -1314,6 +1321,7 @@ decisión vigente.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 0.42 | 16 de diciembre de 2026 | Se agrega «prospección» como respuesta a cómo nos conoció, para los clientes que Voltia sale a buscar. |
 | 0.41 | 9 de diciembre de 2026 | Los leads de cargadores de autos quedan fuera de los indicadores, métricas, metas y reportes del negocio solar. |
 | 0.40 | 8 de diciembre de 2026 | Los cargadores pasan a necesitar aprobación: video obligatorio del recorrido, mail al pedir y al aprobar o rechazar, y lo aprobado entra al Calendario de obras. Los horarios se arman en franjas a medida. |
 | 0.39 | 28 de noviembre de 2026 | La agenda de cargadores suma su propio calendario de Google: ahí se ven las reservas y se bloquean días u horarios. |

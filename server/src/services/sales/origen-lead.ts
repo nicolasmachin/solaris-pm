@@ -23,6 +23,7 @@ export const ORIGEN_LEAD_LABEL: Record<OrigenLead, string> = {
   [OrigenLead.INTELIGENCIA_ARTIFICIAL]: "Inteligencia artificial",
   [OrigenLead.CLIENTE_EXISTENTE]: "Ya es cliente",
   [OrigenLead.MARCA_ALIADA]: "Marca aliada",
+  [OrigenLead.PROSPECCION]: "Prospección (salimos a buscarlo)",
   [OrigenLead.OTRO]: "Otro",
 };
 

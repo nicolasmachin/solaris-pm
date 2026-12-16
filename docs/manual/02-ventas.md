@@ -225,6 +225,7 @@ Dos columnas en `sales_leads` (migración `20261022180000_lead_origen`, aditiva)
 | `INTELIGENCIA_ARTIFICIAL` | Inteligencia artificial |
 | `CLIENTE_EXISTENTE` | Ya es cliente |
 | `MARCA_ALIADA` | Marca aliada |
+| `PROSPECCION` | Prospección (salimos a buscarlo): la prospección activa, por ejemplo los mails a empresas. Agregado el 16-dic-2026; los leads que estaban como `OTRO` con detalle «Prospección…» se pasaron acá |
 | `OTRO` | Otro (exige detalle) |
 
 La lógica vive en `server/src/services/sales/origen-lead.ts`, sin base, con sus

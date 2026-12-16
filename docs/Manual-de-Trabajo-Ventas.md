@@ -1,6 +1,6 @@
 # Manual de trabajo de Ventas
 
-**Voltia · Uruguay** · Versión 1.35 · del 10/12/26
+**Voltia · Uruguay** · Versión 1.36 · del 16/12/26
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Ventas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio y
@@ -142,7 +142,7 @@ consultas por canal, pero una vez que la consulta pasa a lead, sin este dato se
 pierde de dónde vino. Con él se miden las metas de Marketing (por ejemplo, cuántas
 ventas llegan sin publicidad paga).
 
-Las respuestas posibles son nueve:
+Las respuestas posibles son diez:
 
 | Respuesta | Cuándo |
 |---|---|
@@ -154,6 +154,7 @@ Las respuestas posibles son nueve:
 | Inteligencia artificial | Se lo recomendó ChatGPT, Gemini, Claude u otra |
 | Ya es cliente | Ya tiene una instalación de Voltia (una ampliación, otra propiedad) |
 | Marca aliada | Llegó por una marca con la que Voltia hace contenido (Würth, INGCO) |
+| Prospección | Voltia salió a buscarlo: un mail a una empresa, una visita sin que nos llamara. En el detalle va quién lo buscó |
 | Otro | Ninguna de las anteriores: se escribe cuál |
 
 Al lado va un **detalle** libre, que conviene llenar siempre que se sepa: quién lo
@@ -1511,6 +1512,7 @@ la Dirección, para resolverlo con el cliente y para que no se repita.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.36 | 16 de diciembre de 2026 | Se agrega «Prospección» a las respuestas de cómo nos conoció, para los clientes que Voltia sale a buscar. |
 | 1.35 | 10 de diciembre de 2026 | Los pedidos de cargadores se aprueban o se rechazan desde el propio lead, en la caja «Pedido de instalación de cargador». |
 | 1.34 | 9 de diciembre de 2026 | Los leads de cargadores se marcan como «movilidad eléctrica», llevan la etiqueta ⚡ Cargador y no cuentan en indicadores, métricas, reportes ni metas. Se agrega el filtro por línea en el tablero. |
 | 1.33 | 9 de diciembre de 2026 | Al aprobar un pedido de cargador, al equipo que recibe los avisos le llega un mail con quién lo aprobó. |

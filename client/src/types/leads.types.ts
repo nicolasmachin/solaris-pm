@@ -23,6 +23,7 @@ export type OrigenLead =
   | "INTELIGENCIA_ARTIFICIAL"
   | "CLIENTE_EXISTENTE"
   | "MARCA_ALIADA"
+  | "PROSPECCION"
   | "OTRO";
 
 export const ORIGEN_LEAD_OPTIONS: Array<{ value: OrigenLead; label: string; detalle: string }> = [
@@ -34,6 +35,7 @@ export const ORIGEN_LEAD_OPTIONS: Array<{ value: OrigenLead; label: string; deta
   { value: "INTELIGENCIA_ARTIFICIAL", label: "Inteligencia artificial (ChatGPT, Gemini…)", detalle: "Cuál" },
   { value: "CLIENTE_EXISTENTE", label: "Ya es cliente", detalle: "Ampliación, otra propiedad…" },
   { value: "MARCA_ALIADA", label: "Marca aliada (Würth, INGCO…)", detalle: "Qué marca" },
+  { value: "PROSPECCION", label: "Prospección (salimos a buscarlo)", detalle: "Quién lo buscó o qué campaña" },
   { value: "OTRO", label: "Otro", detalle: "Contá cómo nos conoció (obligatorio)" },
 ];
 

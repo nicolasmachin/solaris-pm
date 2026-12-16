@@ -115,6 +115,20 @@ const RELEASE_15_4: Release = {
 };
 
 export const LATEST_RELEASE: Release = {
+  version: "15.8",
+  date: "16 de diciembre de 2026",
+  sections: [
+    {
+      title: "Ventas: origen «Prospección»",
+      items: [
+        "En «¿Cómo nos conoció?» hay una respuesta nueva: Prospección (salimos a buscarlo), para los clientes que Voltia sale a buscar, como los mails a empresas.",
+        "Los leads de prospección que estaban cargados como «Otro» pasaron a esta respuesta, y el reporte por origen los cuenta aparte.",
+      ],
+    },
+  ],
+};
+
+const RELEASE_15_7: Release = {
   version: "15.7",
   date: "14 de diciembre de 2026",
   sections: [
@@ -1501,6 +1515,11 @@ export type OldRelease = {
 };
 
 export const OLDER_RELEASES: OldRelease[] = [
+  {
+    version: "15.7",
+    shortDate: "14 dic",
+    highlights: RELEASE_15_7.sections.map((sec) => sec.title),
+  },
   {
     version: "15.6",
     shortDate: "10 dic",

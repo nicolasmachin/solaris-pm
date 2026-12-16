@@ -1,5 +1,14 @@
 # Novedades
 
+## v15.8
+
+### 16 de diciembre de 2026
+
+#### Ventas: origen «Prospección»
+
+- En «¿Cómo nos conoció?» hay una respuesta nueva: **Prospección (salimos a buscarlo)**, para los clientes que Voltia sale a buscar, como los mails a empresas.
+- Los leads de prospección que estaban cargados como «Otro» pasaron a esta respuesta, y el reporte por origen los cuenta aparte.
+
 ## v15.7
 
 ### 14 de diciembre de 2026
