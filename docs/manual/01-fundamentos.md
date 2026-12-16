@@ -496,3 +496,28 @@ usuario, y por eso está en español rioplatense.
   filtra `deletedAt: null`.
 - **Serialización**: `serializeDate()` para instantes y `serializeDateOnly()`
   para fechas, en `server/src/utils/serialization.ts`.
+
+## 9. Modo oscuro y modo claro
+
+Cada usuario elige el modo con el ícono de luna/sol de la barra de arriba; queda
+guardado en su navegador (`localStorage` `voltia-theme`, `store/theme.store.ts`),
+que pone o saca la clase `light` en `<html>`.
+
+Los colores salen de variables CSS en `client/src/styles/index.css`: el bloque
+`@theme` es el modo oscuro (fondo azul noche, acento amarillo Voltia) y
+`:root.light` lo redefine para el claro. Desde el 16-dic-2026 el claro usa la
+paleta **azul marino** (la del Control de stock): fondo gris azulado `#f4f6fa`,
+tarjetas blancas, bordes `#dde4ee`, texto casi negro, y acento y encabezado de
+tablas azul marino `#1e3a8a`. Los estados (verde, ámbar, rojo) no cambiaron.
+
+Lo que sorprende:
+
+- El acento cambia de color entre modos (amarillo ↔ azul marino), así que el
+  texto encima también: `--color-on-accent` (oscuro en el oscuro, blanco en el
+  claro), que usa el `Button` primario.
+- Unos 230 botones tienen el texto fijo `text-gray-900` o `text-black` sobre
+  `bg-accent`. En vez de tocarlos uno por uno, una regla de `index.css` los pasa a
+  blanco solo en el modo claro. Un botón nuevo debería usar
+  `text-[var(--color-on-accent)]`.
+- Los colores escritos a mano en una pantalla (`bg-amber-100`, `text-[#...]`) no
+  siguen la paleta: quedan como estaban en los dos modos.

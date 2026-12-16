@@ -4,11 +4,10 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const VARIANT_STYLES: Record<Variant, string> = {
-  // primary usa gradient amarillo Voltia (light: #fbbf24 → #f59e0b,
-  // dark: equivalente a accent-hover → accent). Texto oscuro hardcodeado
-  // en ambos modos porque el bg amarillo no varía suficiente entre temas.
+  // primary usa el gradient del acento (dark: amarillo Voltia; light: azul
+  // marino) con el texto que va sobre él (oscuro en dark, blanco en light).
   primary:
-    "bg-[linear-gradient(135deg,var(--color-accent-hover)_0%,var(--color-accent)_100%)] hover:opacity-95 text-[#1f2937] font-bold",
+    "bg-[linear-gradient(135deg,var(--color-accent-hover)_0%,var(--color-accent)_100%)] hover:opacity-95 text-[var(--color-on-accent)] font-bold",
   secondary:
     "bg-[var(--color-border)] hover:bg-[var(--color-border-hover)] text-[var(--color-text-primary)]",
   ghost:

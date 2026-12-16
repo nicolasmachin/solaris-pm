@@ -15,6 +15,8 @@
   --color-text-muted: #88afd6;
   --color-accent: #ffd84d;
   --color-accent-hover: #ffca1b;
+  /* Texto sobre un fondo de acento (botón primario). */
+  --color-on-accent: #1f2937;
 
   --color-state-done-text: #dff2ff;
   --color-state-done-bg: #12355c;
@@ -130,18 +132,20 @@
 
 :root.light {
   color-scheme: light;
-  /* Paleta "Solar cálida" — modo diurno con identidad Voltia */
-  --color-bg-app: #fefdf8;
-  --color-bg-sidebar: #e6f1ff;
+  /* Paleta "Azul marino" (dic-2026, la del Control de stock): fondo gris
+     azulado, tarjetas blancas, acento azul marino con texto blanco encima. */
+  --color-bg-app: #f4f6fa;
+  --color-bg-sidebar: #eef2f8;
   --color-bg-card: #ffffff;
-  --color-bg-card-hover: #fffbeb;
-  --color-border: #f3e8c7;
-  --color-border-hover: #e7d49b;
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #64748b;
-  --color-text-muted: #94a3b8;
-  --color-accent: #f59e0b;
-  --color-accent-hover: #fbbf24;
+  --color-bg-card-hover: #f5f8fc;
+  --color-border: #dde4ee;
+  --color-border-hover: #b9c6da;
+  --color-text-primary: #111827;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+  --color-accent: #1e3a8a;
+  --color-accent-hover: #172e6e;
+  --color-on-accent: #ffffff;
 
   --color-state-done-text: #047857;
   --color-state-done-bg: #ecfdf5;
@@ -162,15 +166,15 @@
   --color-danger-bg: #fef2f2;
 
   /* Tokens nuevos light */
-  --color-table-header-bg: #1e293b;
-  --color-table-header-text: #e2e8f0;
-  --color-row-hover: #fffbeb;
+  --color-table-header-bg: #1e3a8a;
+  --color-table-header-text: #ffffff;
+  --color-row-hover: #f5f8fc;
   --color-success-bg-soft: #ecfdf5;
   --color-success-text-strong: #047857;
 
-  /* Nav: texto activo azul primario, subrayado amarillo 2px */
-  --color-nav-active-text: #0c3b6e;
-  --color-nav-active-underline: #f5b800;
+  /* Nav: texto activo y subrayado azul marino, 2px */
+  --color-nav-active-text: #1e3a8a;
+  --color-nav-active-underline: #1e3a8a;
   --color-nav-active-underline-width: 2px;
   --color-nav-active-weight: 500;
   --color-nav-inactive-text: #64748b;
@@ -231,8 +235,18 @@
   --color-row-bg-purple: rgba(196, 181, 253, 0.22);
   --color-row-bg-red: rgba(252, 165, 165, 0.22);
   --color-row-bg-gray: rgba(148, 163, 184, 0.14);
-  --color-table-header-bg: #1e293b;
-  --color-table-header-text: #e2e8f0;
+  --color-table-header-bg: #1e3a8a;
+  --color-table-header-text: #ffffff;
+}
+
+/* Botones con fondo de acento: en modo oscuro el acento es amarillo y llevan
+   texto oscuro fijo (text-gray-900 / text-black). En el claro el acento es azul
+   marino, así que el texto pasa a blanco. */
+:root.light .bg-accent.text-gray-900,
+:root.light .bg-accent.text-black,
+:root.light .bg-\[var\(--color-accent\)\].text-gray-900,
+:root.light .bg-\[var\(--color-accent\)\].text-black {
+  color: #ffffff;
 }
 
 /* Materiales colaborativos: pintar fila por data-bg + tachado con línea fina. */

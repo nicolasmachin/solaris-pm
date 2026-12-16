@@ -4,6 +4,10 @@
 
 ### 16 de diciembre de 2026
 
+#### Modo claro con colores nuevos
+
+- El modo claro (el del sol, arriba a la derecha) cambió de colores en todo Voltia PM: fondo gris azulado, tarjetas blancas, y botones, pestañas y encabezados de tabla en azul marino, como en el Control de stock. El modo oscuro queda igual.
+
 #### Ventas: origen «Prospección»
 
 - En «¿Cómo nos conoció?» hay una respuesta nueva: **Prospección (salimos a buscarlo)**, para los clientes que Voltia sale a buscar, como los mails a empresas.
