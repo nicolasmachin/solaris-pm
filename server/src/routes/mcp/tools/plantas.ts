@@ -405,14 +405,27 @@ async function resumenUnifilar(projectId: string): Promise<string | null> {
   );
 }
 
+const HUAWEI_TIPOS_INVERSOR = [1, 38] as const;
+
 async function vivoHuawei(pl: PlantaDelProyecto) {
   const devs: any[] = (await pedirHuawei("/thirdData/getDevList", { stationCodes: pl.huawei!.plantCode })).data ?? [];
-  const inversoresIds = devs.filter((d) => d.devTypeId === 1).map((d) => d.id);
+  // Tipos de equipo de FusionSolar: 1 = inversor de strings (los trifásicos
+  // grandes), 38 = inversor residencial (los SUN2000 monofásicos tipo L1),
+  // 47 = medidor. La lectura en vivo se pide por tipo, así que va un pedido por
+  // cada tipo de inversor que haya.
   const medidoresIds = devs.filter((d) => d.devTypeId === 47).map((d) => d.id);
-  if (!inversoresIds.length) return texto(`${pl.cliente}: Huawei no lista inversores en esta planta.`);
+  const tiposInversor = HUAWEI_TIPOS_INVERSOR.filter((t) => devs.some((d) => d.devTypeId === t));
+  if (!tiposInversor.length) {
+    const tipos = [...new Set(devs.map((d) => d.devTypeId))].join(", ") || "ninguno";
+    return texto(`${pl.cliente}: Huawei no lista inversores en esta planta (tipos de equipo que devuelve: ${tipos}).`);
+  }
 
-  await huaweiPausa();
-  const invs: any[] = (await pedirHuawei("/thirdData/getDevRealKpi", { devIds: inversoresIds.join(","), devTypeId: 1 })).data ?? [];
+  const invs: any[] = [];
+  for (const tipo of tiposInversor) {
+    await huaweiPausa();
+    const ids = devs.filter((d) => d.devTypeId === tipo).map((d) => d.id);
+    invs.push(...((await pedirHuawei("/thirdData/getDevRealKpi", { devIds: ids.join(","), devTypeId: tipo })).data ?? []));
+  }
   let meds: any[] = [];
   if (medidoresIds.length) {
     await huaweiPausa();
@@ -420,7 +433,7 @@ async function vivoHuawei(pl: PlantaDelProyecto) {
   }
 
   // Un inversor que se cambió de dongle aparece dos veces: la entrada vieja viene toda en null.
-  const vivos = invs.filter((i) => i.dataItemMap && i.dataItemMap.run_state != null && i.dataItemMap.active_power != null);
+  const vivos = invs.filter((i) => i.dataItemMap && i.dataItemMap.active_power != null);
   const bloques: string[] = [`${pl.cliente} — en vivo (Huawei), ${new Date(Date.now() - 3 * 3600e3).toISOString().slice(11, 16)} hora de Uruguay`];
   const segunUnifilar = await resumenUnifilar(pl.projectId);
   if (segunUnifilar) bloques.push(segunUnifilar);
@@ -468,7 +481,7 @@ async function vivoHuawei(pl: PlantaDelProyecto) {
     bloques.push(
       campos([
         ["Inversor", `${i.sn ?? i.devId}`],
-        ["Estado", m.run_state === 1 ? "conectado" : `run_state ${m.run_state}`],
+        ["Estado", m.run_state === 1 ? "conectado" : m.run_state != null ? `run_state ${m.run_state}` : m.inverter_state != null ? `inverter_state ${m.inverter_state}` : null],
         ["Potencia", `${r1(m.active_power ?? 0)} kW (de los strings: ${r1(m.mppt_power ?? 0)} kW)`],
         ["Generado hoy", `${r1(m.day_cap ?? 0)} kWh`],
         ["Temperatura", m.temperature != null ? `${r1(m.temperature)} °C` : null],

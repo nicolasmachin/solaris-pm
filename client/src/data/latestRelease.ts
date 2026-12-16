@@ -136,6 +136,7 @@ export const LATEST_RELEASE: Release = {
       items: [
         "En las conversaciones de WhatsApp anteriores a conectar el número, los mensajes que mandó Voltia aparecían como si los hubiera mandado el cliente. Ahora cada uno está de su lado.",
         "Las fotos y archivos de esas conversaciones viejas, que WhatsApp no deja recuperar, dicen «Foto o archivo anterior a la conexión, no disponible».",
+        "La lectura en vivo de los inversores Huawei residenciales (los monofásicos) decía que la planta no tenía inversor. Ahora los lee.",
       ],
     },
   ],
