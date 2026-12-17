@@ -378,6 +378,10 @@ enum Module {
   // anuncios). VIEW = ver las conversaciones; EDIT = contestar, tomar la
   // conversación (que el asistente se calle) y crear el lead.
   MARKETING
+  // Facturas de proveedores traídas de Biller, con su detalle (líneas). Solo
+  // VIEW: leerlas por el conector. Quien tiene FINANZAS:VIEW ya las ve; esto
+  // es para Compras y Logística, sin abrirles el resto de Finanzas (17-dic-2026).
+  FACTURAS_PROVEEDORES
 }
 
 enum Moneda {
@@ -5899,6 +5903,12 @@ model FacturaRecibida {
   // subido a mano. null = todavía no se pidió o no hay.
   pdfUrl            String?
   pdfOrigen         String?
+  // Detalle del comprobante (las líneas, descuentos, adenda), normalizado.
+  // Solo existe para las que llegaron por mail (tienen billerId): Biller lo da
+  // pidiendo el comprobante por id, no en el listado. Ver bajarDetalle() en
+  // services/biller/recibidos.service.ts.
+  detalle           Json?
+  detalleEn         DateTime?             @db.Timestamptz(6)
   estado            EstadoFacturaRecibida @default(PENDIENTE)
   // Pasó sola a deuda (proveedor de cuenta corriente, factura a crédito, sin
   // gasto igual cargado). Se muestra marcada para la revisión semanal.

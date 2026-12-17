@@ -19,6 +19,7 @@ import { EstadoFacturaRecibida, Moneda, Prisma } from "@prisma/client";
 
 import { prisma } from "../../lib/prisma.js";
 import { addDays, parseDateOnly, toDateOnlyString, todayUtc } from "../../utils/dates.js";
+import { normalizarDetalle, type DetalleFactura } from "./detalle-recibido.js";
 
 const BASE_URL = process.env.BILLER_URL ?? "https://test.biller.uy";
 
@@ -350,4 +351,47 @@ export async function sincronizarYRegistrar(dias?: number): Promise<EstadoSync> 
     ultimaSync = { at: new Date().toISOString(), ok: false, error: err instanceof Error ? err.message : String(err) };
   }
   return ultimaSync;
+}
+
+// ── Detalle (líneas) ─────────────────────────────────────────────────────────
+
+/** Pide a Biller el comprobante por id y devuelve su detalle normalizado (null si no trae líneas). */
+export async function bajarDetalle(billerId: string): Promise<DetalleFactura | null> {
+  const resp = await billerGet(`/v2/comprobantes/obtener?id=${encodeURIComponent(billerId)}&recibidos=1`);
+  return normalizarDetalle(resp);
+}
+
+/** Baja y guarda el detalle de una factura. Devuelve el detalle, o null si Biller no lo da. */
+export async function guardarDetalle(facturaId: string, billerId: string): Promise<DetalleFactura | null> {
+  const d = await bajarDetalle(billerId);
+  await prisma.facturaRecibida.update({
+    where: { id: facturaId },
+    // Sin líneas se marca igual (detalleEn), para no volver a pedirla en cada vuelta.
+    data: { detalle: d ? (d as unknown as Prisma.InputJsonValue) : Prisma.DbNull, detalleEn: new Date() },
+  });
+  return d;
+}
+
+/**
+ * Completa el detalle de las que llegaron por mail y todavía no lo tienen: una
+ * consulta a Biller por factura, de a `limite` por vuelta (las ~300 que ya
+ * estaban se completan solas en unas horas). Las más nuevas primero.
+ */
+export async function completarDetalles(limite = 60): Promise<number> {
+  const faltan = await prisma.facturaRecibida.findMany({
+    where: { billerId: { not: null }, detalleEn: null },
+    orderBy: { fechaEmision: "desc" },
+    take: limite,
+    select: { id: true, billerId: true },
+  });
+  let n = 0;
+  for (const f of faltan) {
+    try {
+      await guardarDetalle(f.id, f.billerId!);
+      n++;
+    } catch (err) {
+      console.error(`[biller-recibidos] detalle ${f.billerId}:`, (err as Error).message);
+    }
+  }
+  return n;
 }

@@ -1,6 +1,6 @@
 # Manual de trabajo de Administración y Finanzas
 
-**Voltia · Uruguay** · Versión 0.28 · del 23/11/26 · *borrador en revisión*
+**Voltia · Uruguay** · Versión 0.29 · del 17/12/26 · *borrador en revisión*
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Finanzas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio,
@@ -333,6 +333,14 @@ facturación electrónica (ver 5.5). Qué pasa con cada una depende del proveedo
   Finanzas la mira**. Ahí se decide si es deuda nueva, si ya se había cargado a
   mano (y se vinculan, para no contarla dos veces) o si se descarta —por
   ejemplo, porque no es de Voltia—, escribiendo siempre el motivo.
+
+Las que el proveedor manda a la casilla de facturas traen además **el detalle**:
+cada artículo con la cantidad, el precio unitario, el descuento y el IVA. Ese
+detalle se lee desde **el chat de Claude conectado a Voltia PM** («mostrame la
+factura de tal proveedor», «¿a cuánto compramos tal cosa?»), y lo pueden leer
+también **Compras y Logística**, con un permiso propio que no les abre el resto
+de Finanzas. Solo lo leen: confirmar, pagar o descartar sigue siendo de
+Finanzas. Las que solo están registradas en DGI tienen los totales, sin detalle.
 
 El porqué: a los proveedores de cuenta corriente se les compra todas las
 semanas y su estado de cuenta se controla cada mes; revisar factura por factura
@@ -2033,6 +2041,7 @@ una vez por mes.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 0.29 | 17 de diciembre de 2026 | Las facturas de los proveedores traen su detalle (artículo, cantidad y precio), que se lee desde el chat de Claude; Compras y Logística también lo pueden leer, sin acceso al resto de Finanzas. |
 | 0.28 | 23 de noviembre de 2026 | En Facturación aparecen también los proyectos vendidos desde el 23 de noviembre de 2026 que no tienen marcado que requieren factura, porque se pueden facturar igual. Van después de los que sí la requieren y dicen «Sin pedido de factura». |
 | 0.27 | 21 de noviembre de 2026 | Se agregan las capturas de pantalla de Voltia PM en el capítulo 5: cada pantalla de Finanzas, las pestañas Cobros y Plan granizo de Experiencia Solar, y Recursos Humanos (Personas, un legajo, Licencias, Vencimientos, Cargar recibos y Mi legajo). |
 | 0.26 | 21 de noviembre de 2026 | Finanzas recibe de cada gerente de área las novedades del personal del mes y de Operaciones las horas extra de la cuadrilla; entrega el sueldo y su recibo dentro de los primeros 5 días hábiles del mes, los impuestos y aportes a DGI y BPS, y a Gerencia el balance y los análisis que pida. A cada empleado le responde lo administrativo de su sueldo (cuánto se le pagó de horas extra o licencia, cuánto le queda); lo que faltó o las horas que hizo se le preguntan a su gerente. Cada gerente carga las horas extra y las faltas de su gente en Recursos Humanos → Novedades, antes del día 10; ese día se cierra solo el mes anterior, y cada persona ve las suyas en Mi legajo. Se suma lo que se hace cada año: el balance y el aguinaldo. Nuevo lineamiento: las horas extra y las faltas se pagan a mes vencido, y un dato que llega después del día 10 pasa al mes siguiente. Nueva sección 5.21, Recursos Humanos: los recibos de sueldo, las licencias, los documentos del legajo, los vencimientos y las entregas de materiales. El trabajo con un proyecto termina con su resultado calculado. Los sueldos se liquidan y pagan dentro de los primeros 5 días hábiles del mes, con las horas extra y las faltas a mes vencido, que cada gerente pasa antes del día 10 (a confirmar con la contadora), y se pagan los aportes a BPS y los impuestos a DGI. Dos casos nuevos en «Cuando algo sale mal»: una hora extra o una falta cargada después del día 10, y un recibo de sueldo mal liquidado, que se corrige en el sueldo del mes siguiente. Palabras nuevas en el glosario: BPS, legajo, novedades, mes vencido, liquidar el sueldo, aguinaldo y balance. «Quién lo lee» pasa a ser el área y la Dirección: lo que las demás áreas necesitan de Finanzas está en su propio manual. |

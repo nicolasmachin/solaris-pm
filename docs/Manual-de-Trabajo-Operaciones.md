@@ -1,6 +1,6 @@
 # Manual de trabajo de Operaciones
 
-**Voltia · Uruguay** · Versión 1.25 · del 17/12/26
+**Voltia · Uruguay** · Versión 1.26 · del 17/12/26
 
 > Este manual explica **cómo trabaja Operaciones**: el procedimiento (qué se hace, quién lo hace, en qué orden y en qué plazo), los lineamientos (las reglas y el criterio para los casos que no son de manual) y las herramientas de Voltia PM que se usan y cómo se usan.
 >
@@ -1071,6 +1071,16 @@ Hoy no se exige, pero Voltia PM ya lo permite, en la pestaña **Materiales** del
 
 Si el material gestiona stock, el vale lo descuenta o lo reingresa; si no, igual queda registrado para el consumo de la obra. No frena si el stock no alcanza. Cuando se empiece a exigir, la idea es sumar un **conteo periódico** de unos pocos materiales caros (inversores, paneles, cable), en vez de un inventario completo.
 
+### Las facturas de los proveedores, desde el chat
+
+Logística (y Compras) pueden leer las facturas que los proveedores le hacen a Voltia desde **el chat de Claude conectado a Voltia PM**, sin entrar a Finanzas. Llegan solas por la facturación electrónica, y las que el proveedor mandó a la casilla de facturas traen **el detalle**: cada artículo con la cantidad y el precio unitario. Sirve para:
+
+- saber **a cuánto se compró algo y a quién**: *"¿a cuánto compramos los conectores MC4 las últimas veces?"*;
+- ver **qué vino en una factura**: *"mostrame la última factura de The Green Company"*;
+- controlar lo que llegó contra lo que se pidió.
+
+Solo se leen: confirmarlas, pagarlas o descartarlas sigue siendo trabajo de Finanzas. Las que no llegaron a la casilla solo tienen los totales.
+
 ### A quién le pregunta qué
 
 | Necesita saber… | Le pregunta a… |
@@ -1169,6 +1179,7 @@ No se manda a obra sin preguntar: se consulta con Ingeniería si sirve.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.26 | 17 de diciembre de 2026 | Logística y Compras pueden leer desde el chat de Claude las facturas de los proveedores con su detalle (artículo, cantidad y precio), sin entrar a Finanzas. |
 | 1.25 | 17 de diciembre de 2026 | La mesa de Soporte avisa cuando el inversor perdió el medidor (genera casi nada y parejo): la visita revisa el medidor y el tablero de interconexión. |
 | 1.24 | 16 de diciembre de 2026 | La mesa de Soporte puede avisarle sola al cliente cuando la planta está parada por la llave o sin comunicar, y el caso lo muestra. |
 | 1.23 | 10 de diciembre de 2026 | Los pedidos de cargadores se pueden aprobar o rechazar también desde el lead del cliente, en Ventas. |

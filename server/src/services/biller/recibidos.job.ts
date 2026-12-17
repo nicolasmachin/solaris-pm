@@ -1,6 +1,6 @@
 import cron from "node-cron";
 
-import { billerConfigurado, sincronizarYRegistrar } from "./recibidos.service.js";
+import { billerConfigurado, completarDetalles, sincronizarYRegistrar } from "./recibidos.service.js";
 import { cargarSolasCuentaCorriente } from "../finance/facturas-recibidas.service.js";
 
 /**
@@ -14,6 +14,8 @@ export function startBillerRecibidosJob() {
   return cron.schedule(expr, async () => {
     const r = await sincronizarYRegistrar();
     if (!r.ok) console.error("[biller-recibidos] error:", r.error);
+    // El detalle (las líneas) de las que llegaron por mail: de a tandas.
+    await completarDetalles().catch((e) => console.error("[biller-recibidos] detalle:", (e as Error).message));
     const solas = await cargarSolasCuentaCorriente().catch((e) => {
       console.error("[biller-recibidos] carga automática:", (e as Error).message);
       return null;

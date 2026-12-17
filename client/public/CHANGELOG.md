@@ -4,6 +4,12 @@
 
 ### 17 de diciembre de 2026
 
+#### Facturas de proveedores, con su detalle, desde Claude
+
+- Desde el chat de Claude se pueden leer las facturas de los proveedores con todo su detalle: cada artículo con la cantidad, el precio unitario, el descuento y el IVA. También se puede buscar un artículo en todas las facturas, por ejemplo «¿a cuánto compramos los conectores MC4?».
+- Las ven Finanzas, Compras y Logística. Para Compras y Logística hay un permiso nuevo, «Facturas de proveedores», que no les abre el resto de Finanzas.
+- El detalle está en las facturas que el proveedor mandó a la casilla de facturas; las que solo están registradas en DGI tienen los totales.
+
 #### Soporte: el vigía ve antes y ve más
 
 - Una planta con el inversor en falla se detecta en la primera revisión, sin esperar una hora, si el inversor muestra que hay luz en los paneles. La revisión arranca a las 6 en vez de a las 7.

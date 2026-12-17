@@ -767,6 +767,25 @@ que lleguen después se asignan solas en la sincronización (`proveedorPorRut`).
 apunta a su ajuste (`ajusteId @unique`). `cargadaSola` marca las que entraron
 solas.
 
+**El detalle (las líneas).** Desde el 17-dic-2026 se guarda en `detalle` (JSON
+normalizado por `normalizarDetalle()` en `services/biller/detalle-recibido.ts`,
+con pruebas `npm run test:biller-detalle`): cada línea con concepto, código,
+cantidad, precio unitario sin IVA, descuento, tasa de IVA y subtotal, más los
+ajustes globales (redondeos), la adenda y el número interno del proveedor.
+**Solo existe para las que llegaron por mail** (tienen `billerId`): el listado
+de Biller trae `items` en null, y el detalle se pide de a uno con
+`GET /v2/comprobantes/obtener?id=…&recibidos=1` (verificado ese día con
+facturas de MAPA y de The Green Company). Lo baja `completarDetalles()` en cada
+vuelta del job de recibidos, de a 60, las más nuevas primero; `detalleEn` marca
+las ya pedidas (aunque no traigan líneas) para no repetirlas. `raw` sigue
+guardando solo la fila de DGI cuando la factura llegó por los dos caminos. Se
+lee por el conector (`facturas_proveedores`, `factura_proveedor`, cap. 13); la
+pantalla de Finanzas todavía no lo muestra.
+
+Ojo, sin revisar: el 17-dic, el listado de Biller por mail devolvió exactamente
+100 filas para una ventana de dos semanas que pedía desde el 1-dic y trajo
+desde el 24-nov. Puede ser un tope de página que hoy no se recorre.
+
 **Pasar a deuda: un solo código.** `services/finance/facturas-recibidas.service.ts`
 → `confirmarFactura()`. Lo usan el botón de la bandeja (`POST
 …/:id/confirmar`), la carga a mano y la carga automática. Crea el

@@ -510,6 +510,7 @@ const MODULE_LABELS: Record<string, string> = {
   DOCUMENTACION: "Documentación (intranet)",
   SOPORTE: "Soporte (mesa de monitoreo de plantas)",
   MARKETING: "Marketing (privados de Instagram)",
+  FACTURAS_PROVEEDORES: "Facturas de proveedores (leer por el chat de Claude)",
   RRHH: "Recursos Humanos",
   METRICAS: "Métricas",
   CONFIGURACION: "Configuración",
