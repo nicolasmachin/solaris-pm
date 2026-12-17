@@ -19,6 +19,13 @@ export interface ResumenEntrada {
   pctSinTension: number;
   /** Registros con corriente a menos de 0,3 A del máximo del día. */
   registrosEnTecho: number;
+  /**
+   * No pasó de 20 V en todo el período: no se usó en este período. Muchas
+   * plantas tienen una entrada vacía porque así se instalaron (Alberto Mora:
+   * un solo string, en PV2). Con un solo día no se sabe si antes se usaba: eso
+   * lo mira quien llama (soporte/investigar.ts) con días anteriores.
+   */
+  sinUsoEnPeriodo: boolean;
 }
 
 export interface AnalisisHistorial {
@@ -36,6 +43,13 @@ export interface AnalisisHistorial {
   fallaConSol: Array<{ dia: string; horas: number; desde: string; hasta: string; codigos: number[] }>;
   /** Resistencia de aislamiento (kΩ) en falla y generando, si el equipo la informa. */
   aislamiento: { minEnFalla: number | null; maxEnFalla: number | null; minGenerando: number | null } | null;
+  /**
+   * Advertencias sostenidas con sol (más de una hora): el inversor sigue
+   * andando pero algo no está bien. 401 = perdió el medidor (Cardozo, 8-dic-2026).
+   */
+  advertencias: Array<{ codigo: number; horas: number; desde: string; hasta: string }>;
+  /** Horas generando "plano": con sol en los paneles, menos del 3 % del kWp (potencia limitada). */
+  horasPlana: number;
   /** Corriente máxima de cada string (solo MAX) y en qué % del tiempo con sol quedó en ~0 mientras los demás producían. */
   strings: Array<{ string: number; iMax: number; pctSinCorriente: number }>;
   gfciMax: number | null;
@@ -86,22 +100,28 @@ export function analizarHistorial(
       energiaKwh: Math.round(energiaKwh * 10) / 10,
       pctSinTension: conSol.length ? Math.round((sinTension / conSol.length) * 100) : 0,
       registrosEnTecho: enTecho,
+      sinUsoEnPeriodo: vMax < 20,
     });
   }
 
   const avisos: string[] = [];
   const productivas = entradas.filter((x) => x.iMax > 2);
   for (const x of entradas) {
-    if (x.pctSinTension >= 80 && productivas.some((p) => p.entrada !== x.entrada)) {
+    const otraProduce = productivas.some((p) => p.entrada !== x.entrada);
+    if (x.sinUsoEnPeriodo && otraProduce) {
+      // Nunca tuvo tensión en el período: lo normal es que no se use. No se
+      // dice "cortada": eso solo se sabe mirando si antes producía.
+      avisos.push(`La entrada PV${x.entrada} no tuvo tensión en todo el período: no se usa (es normal si la planta se instaló así) o se cortó antes del período.`);
+    } else if (x.pctSinTension >= 80 && otraProduce) {
       avisos.push(
-        `La entrada PV${x.entrada} no tiene tensión (< 20 V) en el ${x.pctSinTension} % de los registros con sol, mientras otra entrada produce: no tiene nada conectado, o el string está cortado (termomagnética, fusible, conector).`,
+        `La entrada PV${x.entrada} no tiene tensión (< 20 V) en el ${x.pctSinTension} % de los registros con sol, mientras otra entrada produce: el string está cortado (termomagnética, fusible, conector).`,
       );
     }
     // Techo = meseta: la corriente se queda en el máximo una parte grande del
     // tiempo con sol (en una planta sana el máximo es un pico, unos pocos registros).
     // Con otra entrada vacía alcanza con que toque el techo varias veces: es la
     // firma de dos strings en paralelo en una entrada (caso Vallegra).
-    const hayVacia = entradas.some((o) => o.entrada !== x.entrada && o.pctSinTension >= 80);
+    const hayVacia = entradas.some((o) => o.entrada !== x.entrada && (o.pctSinTension >= 80 || o.sinUsoEnPeriodo));
     const meseta = conSol.length > 0 && x.registrosEnTecho >= Math.max(6, conSol.length * 0.15);
     if (x.iMax >= 12 && (meseta || (hayVacia && x.registrosEnTecho >= 5))) {
       avisos.push(
@@ -113,6 +133,21 @@ export function analizarHistorial(
   if (fallas.length) {
     const cods = [...new Set(fallas.map((r) => `falla ${r.faultType ?? 0} / advertencia ${r.warnCode ?? 0}`))];
     avisos.push(`El inversor registró códigos en ${fallas.length} registros: ${cods.slice(0, 5).join("; ")} (primero ${fallas[0].time}).`);
+  }
+  // Advertencias sostenidas con sol (paneles con tensión), de a 5 minutos.
+  const conLuz = (r: RegistroInversor) => Math.max(0, ...r.vpv.map((v) => v ?? 0)) > 150;
+  const advertencias: AnalisisHistorial["advertencias"] = [];
+  for (const codigo of [...new Set(rs.map((r) => r.warnCode ?? 0).filter((c) => c !== 0))]) {
+    const xs = rs.filter((r) => r.warnCode === codigo && conLuz(r));
+    if (xs.length >= 12) {
+      advertencias.push({ codigo, horas: Math.round((xs.length * 5) / 6) / 10, desde: xs[0].time, hasta: xs.at(-1)!.time });
+    }
+  }
+  // Generación plana: con luz y generando algo, pero menos del 3 % del kWp.
+  const planos = opts.kwp ? rs.filter((r) => conLuz(r) && (r.pac ?? 0) > 10 && (r.pac ?? 0) < opts.kwp! * 1000 * 0.03).length : 0;
+  const horasPlana = Math.round((planos * 5) / 6) / 10;
+  if (horasPlana >= 2) {
+    avisos.push(`Generó "plano" ${horasPlana} h: con tensión en los paneles, menos del 3 % de su potencia. No es sombra ni suciedad: es la potencia limitada (por ejemplo, el inversor no ve el medidor).`);
   }
   const derate = rs.filter((r) => (r.deratingMode ?? 0) !== 0 && (r.ppv ?? 0) > 300);
   if (derate.length) avisos.push(`Recorte de potencia del inversor (deratingMode ≠ 0) en ${derate.length} registros con sol.`);
@@ -211,6 +246,8 @@ export function analizarHistorial(
     ultimoRegistro: rs.at(-1) ?? null,
     fallaConSol,
     aislamiento,
+    advertencias,
+    horasPlana,
     strings,
     gfciMax,
   };

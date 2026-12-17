@@ -26,7 +26,7 @@ function dia(d: string, f: (h: number) => [number, number, number, number]): Reg
 test("caso Vallegra: PV1 vacía y PV2 clavada en 16 A", () => {
   const rs = dia("2026-10-20", (h) => [3.7, 0, 255, Math.min(16, 4 + Math.sin(((h - 9) / 7) * Math.PI) * 20)]);
   const a = analizarHistorial(rs, { kwp: 7.08, hoy: "2026-10-27" });
-  assert.ok(a.avisos.some((x) => /PV1 no tiene tensión/.test(x)));
+  assert.ok(a.avisos.some((x) => /PV1 no tuvo tensión en todo el período/.test(x)));
   assert.ok(a.avisos.some((x) => /PV2 llega a 16 A/.test(x) && /paralelo/.test(x)));
 });
 
@@ -84,4 +84,21 @@ test("un string sin corriente mientras los demás producen", () => {
   rs[0].iString = [5, 5, 5]; // el 3 existe: alguna vez tuvo corriente
   const a = analizarHistorial(rs, { hoy: "2026-10-27" });
   assert.ok(a.avisos.some((x) => /string 3 quedó sin corriente/.test(x)));
+});
+
+test("caso Mora: PV1 vacía todo el día no se da por cortada; una que se apaga a media mañana sí", () => {
+  const mora = analizarHistorial(dia("2026-12-10", (h) => [0, 0, 300, 2 + Math.sin(((h - 9) / 7) * Math.PI) * 4]), { kwp: 4.4, hoy: "2026-12-11" });
+  assert.ok(mora.entradas.find((e) => e.entrada === 1)?.sinUsoEnPeriodo);
+  assert.ok(!mora.avisos.some((x) => /cortado/.test(x)));
+  const cortada = analizarHistorial(dia("2026-12-10", (h) => [h < 10 ? 300 : 0, h < 10 ? 5 : 0, 300, 5]), { kwp: 4.4, hoy: "2026-12-11" });
+  assert.ok(cortada.avisos.some((x) => /PV1 no tiene tensión/.test(x) && /cortado/.test(x)));
+});
+
+test("Cardozo: advertencia 401 sostenida y generación plana", () => {
+  const rs = dia("2026-12-08", () => [380, 0.18, 0, 0]).map((r) => ({ ...r, pac: 64, warnCode: 401 }));
+  const a = analizarHistorial(rs, { kwp: 6.3, hoy: "2026-12-09" });
+  assert.equal(a.advertencias[0]?.codigo, 401);
+  assert.ok(a.advertencias[0].horas >= 6);
+  assert.ok(a.horasPlana >= 6);
+  assert.ok(a.avisos.some((x) => /plano/.test(x) && /No es sombra/.test(x)));
 });

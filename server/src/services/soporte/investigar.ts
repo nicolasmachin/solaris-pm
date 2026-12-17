@@ -16,7 +16,8 @@ import { SoporteCasoTipo } from "@prisma/client";
 import { prisma } from "../../lib/prisma.js";
 import { analizarHistorial } from "../reportesFv/growatt/historial-analisis.js";
 import { alarmasPlanta, historialInversor, tipoConHistorial, webConfigurada } from "../reportesFv/growatt/web.client.js";
-import { describirCodigo } from "./codigos.js";
+import { ADVERTENCIAS_GROWATT, describirCodigo } from "./codigos.js";
+import { entradasSinUso, hallazgosDelDia, ultimoDiaConTension } from "./hallazgos-dia.js";
 
 const ddmm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 const restarDias = (dia: string, n: number) => {
@@ -33,33 +34,38 @@ export async function investigarDia(casoId: string, projectId: string, dia: stri
       select: { plantId: true, devices: { select: { deviceSn: true, tipo: true } }, project: { select: { capacityKwp: true } } },
     });
     if (!planta) return;
-    const partes: string[] = [];
+    let partes: string[] = [];
     let codigoDelDia: number | null = null;
+    let esAdvertencia = false;
 
     // El historial cada 5 minutos de ese día.
     const inversor = planta.devices.find((d) => tipoConHistorial(d.tipo));
     if (inversor) {
+      const kwp = Number(planta.project?.capacityKwp) || null;
       const rs = await historialInversor(inversor.deviceSn, inversor.tipo as 4 | 7, dia, dia);
-      const a = analizarHistorial(rs, { kwp: Number(planta.project?.capacityKwp) || null, hoy: dia });
-      for (const f of a.fallaConSol) {
-        partes.push(`estuvo en falla con sol de ${f.desde} a ${f.hasta} (código ${f.codigos.join(", ")})`);
-        codigoDelDia = codigoDelDia ?? f.codigos[0] ?? null;
-      }
-      if (a.aislamiento?.minEnFalla != null && a.aislamiento.minEnFalla < 100) {
-        partes.push(`el aislamiento de los paneles bajó a ${a.aislamiento.minEnFalla} kΩ`);
-      }
-      const huecos = a.huecos.filter((h) => h.minutos >= 60);
-      if (huecos.length) partes.push(`${huecos.length} ${huecos.length === 1 ? "corte" : "cortes"} de comunicación de más de una hora`);
-      for (const aviso of a.avisos) {
-        if (/no tiene tensión|Recorte de potencia|en su corriente máxima|string/i.test(aviso) && !/^Sin datos/.test(aviso)) {
-          partes.push(aviso.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase()));
+      const a = analizarHistorial(rs, { kwp, hoy: dia });
+      // Una entrada sin tensión todo el día: ¿se usaba antes? Solo entonces es
+      // un string cortado. Se mira la semana anterior (una consulta más, solo
+      // si hay una entrada así).
+      let antes: Map<number, string | null> | null = null;
+      const sinUso = entradasSinUso(a);
+      if (sinUso.length) {
+        try {
+          const previos = await historialInversor(inversor.deviceSn, inversor.tipo as 4 | 7, restarDias(dia, 7), restarDias(dia, 1));
+          antes = new Map(sinUso.map((n) => [n, ultimoDiaConTension(previos, n)]));
+        } catch (err) {
+          console.error("[soporte] no se pudo mirar la semana anterior:", (err as Error).message);
         }
       }
+      const h = hallazgosDelDia(a, antes);
+      partes = h.partes;
+      codigoDelDia = h.codigo;
+      esAdvertencia = h.esAdvertencia;
     }
 
     // Las alarmas de las últimas dos semanas: ¿el código vino otros días?
     let diasConCodigo: string[] = [];
-    if (codigoDelDia != null) {
+    if (codigoDelDia != null && !esAdvertencia) {
       const alarmas = await alarmasPlanta(String(planta.plantId), restarDias(dia, 14), dia);
       diasConCodigo = [
         ...new Set(alarmas.filter((x) => new RegExp(`\\b${codigoDelDia}\\b`).test(x.codigo)).map((x) => x.time.slice(0, 10))),
@@ -69,7 +75,7 @@ export async function investigarDia(casoId: string, projectId: string, dia: stri
     const caso = await prisma.soporteCaso.findUnique({ where: { id: casoId }, select: { detalle: true } });
     if (!caso) return;
     if (codigoDelDia != null) {
-      const falla = describirCodigo(codigoDelDia, null)!;
+      const falla = (esAdvertencia ? ADVERTENCIAS_GROWATT[codigoDelDia] : undefined) ?? describirCodigo(codigoDelDia, null)!;
       const repite = diasConCodigo.length > 1;
       await prisma.soporteCaso.update({
         where: { id: casoId },

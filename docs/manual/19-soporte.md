@@ -312,8 +312,25 @@ hora.
     caída y pasa a "Se arreglaron solas". Martín González (23-oct): "Se repite: Aislamiento bajo de los
     paneles", en falla de 05:51 a 15:47, aislamiento hasta 43 kΩ, 10 días en dos
     semanas.
+  - **Advertencia 401 sostenida** (más de una hora con sol): el inversor perdió
+    el medidor. El caso pasa a "falla del inversor" con el título "El inversor
+    perdió el medidor" (`ADVERTENCIAS_GROWATT` en `codigos.ts`); como es una
+    advertencia, no se piden las alarmas ni se marca "Se repite" por ellas.
   - Si no hay falla pero sí otra cosa (cortes de comunicación, recorte,
-    entrada sin tensión, aislamiento bajo), se anota.
+    generación plana, string cortado, aislamiento bajo), se anota. Lo decide
+    `hallazgosDelDia()` (`hallazgos-dia.ts`, puro, en `npm run test:soporte`).
+  - **Entrada sin tensión todo el día** (desde el 17-dic-2026, caso Alberto
+    Mora: un solo string, en PV2, y el caso decía "PV1 cortada"): muchas plantas
+    tienen una entrada sin usar. `analizarHistorial()` la marca
+    `sinUsoEnPeriodo` y su aviso dice "no se usa o se cortó antes", no
+    "cortado". `investigarDia()` pide además **la semana anterior** (una
+    consulta más, solo si hay una entrada así) y la nombra solo si antes tenía
+    tensión: "la entrada PV1 producía hasta el 08/12 y ese día no tuvo tensión".
+    Si esa consulta falla, no se la nombra: mejor callar que mandar a revisar un
+    string que no existe. Una entrada que tuvo tensión a la mañana y la perdió
+    se sigue avisando como cortada.
+  - **Generación plana** (2 h o más con tensión en los paneles y menos del 3 %
+    del kWp): se anota como potencia limitada, nunca como sombra.
   - Si no se ve nada: "en observación" (sombra nueva, suciedad, un grupo de
     paneles). Si ya hubo otro día rojo en las dos semanas anteriores, o vuelve a
     pasar con el caso abierto, pasa a "Se repite".
