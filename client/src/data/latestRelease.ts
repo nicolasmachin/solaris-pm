@@ -115,6 +115,21 @@ const RELEASE_15_4: Release = {
 };
 
 export const LATEST_RELEASE: Release = {
+  version: "15.9",
+  date: "17 de diciembre de 2026",
+  sections: [
+    {
+      title: "Soporte: el vigía ve antes y ve más",
+      items: [
+        "Una planta con el inversor en falla se detecta en la primera revisión, sin esperar una hora, si el inversor muestra que hay luz en los paneles. La revisión arranca a las 6 en vez de a las 7.",
+        "Una planta que genera casi nada y parejo durante dos horas, con buen sol en las demás, abre un caso. Si el inversor perdió el medidor, el caso lo dice: «El inversor perdió el medidor», con qué revisar.",
+        "Un caso de planta caída ya no se cierra solo porque la planta vuelve a comunicar: tiene que volver a generar de verdad.",
+      ],
+    },
+  ],
+};
+
+const RELEASE_15_8: Release = {
   version: "15.8",
   date: "16 de diciembre de 2026",
   sections: [
@@ -1544,6 +1559,11 @@ export type OldRelease = {
 };
 
 export const OLDER_RELEASES: OldRelease[] = [
+  {
+    version: "15.8",
+    shortDate: "16 dic",
+    highlights: RELEASE_15_8.sections.map((sec) => sec.title),
+  },
   {
     version: "15.7",
     shortDate: "14 dic",

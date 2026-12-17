@@ -81,7 +81,7 @@ En la Mesa:
 
 ## Cómo funciona
 
-### La revisión automática, "el vigía" (cada media hora, de 7:00 a 20:30)
+### La revisión automática, "el vigía" (cada media hora, de 6:00 a 20:30)
 
 En el código se llama vigía; en la pantalla y en los manuales del equipo es
 "la revisión automática". Cada media hora y no cada 15 minutos (decidido el
@@ -100,13 +100,34 @@ En el código se llama vigía; en la pantalla y en los manuales del equipo es
    (`medianaCartera()`, `SOL_MIN` en `vigia.ts`). Así el clima se cancela: si
    está nublado, baja todo el mundo.
 3. Por planta, `evaluarLectura()` (puro, `vigia.test.ts`) cuenta lecturas
-   seguidas **en línea sin generar con sol** (`ceroConSol`) o **desconectada con
-   sol** (`desconectadaConSol`). A las 2 (una hora) hay alerta, y solo si esa
-   lectura tiene sol (el contador se conserva de noche). Si genera, se
-   ponen en cero y **se cierran solos** los casos de planta caída ("Volvió a
-   generar a las…"), **también los recurrentes** (`cerrarAutomatico()`): quedan
-   en la columna "Se arreglaron solas" hasta que alguien los marca como vistos
-   (ver el paso 7).
+   seguidas **sin generar con sol** (`ceroConSol`: en línea con menos de 10 W, o
+   en falla) o **desconectada con sol** (`desconectadaConSol`). A las 2 (una
+   hora) hay alerta, y solo si esa lectura tiene sol (el contador se conserva de
+   noche). Desde el 17-dic-2026 hay además dos alertas más:
+   - **En falla** (`REVISAR_YA`): Growatt no la da ni en línea (1) ni
+     desconectada (4). Se lee el inversor **en el primer sondeo, sin mirar la
+     mediana de la cartera**, y se abre el caso solo si informa una falla con
+     código (o no ve la red) **y** los paneles tienen más de `ARRANQUE_V` (100 V),
+     que prueba que hay luz. Antes, una planta en falla ponía los contadores en
+     cero y nunca abría caso (deducción del encargo del 10-dic, confirmada
+     leyendo el código). Encargo del 2-dic: Martín González, falla 203 desde las
+     5:17, caso abierto a las 9:30. **No está verificado qué número manda
+     `plant/list` para una planta en falla**: el 17-dic en producción solo había 1
+     y 4. Se tomó "cualquier otro" como falla.
+   - **Generación plana** (`BAJA_PLANA`, contador `bajaConSol`): 4 sondeos (2 h)
+     seguidos generando menos del 3 % del kWp (`BAJA_FRACCION_KWP`) con la
+     mediana de la cartera arriba de 15 % (`SOL_APRENDER`). Caso Diego Cardozo:
+     64 W todo el 8 y el 9-dic porque el inversor perdió el medidor (advertencia
+     401) y limitaba la inyección; el vigía lo tomaba como "genera". Simulado
+     contra las curvas del 1-nov al 10-dic: 11 avisos en 3 plantas — Cardozo (los
+     dos días), Antonella Brondo (del 1 al 7-nov generó 2 a 5 kWh por día, un
+     problema real que no se vio) y uno de dos horas de Robert de Souza.
+   Si **genera de verdad** (`generaBien`: pasa los 10 W y no es generación
+   plana), los contadores vuelven a cero y **se cierran solos** los casos de
+   planta caída ("Volvió a generar a las…"), **también los recurrentes**
+   (`cerrarAutomatico()`): quedan en la columna "Se arreglaron solas" hasta que
+   alguien los marca como vistos (ver el paso 7). Volver a comunicar con la
+   generación plana no cierra nada.
 4. **Antes de abrir el caso se confirma con el inversor**: `ultimoDatoInversor()`
    (`growatt/client.ts`, `tlx_last_data` para MIN y `max_last_data` para MAX, una
    llamada por equipo, solo de las plantas sospechosas). Hace falta porque
@@ -118,7 +139,9 @@ En el código se llama vigía; en la pantalla y en los manuales del equipo es
    |---|---|
    | de hace más de 35 minutos | No comunica (con la hora y lo que generaba) |
    | trae código de falla | Falla del inversor, explicada (`codigos.ts`) |
-   | genera | ninguno: la lista venía atrasada |
+   | advertencia 401 y genera poco | Falla del inversor — **perdió el medidor** (`ADVERTENCIAS_GROWATT`) |
+   | genera (más de 10 W; con generación plana, más del 3 % del kWp) | ninguno: la lista venía atrasada |
+   | genera, pero menos del umbral de generación plana | No genera — "Genera casi nada, y parejo": potencia limitada, no sombra |
    | red en 0 y paneles con tensión | No genera — **el inversor no ve la red: la llave** |
    | paneles sin tensión, con sol | No genera — lado de continua |
    | red y paneles con tensión, sin generar | No genera — en espera, apagado o limitado |

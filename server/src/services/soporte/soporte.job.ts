@@ -19,11 +19,13 @@ export function startSoporteJobs() {
     console.log("[soporte] vigía apagado (SOPORTE_VIGIA=1 para prenderlo fuera de producción)");
     return;
   }
-  // Cada media hora de 7:00 a 20:30: de noche no hay sol y no hay nada que
+  // Cada media hora de 6:00 a 20:30: de noche no hay sol y no hay nada que
   // mirar. Media hora alcanza (decidido el 28-oct-2026): lo que se busca es no
-  // pasar días sin enterarse, no minutos.
+  // pasar días sin enterarse, no minutos. Desde las 6 (antes, las 7) por el
+  // encargo del 2-dic: en verano a las 6 ya hay luz y una falla de madrugada
+  // se veía recién a las 9.
   cron.schedule(
-    process.env.CRON_SOPORTE_VIGIA || "*/30 7-20 * * *",
+    process.env.CRON_SOPORTE_VIGIA || "*/30 6-20 * * *",
     async () => {
       try {
         const r = await correrVigia();

@@ -46,6 +46,18 @@ export const CODIGOS_GROWATT: Record<number, CodigoFalla> = {
   },
 };
 
+/**
+ * Advertencias: el inversor sigue andando, pero algo no está bien. Solo las que
+ * explican una planta que genera mal; las demás no abren caso.
+ */
+export const ADVERTENCIAS_GROWATT: Record<number, CodigoFalla> = {
+  401: {
+    titulo: "El inversor perdió el medidor",
+    queHacer:
+      "Sin el medidor, el inversor se limita para no inyectar y queda generando casi nada (caso Diego Cardozo, 8-dic-2026: 64 W todo el día, y dos días después el medidor se quemó). Revisar el medidor y el tablero de interconexión: bornes flojos o calientes, el cable de comunicación del medidor.",
+  },
+};
+
 export function describirCodigo(code: number | null, textoGrowatt: string | null): CodigoFalla | null {
   if (code == null || code === 0) return null;
   return CODIGOS_GROWATT[code] ?? { titulo: textoGrowatt ? `Falla del inversor: ${textoGrowatt}` : `Falla del inversor (código ${code})`, queHacer: "Ver el código en el manual del inversor." };

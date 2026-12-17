@@ -19,7 +19,7 @@ import { analizarSiCorresponde } from "./analisisIa.js";
 import { avisarClientesAutomatico } from "./aviso-cliente.js";
 import { abrirOActualizar, cerrarAutomatico, marcarSiSeRepite, TIPOS_CAIDA, type NuevoCaso } from "./casos.service.js";
 import { diagnosticarInversor, type Diagnostico } from "./diagnostico.js";
-import { evaluarLectura, medianaCartera, SOL_MIN, type LecturaPlanta } from "./vigia.js";
+import { ARRANQUE_V, BAJA_FRACCION_KWP, evaluarLectura, medianaCartera, SOL_MIN, type LecturaPlanta } from "./vigia.js";
 
 
 const horaUy = (d: Date) =>
@@ -140,6 +140,7 @@ async function vuelta(ahora: Date): Promise<ResultadoVigia> {
         factorNormal: previo?.factorNormal ?? null,
         ceroConSol: previo?.ceroConSol ?? 0,
         desconectadaConSol: previo?.desconectadaConSol ?? 0,
+        bajaConSol: previo?.bajaConSol ?? 0,
       },
       lectura,
       mediana,
@@ -160,7 +161,8 @@ async function vuelta(ahora: Date): Promise<ResultadoVigia> {
       factorNormal: ev.factorNormal,
       ceroConSol: ev.ceroConSol,
       desconectadaConSol: ev.desconectadaConSol,
-      ultimaGeneracionEn: ev.genera ? ahora : previo?.ultimaGeneracionEn ?? null,
+      bajaConSol: ev.bajaConSol,
+      ultimaGeneracionEn: ev.generaBien ? ahora : previo?.ultimaGeneracionEn ?? null,
     };
     await prisma.soporteEstadoPlanta.upsert({
       where: { growattPlantId: v.plantId },
@@ -168,7 +170,9 @@ async function vuelta(ahora: Date): Promise<ResultadoVigia> {
       update: datos,
     });
 
-    if (ev.genera) {
+    // Solo si genera de verdad: volver a comunicar con la generación plana
+    // no es haberse arreglado (Cardozo, 10-dic-2026).
+    if (ev.generaBien) {
       casosCerrados += await cerrarAutomatico(projectId, TIPOS_CAIDA, `Volvió a generar a las ${horaUy(ahora)}.`);
       continue;
     }
@@ -184,13 +188,18 @@ async function vuelta(ahora: Date): Promise<ResultadoVigia> {
     });
     if (abierto && ahora.getTime() - abierto.ultimaVezEn.getTime() < 60 * 60_000) continue;
 
-    // Se confirma con el último dato de cada inversor (MIN o MAX).
+    // Se confirma con el último dato de cada inversor (MIN o MAX). Con
+    // generación plana, "genera" es pasar el 3 % del kWp, no los 10 W.
+    const potenciaMinW =
+      ev.alerta === "BAJA_PLANA" && lectura.kwp ? lectura.kwp * 1000 * BAJA_FRACCION_KWP : undefined;
     const diagnosticos: Diagnostico[] = [];
+    let vpvMax = 0;
     for (const d of v.devices.filter((d) => d.tipo === 7 || d.tipo === 4)) {
       try {
         consultasInversor++;
         const dato = await ultimoDatoInversor(d.deviceSn, d.tipo);
-        if (dato) diagnosticos.push(diagnosticarInversor(dato, ahora));
+        if (dato) vpvMax = Math.max(vpvMax, dato.vpvMax ?? 0);
+        if (dato) diagnosticos.push(diagnosticarInversor(dato, ahora, { potenciaMinW }));
       } catch (err) {
         console.error(`[soporte] no se pudo leer el inversor ${d.deviceSn}:`, (err as Error).message);
       }
@@ -198,6 +207,13 @@ async function vuelta(ahora: Date): Promise<ResultadoVigia> {
     const peor = elegirPeor(diagnosticos);
     // La lista venía atrasada: el inversor genera. No es un caso.
     if (peor?.tipo === "GENERA") continue;
+    // En falla, mirado en el primer sondeo: solo es caso si el inversor
+    // informa una falla (o no ve la red) con los paneles con tensión, que es
+    // la prueba de que hay luz. Si no, se espera a la regla de la hora.
+    if (ev.alerta === "REVISAR_YA") {
+      const confirmada = peor && (peor.tipo === "FALLA_INVERSOR" || (peor.tipo === "SIN_GENERACION" && peor.llaveDelCliente));
+      if (!confirmada || vpvMax < ARRANQUE_V) continue;
+    }
 
     const nombre = v.project?.clientName ?? g.name;
     const sol = mediana != null ? ` Mientras tanto la cartera genera al ${Math.round(mediana * 100)} % de su potencia.` : "";
@@ -228,8 +244,11 @@ async function vuelta(ahora: Date): Promise<ResultadoVigia> {
         projectId,
         growattPlantId: v.plantId,
         tipo: SoporteCasoTipo.SIN_GENERACION,
-        titulo: "No genera",
-        detalle: `${nombre} figura en línea pero sin generar hace más de una hora, y no se pudo leer el inversor.${sol} ${desde}`,
+        titulo: ev.alerta === "BAJA_PLANA" ? "Genera casi nada, y parejo" : "No genera",
+        detalle:
+          ev.alerta === "BAJA_PLANA"
+            ? `${nombre} lleva dos horas generando menos del ${Math.round(BAJA_FRACCION_KWP * 100)} % de su potencia, y no se pudo leer el inversor.${sol} Una generación plana suele ser la potencia limitada (el inversor no ve el medidor), no sombra.`
+            : `${nombre} figura en línea pero sin generar hace más de una hora, y no se pudo leer el inversor.${sol} ${desde}`,
       };
     }
     const r = await abrirOActualizar(caso);

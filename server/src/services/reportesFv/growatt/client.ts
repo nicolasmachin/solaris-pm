@@ -362,6 +362,8 @@ export interface UltimoDatoInversor {
   statusText: string | null;
   faultCode: number | null;
   faultTexto: string | null;
+  /** Advertencia (no para el inversor): 401 = no ve el medidor. MIN; en MAX puede no venir. */
+  warnCode: number | null;
   pacW: number | null;
   /** La mayor tensión de red de las fases (V). */
   vacMax: number | null;
@@ -398,6 +400,7 @@ export async function ultimoDatoInversor(deviceSn: string, tipo: number): Promis
     statusText: typeof d.statusText === "string" ? d.statusText : null,
     faultCode: codigos[0] ?? null,
     faultTexto: texto,
+    warnCode: num(d.warnCode ?? d.newWarnCode) || null,
     pacW: num(d.pac),
     vacMax: max(["vac1", "vac2", "vac3", "vacr", "vacs", "vact"]),
     vpvMax: max(Array.from({ length: 16 }, (_, i) => `vpv${i + 1}`)),

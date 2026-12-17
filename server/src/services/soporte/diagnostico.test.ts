@@ -9,6 +9,7 @@ const base = {
   statusText: "Normal",
   faultCode: null,
   faultTexto: null,
+  warnCode: null as number | null,
   pacW: 0,
   vacMax: 230,
   vpvMax: 400,
@@ -40,4 +41,17 @@ test("paneles sin tensión → lado de continua", () => {
 
 test("el inversor sí genera → falsa alarma de la lista", () => {
   assert.equal(diagnosticarInversor({ ...base, pacW: 1500 }, ahora).tipo, "GENERA");
+});
+
+test("advertencia 401 con generación plana: el inversor perdió el medidor (Cardozo, 8-dic-2026)", () => {
+  const d = diagnosticarInversor({ ...base, pacW: 64, vacMax: 230, vpvMax: 380, warnCode: 401 }, ahora, { potenciaMinW: 190 });
+  assert.equal(d.tipo, "FALLA_INVERSOR");
+  assert.ok(d.tipo === "FALLA_INVERSOR" && d.codigo === 401 && /medidor/.test(d.titulo));
+});
+
+test("generación plana sin 401: no es falsa alarma ni se le echa la culpa a la sombra", () => {
+  const d = diagnosticarInversor({ ...base, pacW: 64, vacMax: 230, vpvMax: 380 }, ahora, { potenciaMinW: 190 });
+  assert.ok(d.tipo === "SIN_GENERACION" && /parejo/.test(d.titulo) && !/sombra nueva/.test(d.detalle));
+  // Sin el umbral de la generación plana, 64 W sigue siendo "genera".
+  assert.equal(diagnosticarInversor({ ...base, pacW: 64, vacMax: 230, vpvMax: 380 }, ahora).tipo, "GENERA");
 });

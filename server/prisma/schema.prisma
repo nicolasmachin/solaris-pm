@@ -6736,6 +6736,8 @@ model SoporteEstadoPlanta {
   /// Sondeos seguidos sin generar / desconectada mientras la cartera genera.
   ceroConSol          Int       @default(0)
   desconectadaConSol  Int       @default(0)
+  /// Sondeos seguidos con generación plana (menos del 3 % del kWp) y buen sol en la cartera.
+  bajaConSol          Int       @default(0)
   ultimaGeneracionEn  DateTime? @db.Timestamptz(6)
 
   @@index([projectId])
