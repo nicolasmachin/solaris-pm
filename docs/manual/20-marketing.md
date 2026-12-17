@@ -130,10 +130,26 @@ apretados como si fueran texto, los ecos, el anuncio y los adjuntos como
 5. Claude devuelve JSON: `mensajes`, `derivar`, `lead`, `interesado`, `speech`,
    `temas`, `motivo` (`ESQUEMA`). `interesado` (desde el 3-nov-2026) dice si es
    un potencial cliente; con eso o con `lead` se marca `potencialEn` y la
-   conversación aparece en Ventas → Instagram, también en sombra. Si deriva sin el celular de la persona y no nombró el
-   WhatsApp de Martín, se agrega como opción («si te queda más cómodo…»);
-   si Claude no escribió nada, se manda un mensaje que pide el celular
-   (`conWhatsapp()`). Si la persona ya dejó su celular, no se agrega nada.
+   conversación aparece en Ventas → Instagram, también en sombra. Si deriva sin
+   el celular de la persona y Claude no lo pidió, se agrega «Pasame tu celular y
+   Martín te escribe por WhatsApp»; si Claude no escribió nada, «Te paso con
+   Martín…» con el mismo pedido (`conPedidoDeCelular()`). **Nunca se le da el
+   WhatsApp de Martín para que escriba ella** (desde el 17-dic-2026; antes se
+   agregaba «también le podés escribir directo a Martín al 092…»). Si la persona
+   ya dejó su celular, no se agrega nada.
+5b. **Lead automático** (`lead-automatico.ts` → `canalizarLead()`, desde el
+   17-dic-2026, encargo de Tabaré del 13-dic: Marcela Tiznado dejó el celular y
+   el lead no se creó): con el celular, o con la factura y un nombre, y siempre
+   que sea potencial cliente (`correspondeLead()`, pura), se crea el lead con
+   `crearLeadDesdeConversacion()` (origen anuncio o redes, la factura y las fotos
+   copiadas) **a nombre del usuario cuyo mail es `INSTAGRAM_DERIVAR_MAIL`**
+   (Martín; si no es usuario de Voltia PM, queda sin vendedor), y se le comenta
+   la conversación. Lo crea el primer ADMIN. Si ya hay un lead con los mismos
+   últimos 8 dígitos de teléfono, no se crea otro: se vincula y se comenta. Si
+   el lead se creó con la factura y el celular llega después, se le carga y se
+   comenta. **Corre también en sombra** (no le escribe a nadie). El mail a Martín
+   dice qué lead quedó. Desde Ventas → Instagram ya no se puede crear otro para
+   esa conversación (`YA_TIENE_LEAD`).
 6. Si mientras pensaba escribió alguien más, no manda. Si no, manda de a uno con
    "escribiendo…" y pausas según el largo (2 a 9 s), y corta si alguien se mete.
 7. Guarda el speech y la derivación, etiqueta el contacto y, si derivó, manda
@@ -310,11 +326,14 @@ protege la firma; lo que lee indicadores, el secreto compartido.
   le preguntan si es un robot, no miente.
 - **Lead = mandó la factura o los datos del techo.** Ahí se deriva a Ventas.
 - **La venta sigue por WhatsApp, sin mandar a nadie a otro lado** (decisión de
-  Nicolás del 1-nov-2026: cada salto pierde gente). En orden: lo ideal, que le
-  escriba directo a Martín por WhatsApp, ofrecido como lo más rápido, nunca
-  como única salida; si no, que mande la factura por Instagram **y deje su
-  celular** para que Martín le escriba; lo último, si no quiere dar el número,
-  se sigue por Instagram dentro de la ventana de Meta.
+  Nicolás del 1-nov-2026, endurecida el 12-dic-2026: "ya que nos escribe por
+  ahí, no la mandamos a escribir a otro lado; internamente tenemos que
+  canalizar la consulta"). Se le pide el celular y Martín le escribe; la factura
+  la manda por Instagram; si no quiere dar el número, se sigue por Instagram
+  dentro de la ventana de Meta. El WhatsApp de Martín se le da solo si la
+  persona pide un número para escribir ella. Por dentro, el lead se crea solo
+  (paso 5b). El contestador que hoy contesta de verdad (Indicadores) tiene su
+  propio encargo con el mismo cambio.
 - **El celular se pide siempre y temprano** (regla 1c de `privados.md`, pedido
   de Nicolás del 3-nov-2026): en la primera respuesta en que la persona muestra
   interés, sin esperar la factura, y en el seguimiento si todavía no lo dio.

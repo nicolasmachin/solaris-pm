@@ -1,6 +1,6 @@
 # Manual de trabajo de Ventas
 
-**Voltia · Uruguay** · Versión 1.37 · del 16/12/26
+**Voltia · Uruguay** · Versión 1.38 · del 17/12/26
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Ventas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio y
@@ -678,10 +678,14 @@ factura de UTE, cómo es el techo y **su celular**. El celular se pide siempre y
 desde el primer momento en que la persona muestra interés, sin esperar la
 factura: Instagram solo deja escribirle hasta 24 horas después de su último
 mensaje, y sin el celular, si deja de contestar, se pierde. **Cuando la persona manda eso, el asistente la
-pasa al asesor comercial designado**: le pide su celular para que el asesor le
-escriba por WhatsApp (y le ofrece, si quiere ir más rápido, escribirle directo al
-WhatsApp del asesor), y al asesor le llega un mail con la conversación entera, el
-celular y, adjuntas, la factura y las fotos que mandó. **Si dejó el celular, el asesor le escribe por WhatsApp**, que es
+pasa al asesor comercial designado**: le pide su celular y le dice que el asesor
+le escribe por WhatsApp. **No la manda a escribirle al asesor**: ya escribió por
+Instagram, y cada cambio de canal pierde gente; el número del asesor se le da solo
+si ella lo pide. Por dentro, **el lead queda creado solo en Voltia PM, a nombre
+del asesor**, con la factura y las fotos en los adjuntos y la conversación como
+comentario (si ya había un lead con ese celular, se comenta ese). Además al
+asesor le llega un mail con la conversación entera, el celular, qué lead quedó y,
+adjuntas, la factura y las fotos que mandó. **Si dejó el celular, el asesor le escribe por WhatsApp**, que es
 donde sigue la venta. Si no lo dejó y tampoco le escribió, **el asesor le contesta
 por Instagram desde Voltia PM, en Ventas → Instagram**, sin usar Instagram:
 arriba de Ventas se avisa quién espera respuesta y cuánto queda, porque Instagram
@@ -1518,6 +1522,7 @@ la Dirección, para resolverlo con el cliente y para que no se repita.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.38 | 17 de diciembre de 2026 | El asistente de Instagram ya no manda a la persona a escribirle al asesor: le pide el celular, y el lead se crea solo a nombre del asesor, con la factura y la conversación. |
 | 1.37 | 16 de diciembre de 2026 | Desde el chat de Claude se puede elegir de qué asesor es un lead al cargarlo, y pasarlo a otro asesor. |
 | 1.36 | 16 de diciembre de 2026 | Se agrega «Prospección» a las respuestas de cómo nos conoció, para los clientes que Voltia sale a buscar. |
 | 1.35 | 10 de diciembre de 2026 | Los pedidos de cargadores se aprueban o se rechazan desde el propio lead, en la caja «Pedido de instalación de cargador». |

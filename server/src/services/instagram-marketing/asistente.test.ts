@@ -8,7 +8,7 @@ import { comentariosDelAviso, mensajesDelAviso, textoDe } from "./aviso.js";
 import { type Automatizacion, carpetaArchivos, coincide, elegirParaComentario, leerArchivo, normalizar } from "./automatizaciones.js";
 import { pedido } from "./comentarios.js";
 import { secretoValido } from "./conector.js";
-import { conWhatsapp, escribioOtro, mandoArchivoDespuesDeDerivar, mensajesDe, mensajesParaClaude, pidioMasInfo, porQueNo, telefonoDe, telefonoEn, tocaSeguimiento } from "./privados.js";
+import { conPedidoDeCelular, escribioOtro, mandoArchivoDespuesDeDerivar, mensajesDe, mensajesParaClaude, pidioMasInfo, porQueNo, telefonoDe, telefonoEn, tocaSeguimiento } from "./privados.js";
 
 const MIN = 60_000;
 const HORA = 60 * MIN;
@@ -63,7 +63,7 @@ test("los archivos de las automatizaciones se leen todos", () => {
   const archivos = readdirSync(carpetaArchivos()).filter((a) => a.endsWith(".md"));
   const leidas = archivos.map((a) => leerArchivo(a, readFileSync(join(carpetaArchivos(), a), "utf8")));
   const ids = leidas.map((a) => a.id).sort();
-  assert.deepEqual(ids, ["_comentarios", "_datos", "ahorro", "comentarios", "privados", "seguimiento"]);
+  assert.deepEqual(ids, ["_comentarios", "_datos", "ahorro", "comentarios", "privados", "seguimiento", "whatsapp"]);
   const ahorro = leidas.find((a) => a.id === "ahorro")!;
   assert.deepEqual(ahorro.palabras, ["ahorro"]);
   assert.equal(ahorro.link, "https://voltia.com.uy/ahorro");
@@ -160,20 +160,21 @@ test("los mensajes de Claude se limpian; acepta la forma vieja", () => {
   assert.equal(mensajesDe({ mensajes: ["a".repeat(2000)] })[0].length, 1000);
 });
 
-test("si deriva sin teléfono, el WhatsApp se ofrece como opción, no como única salida", () => {
-  assert.deepEqual(conWhatsapp(["hola"], false), ["hola"]);
-  const con = conWhatsapp(["hola"], true);
+test("si deriva sin teléfono se le pide el celular; nunca se la manda a escribirle a Martín (12-dic-2026)", () => {
+  assert.deepEqual(conPedidoDeCelular(["hola"], false), ["hola"]);
+  const con = conPedidoDeCelular(["Gracias por la factura"], true);
   assert.equal(con.length, 2);
-  assert.match(con[1], /365 636/);
-  assert.match(con[1], /si te queda más cómodo/i);
-  assert.doesNotMatch(con[1], /te paso con/i);
-  assert.deepEqual(conWhatsapp(["escribile al 092365636"], true), ["escribile al 092365636"]);
-  // Ya dejó su celular: no hace falta mandarlo a otro lado.
-  assert.deepEqual(conWhatsapp(["gracias, Martín te escribe"], true, "099123456"), ["gracias, Martín te escribe"]);
+  assert.match(con[1], /celular/);
+  assert.doesNotMatch(con.join(" "), /365 ?636/);
+  // Claude ya lo pidió: no se repite.
+  assert.deepEqual(conPedidoDeCelular(["¿Me pasás tu celular?"], true), ["¿Me pasás tu celular?"]);
+  // Ya dejó su celular: nada más.
+  assert.deepEqual(conPedidoDeCelular(["gracias, Martín te escribe"], true, "099123456"), ["gracias, Martín te escribe"]);
   // Claude no escribió nada: igual se le contesta, pidiéndole el celular.
-  const vacio = conWhatsapp([], true);
+  const vacio = conPedidoDeCelular([], true);
   assert.equal(vacio.length, 1);
   assert.match(vacio[0], /celular/);
+  assert.doesNotMatch(vacio[0], /365 ?636/);
 });
 
 test("el teléfono que deja la persona se reconoce; montos y nuestro número no", () => {
@@ -340,4 +341,16 @@ test("adjuntos de un mensaje viejo (Graph API): fotos, videos, PDF y audio; lo d
       { tipo: "audio", url: "https://x/a.m4a" },
     ],
   );
+});
+
+test("lead automático: con celular, o con la factura y un nombre; nunca dos veces ni para quien no es cliente", async () => {
+  const { correspondeLead } = await import("./lead-automatico.js");
+  const base = { leadId: null, telefono: null, potencial: true, lead: false, nombre: null };
+  assert.equal(correspondeLead({ ...base, telefono: "099123456" }), true);
+  assert.equal(correspondeLead(base), false);
+  assert.equal(correspondeLead({ ...base, lead: true, nombre: "Marcela Tiznado" }), true);
+  assert.equal(correspondeLead({ ...base, lead: true, nombre: " " }), false);
+  assert.equal(correspondeLead({ ...base, telefono: "099123456", leadId: "x" }), false);
+  // Un proveedor que deja su número no es un lead.
+  assert.equal(correspondeLead({ ...base, potencial: false, telefono: "099123456" }), false);
 });

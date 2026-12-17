@@ -4,6 +4,11 @@
 
 ### 17 de diciembre de 2026
 
+#### Instagram: se canaliza por dentro
+
+- El asistente de Instagram ya no le dice a la persona que le escriba a Martín por WhatsApp: le pide el celular y le dice que Martín le escribe.
+- Cuando la persona deja el celular, o manda la factura y se sabe su nombre, el lead se crea solo a nombre de Martín, con la factura y las fotos en los adjuntos y la conversación como comentario. Si ya había un lead con ese celular, se comenta ese. El mail a Martín dice qué lead quedó.
+
 #### Facturas de proveedores, con su detalle, desde Claude
 
 - Desde el chat de Claude se pueden leer las facturas de los proveedores con todo su detalle: cada artículo con la cantidad, el precio unitario, el descuento y el IVA. También se puede buscar un artículo en todas las facturas, por ejemplo «¿a cuánto compramos los conectores MC4?».

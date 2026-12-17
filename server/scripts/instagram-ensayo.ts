@@ -57,6 +57,7 @@ async function limpiar() {
     await prisma.instagramContacto.updateMany({ where: { leadId: { in: ids } }, data: { leadId: null } });
     await prisma.fileAttachment.deleteMany({ where: { leadId: { in: ids } } });
     await prisma.salesActivity.deleteMany({ where: { leadId: { in: ids } } });
+    await prisma.comment.deleteMany({ where: { leadId: { in: ids } } });
     await prisma.salesLead.deleteMany({ where: { id: { in: ids } } });
   }
   await prisma.instagramConversacion.deleteMany({ where: { persona: PERSONA } });
@@ -105,7 +106,9 @@ async function main() {
   assert.equal(await prisma.instagramArchivo.count({ where: { mensaje: { conversacionId: conv.id } } }), 1, "la factura quedó bajada");
   const r2 = await privados.atender(conv.id, deps([{ mensajes: ["¡Gracias Ana! Con eso Martín te arma la propuesta"], derivar: true, lead: true, speech: false, temas: ["precio"], motivo: "mandó la factura" }]));
   assert.equal(r2, "derivado");
-  assert.match(enviados[enviados.length - 1], /365 636/, "se agregó el WhatsApp");
+  // Nunca se la manda a escribirle a Martín (12-dic-2026): se le pide el celular.
+  assert.ok(!enviados.some((t) => /365 ?636/.test(t)), "no se le da el WhatsApp de Martín");
+  assert.match(enviados[enviados.length - 1], /celular/, "se le pide el celular");
   assert.equal(mails.length, 1);
   assert.match(mails[0], /LEAD/);
   assert.match(cuerpos[0], /No dejó teléfono/, "a Martín se le dice hasta cuándo contestar por Instagram");
@@ -127,12 +130,18 @@ async function main() {
   await privados.registrarMensaje({ mid: "ens-6", de: PERSONA, para: "17841449732396009", momentoMs: Date.now() + 1000, texto: "o al 099 765 432", adjuntos: [], esEco: false, anuncio: false });
   assert.equal(await privados.atender(conv.id, deps([])), "derivada", "el teléfono se avisa una sola vez");
 
-  // 5c. Martín crea el lead desde Ventas → Instagram: queda a su nombre y con la factura en los adjuntos.
-  const admin = await prisma.user.findFirstOrThrow({ select: { id: true, name: true } });
-  const lead = await crearLeadDesdeVentas(conv.id, { clientName: "Ana Ensayo (borrar)", clientPhone: "099123456" }, admin);
-  const delLead = await prisma.salesLead.findUniqueOrThrow({ where: { id: lead.id }, include: { attachments: true } });
-  assert.equal(delLead.assignedToId, admin.id);
+  // 5c. El lead se creó solo (13-dic-2026): con el celular, a nombre del
+  // asesor si es usuario de Voltia PM, con la factura y la conversación.
+  assert.ok(conv.leadId, "la conversación quedó con su lead");
+  const delLead = await prisma.salesLead.findUniqueOrThrow({ where: { id: conv.leadId! }, include: { attachments: true } });
+  assert.equal(delLead.clientPhone, "099123456");
   assert.equal(delLead.attachments.length, 1, "la factura se copió al lead");
+  const notasDelLead = await prisma.comment.findMany({ where: { leadId: delLead.id } });
+  assert.ok(notasDelLead.some((c) => /Conversación de Instagram/.test(c.content)), "la conversación quedó comentada");
+  assert.match(cuerpos[1], new RegExp(delLead.code), "el mail a Martín dice qué lead quedó");
+  // Desde Ventas ya no se puede crear otro.
+  const admin = await prisma.user.findFirstOrThrow({ select: { id: true, name: true } });
+  await assert.rejects(crearLeadDesdeVentas(conv.id, { clientName: "Ana Ensayo (borrar)" }, admin), /ya tiene un lead/i);
 
   // 6. Contacto con sus etiquetas.
   const contacto = await prisma.instagramContacto.findUniqueOrThrow({ where: { persona: PERSONA }, include: { etiquetas: true } });

@@ -1,6 +1,6 @@
 # Manual de trabajo de Gerencia
 
-**Voltia · Uruguay** · Versión 0.43 — 16 de diciembre de 2026 · *en armado*
+**Voltia · Uruguay** · Versión 0.44 — 17 de diciembre de 2026 · *en armado*
 
 > Este manual reúne **los criterios y las decisiones estratégicas** de Voltia: qué
 > se decidió, por qué, y cómo se aplica cuando aparece un caso nuevo. No es un
@@ -1100,15 +1100,20 @@ persona preguntó**, **darle el orden de precio** (una casa, entre 8.000 y 15.00
 dólares con IVA, llave en mano; nunca un precio cerrado ni descuentos) y **pedirle
 lo que hace falta para el paso siguiente**: una foto de la factura de UTE, cómo es
 el techo y la zona. Recién cuando la persona manda eso es un lead, y el asistente
-**la pasa al asesor comercial designado por WhatsApp**, que además recibe un mail
-con la conversación. Escribe como una persona del equipo, sin ocultar que es un
+**la pasa al asesor comercial designado**, que le escribe por WhatsApp. **A la
+persona no se la manda a escribir a otro lado**: se le pide el celular y la
+consulta se canaliza por dentro, con el lead creado solo a nombre del asesor y un
+mail con la conversación (desde el 12 de diciembre de 2026; antes se le ofrecía
+escribirle directo al asesor). Escribe como una persona del equipo, sin ocultar que es un
 asistente si se lo preguntan. Tiene un tope de gasto mensual.
 
 Las cifras de Instagram (cuántos escriben, a cuántos se les contó el servicio,
 cuántos son leads) **se cuentan desde que el asistente de Voltia PM atiende la
 cuenta**; lo anterior queda como historial, pero no se mezcla en los números.
 
-**Por qué.** Contestar rápido es lo que más pesa en una consulta. El precio de
+**Por qué.** Contestar rápido es lo que más pesa en una consulta. Ya que la
+persona escribió por Instagram, pedirle que escriba a otro número es un salto más,
+y cada salto pierde gente. El precio de
 entrada filtra a los curiosos, y pedir la factura deja al asesor comercial con lo
 que necesita para cotizar. Las respuestas fijas no contestaban lo que la persona
 preguntaba. Medir con datos propios evita depender de lo que informa otra
@@ -1331,6 +1336,7 @@ decisión vigente.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 0.44 | 17 de diciembre de 2026 | En Instagram no se manda a la persona a escribirle al asesor: se le pide el celular y el lead se crea solo a su nombre. |
 | 0.43 | 16 de diciembre de 2026 | La planta parada por la llave y la planta sin comunicar se le avisan solas al cliente, con sus reglas; lo demás lo sigue avisando una persona. |
 | 0.42 | 16 de diciembre de 2026 | Se agrega «prospección» como respuesta a cómo nos conoció, para los clientes que Voltia sale a buscar. |
 | 0.41 | 9 de diciembre de 2026 | Los leads de cargadores de autos quedan fuera de los indicadores, métricas, metas y reportes del negocio solar. |

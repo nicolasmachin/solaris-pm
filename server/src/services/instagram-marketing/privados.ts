@@ -298,19 +298,23 @@ export function telefonoDe(mensajes: MensajeLite[], desde?: Date): string | null
 }
 
 /**
- * Si deriva sin el teléfono de la persona y Claude no nombró el WhatsApp de
- * Voltia, se le ofrece (opcional: decisión de Nicolás del 1-nov-2026, no se
- * la manda a otro lado). Si ya dejó su número, no hace falta.
+ * Si deriva sin el teléfono de la persona, se le pide el celular para que el
+ * asesor le escriba por WhatsApp. **Nunca se la manda a escribirle a otro
+ * lado** (decisión de Nicolás del 12-dic-2026: "ya que nos escribe por ahí, no
+ * la mandamos a escribir a otro lado"; antes se agregaba "también le podés
+ * escribir directo a Martín al 092…"). Si Claude ya pidió el celular, no se
+ * repite. Si ya lo dejó, no se agrega nada.
  */
-export function conWhatsapp(textos: string[], derivar: boolean, telefono: string | null = null): string[] {
+export function conPedidoDeCelular(textos: string[], derivar: boolean, telefono: string | null = null): string[] {
   const c = asistenteConfig();
-  if (!derivar || telefono || !c.derivarWhatsapp) return textos;
+  if (!derivar || telefono) return textos;
+  const pedido = `Pasame tu celular y ${c.derivarA} te escribe por WhatsApp.`;
   if (textos.length === 0) {
     // Claude falló o no escribió nada: que no quede sin respuesta.
-    return [`Te paso con ${c.derivarA}, el asesor comercial. Pasame tu celular y te escribe por WhatsApp, o si preferís escribile directo al ${c.derivarWhatsapp}.`];
+    return [`Te paso con ${c.derivarA}, el asesor comercial. ${pedido}`];
   }
-  if (textos.some((t) => digitos(t).includes(digitos(c.derivarWhatsapp)))) return textos;
-  return [...textos, `Si te queda más cómodo, también le podés escribir directo a ${c.derivarA} al WhatsApp ${c.derivarWhatsapp}, que suele contestar más rápido.`];
+  if (textos.some((t) => /celular|tu n[uú]mero|tel[eé]fono/i.test(t))) return textos;
+  return [...textos, pedido];
 }
 
 // ── Claude ──────────────────────────────────────────────────────────────────
@@ -511,7 +515,7 @@ async function atenderSinCandado(id: string, deps: Deps, ahora: Date): Promise<s
   const motivo = (r.motivo ?? "").trim();
   const temas = (r.temas ?? []).filter((t) => (TEMAS as readonly string[]).includes(t));
   const telefono = conv.telefono ?? telefonoDe(conv.mensajes);
-  const textos = conWhatsapp(mensajesDe(r), derivar, telefono);
+  const textos = conPedidoDeCelular(mensajesDe(r), derivar, telefono);
   const evento = { ...base, usuario: conv.usuario, costoUsd, lead, derivado: derivar, datos: { motivo, temas, mensajes: textos, telefono, interesado: Boolean(r.interesado) } };
 
   // Potencial cliente y celular: se guardan también en sombra. No le escriben a
@@ -528,8 +532,12 @@ async function atenderSinCandado(id: string, deps: Deps, ahora: Date): Promise<s
     });
   }
 
+  // Con el celular (o la factura y un nombre), el lead queda en Voltia PM a
+  // nombre del asesor, también en sombra: se canaliza por dentro.
+  const codigoLead = await canalizar(id, lead);
+
   if (sombra) {
-    await anotar({ ...evento, resultado: textos.length ? (derivar ? "derivado" : "contestado") : "sin_respuesta", speech: Boolean(r.speech) });
+    await anotar({ ...evento, resultado: textos.length ? (derivar ? "derivado" : "contestado") : "sin_respuesta", speech: Boolean(r.speech), datos: { ...evento.datos, lead: codigoLead } });
     return "sombra";
   }
 
@@ -563,7 +571,7 @@ async function atenderSinCandado(id: string, deps: Deps, ahora: Date): Promise<s
   if (lead) etiquetas.push(ETIQUETA.LEAD);
   if (derivar) etiquetas.push(ETIQUETA.DERIVADO);
   await etiquetar({ persona: final.persona, usuario: final.usuario, nombre: final.nombre, sigue: final.sigue, momento: ahora }, etiquetas);
-  if (derivar) await avisarDerivacion(final, motivo, lead, deps);
+  if (derivar) await avisarDerivacion(final, motivo, lead, deps, codigoLead);
   return decision;
 }
 
@@ -578,7 +586,8 @@ async function recibirTelefono(conv: Conv, telefono: string, base: Omit<Evento, 
   if (sombra) {
     // El celular se guarda igual (no le escribe a nadie): lo usa Ventas.
     await prisma.instagramConversacion.update({ where: { id: conv.id }, data: { telefono } });
-    await anotar({ ...evento, resultado: "telefono" });
+    const codigo = await canalizar(conv.id, conv.derivadaLead);
+    await anotar({ ...evento, resultado: "telefono", datos: { ...evento.datos, lead: codigo } });
     return "sombra";
   }
   const final = await prisma.instagramConversacion.update({
@@ -587,8 +596,9 @@ async function recibirTelefono(conv: Conv, telefono: string, base: Omit<Evento, 
     include: { mensajes: { orderBy: { enviadoEn: "asc" } } },
   });
   await mandar(final, [texto], final.mensajes[final.mensajes.length - 1].enviadoEn, deps);
-  await anotar({ ...evento, resultado: "telefono" });
-  await avisarDerivacion(final, "dejó su teléfono", final.derivadaLead, deps);
+  const codigo = await canalizar(conv.id, final.derivadaLead);
+  await anotar({ ...evento, resultado: "telefono", datos: { ...evento.datos, lead: codigo } });
+  await avisarDerivacion(final, "dejó su teléfono", final.derivadaLead, deps, codigo);
   return "telefono";
 }
 
@@ -629,7 +639,13 @@ function limiteParaContestar(conv: Conv): Date {
   return new Date(ultimo.getTime() + (conv.desdeAnuncio ? VENTANA_ANUNCIO_MS : VENTANA_MS));
 }
 
-async function avisarDerivacion(conv: Conv, motivo: string, lead: boolean, deps: Deps) {
+/** El lead automático (import dinámico: bandeja.service importa de acá). */
+async function canalizar(id: string, lead: boolean): Promise<string | null> {
+  const { canalizarLead } = await import("./lead-automatico.js");
+  return canalizarLead(id, lead);
+}
+
+async function avisarDerivacion(conv: Conv, motivo: string, lead: boolean, deps: Deps, codigoLead: string | null = null) {
   const c = asistenteConfig();
   const { adjuntos, afuera } = await adjuntosParaMail(conv.id);
   let quien = conv.usuario ? `@${conv.usuario}` : `la persona ${conv.persona}`;
@@ -640,7 +656,8 @@ async function avisarDerivacion(conv: Conv, motivo: string, lead: boolean, deps:
     `Motivo: ${motivo || "sin motivo"}.`,
     conv.telefono
       ? `Dejó su teléfono: ${conv.telefono}. Escribile por WhatsApp.`
-      : `No dejó teléfono (se le pidió). Si no te escribe al WhatsApp, contestale por Instagram desde Voltia PM antes del ${fechaCorta(limiteParaContestar(conv))}: después Meta no deja.`,
+      : `No dejó teléfono (se le pidió). Si no lo deja, contestale por Instagram desde Voltia PM antes del ${fechaCorta(limiteParaContestar(conv))}: después Meta no deja.`,
+    ...(codigoLead ? [`Quedó en Voltia PM como el lead ${codigoLead}, con la conversación y lo que mandó.`] : []),
     ...(adjuntos.length || afuera
       ? ["", `Van adjuntos ${adjuntos.length === 1 ? "1 archivo que mandó" : `${adjuntos.length} archivos que mandó`} (la factura, fotos)${afuera ? `; ${afuera} más se ven en Voltia PM` : ""}.`]
       : []),
