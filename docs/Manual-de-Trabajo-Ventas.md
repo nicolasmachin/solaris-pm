@@ -1,6 +1,6 @@
 # Manual de trabajo de Ventas
 
-**Voltia · Uruguay** · Versión 1.36 · del 16/12/26
+**Voltia · Uruguay** · Versión 1.37 · del 16/12/26
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Ventas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio y
@@ -725,6 +725,12 @@ dos cosas: el nombre y cómo nos conoció; si es **Otro**, también el detalle.
 Mientras falte alguna, el botón **Crear lead** queda apagado. Con **Crear lead**
 entra en Nuevo lead. El teléfono Voltia PM no lo exige, pero el asesor lo carga siempre
 (ver «Antes de la visita»).
+
+El lead también se puede cargar **desde el chat de Claude conectado a Voltia PM**.
+Ahí queda a nombre de quien lo carga, salvo que se diga de qué asesor es («este es
+de Martín»): así un lead que consigue otro (por ejemplo, la prospección) le aparece
+directamente al asesor que lo va a atender. Desde el chat también se puede pasar un
+lead a otro asesor, y el historial del lead dice de quién a quién.
 
 **Cómo se mueve un lead.** Hay tres caminos y hacen lo mismo:
 
@@ -1512,6 +1518,7 @@ la Dirección, para resolverlo con el cliente y para que no se repita.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.37 | 16 de diciembre de 2026 | Desde el chat de Claude se puede elegir de qué asesor es un lead al cargarlo, y pasarlo a otro asesor. |
 | 1.36 | 16 de diciembre de 2026 | Se agrega «Prospección» a las respuestas de cómo nos conoció, para los clientes que Voltia sale a buscar. |
 | 1.35 | 10 de diciembre de 2026 | Los pedidos de cargadores se aprueban o se rechazan desde el propio lead, en la caja «Pedido de instalación de cargador». |
 | 1.34 | 9 de diciembre de 2026 | Los leads de cargadores se marcan como «movilidad eléctrica», llevan la etiqueta ⚡ Cargador y no cuentan en indicadores, métricas, reportes ni metas. Se agrega el filtro por línea en el tablero. |
