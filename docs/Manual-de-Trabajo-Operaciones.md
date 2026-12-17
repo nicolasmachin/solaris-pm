@@ -1,6 +1,6 @@
 # Manual de trabajo de Operaciones
 
-**Voltia · Uruguay** · Versión 1.23 · del 10/12/26
+**Voltia · Uruguay** · Versión 1.24 · del 16/12/26
 
 > Este manual explica **cómo trabaja Operaciones**: el procedimiento (qué se hace, quién lo hace, en qué orden y en qué plazo), los lineamientos (las reglas y el criterio para los casos que no son de manual) y las herramientas de Voltia PM que se usan y cómo se usan.
 >
@@ -199,7 +199,7 @@ Si todo sigue el procedimiento, el gerente de Operaciones no tiene que inventar 
 
 - **La cuadrilla propia:** un capataz y su equipo de operarios. Si el trabajo lo pide, el gerente de Operaciones puede sumar gente.
 - **Las cuadrillas tercerizadas:** empresas instaladoras que trabajan para Voltia, cada una en su zona.
-- **Los mantenimientos y las visitas de soporte** van a tener una persona de Operaciones dedicada a eso. Muchas visitas de soporte van a nacer de la **mesa de Soporte** de Voltia PM, que detecta en el día las plantas que no generan, no comunican o generan menos de lo normal, y dice qué vio el inversor (sin red, sin tensión de paneles, el código de falla). Antes de salir conviene leer el caso: a veces es la llave y la sube el cliente. Las fallas del inversor y las plantas que no generan traen además un **análisis con IA** (qué pasa, la causa probable y qué hacer: con qué instrumento o repuesto ir, o si es un reclamo de garantía al fabricante); es una ayuda para preparar la visita, no reemplaza mirar la planta. Los tickets también están en Voltia PM, en **Soporte → Tickets**. Mientras una planta tiene obra agendada en el calendario (la suya o una ampliación), la mesa no la marca como problema: por eso **la obra tiene que estar agendada**, también las ampliaciones. La mesa vigila **solo las plantas ya habilitadas por UTE**: una obra terminada que todavía está en trámite tiene la llave baja a propósito y no aparece en la mesa hasta que UTE la habilita.
+- **Los mantenimientos y las visitas de soporte** van a tener una persona de Operaciones dedicada a eso. Muchas visitas de soporte van a nacer de la **mesa de Soporte** de Voltia PM, que detecta en el día las plantas que no generan, no comunican o generan menos de lo normal, y dice qué vio el inversor (sin red, sin tensión de paneles, el código de falla). Antes de salir conviene leer el caso: a veces es la llave y la sube el cliente (si el aviso automático está activado, Voltia PM ya le avisó solo a las 2 horas, y el caso lo dice). Las fallas del inversor y las plantas que no generan traen además un **análisis con IA** (qué pasa, la causa probable y qué hacer: con qué instrumento o repuesto ir, o si es un reclamo de garantía al fabricante); es una ayuda para preparar la visita, no reemplaza mirar la planta. Los tickets también están en Voltia PM, en **Soporte → Tickets**. Mientras una planta tiene obra agendada en el calendario (la suya o una ampliación), la mesa no la marca como problema: por eso **la obra tiene que estar agendada**, también las ampliaciones. La mesa vigila **solo las plantas ya habilitadas por UTE**: una obra terminada que todavía está en trámite tiene la llave baja a propósito y no aparece en la mesa hasta que UTE la habilita.
 
 ### Los cargadores de autos eléctricos
 
@@ -1169,6 +1169,7 @@ No se manda a obra sin preguntar: se consulta con Ingeniería si sirve.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.24 | 16 de diciembre de 2026 | La mesa de Soporte puede avisarle sola al cliente cuando la planta está parada por la llave o sin comunicar, y el caso lo muestra. |
 | 1.23 | 10 de diciembre de 2026 | Los pedidos de cargadores se pueden aprobar o rechazar también desde el lead del cliente, en Ventas. |
 | 1.22 | 9 de diciembre de 2026 | Cuando alguien aprueba un pedido de cargador, a los demás que reciben los avisos les llega un mail diciendo quién lo aprobó y para qué día. |
 | 1.21 | 8 de diciembre de 2026 | Los pedidos de cargadores se aprueban: el cliente sube un video del recorrido, alguien de Voltia lo aprueba o lo rechaza, y recién aprobado se le confirma por mail y entra al Calendario de obras. Las franjas horarias se arman libremente, cada una con sus días (por ejemplo, de lunes a viernes de tarde). |

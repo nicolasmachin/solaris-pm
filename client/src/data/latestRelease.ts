@@ -132,6 +132,14 @@ export const LATEST_RELEASE: Release = {
       ],
     },
     {
+      title: "Soporte: aviso automático al cliente",
+      items: [
+        "Voltia PM le puede avisar solo al cliente cuando su planta lleva 2 horas parada por la llave o 24 horas sin comunicar. Se arma y se activa en Administración → Avisos automáticos, en el grupo nuevo Soporte, por mail o por WhatsApp.",
+        "Sale solo de 8 a 20 y una vez por caso. No sale si la planta volvió antes, si alguien ya le avisó, si está en obra o silenciada, si ya recibió uno igual en la última semana, o si varias plantas quedaron sin red a la vez (un corte de UTE).",
+        "Mientras no está activado, el equipo recibe «Ensayo: a tal cliente se le habría avisado», para controlarlo antes de prenderlo. La Mesa muestra en cada caso si se le avisó solo o por qué no.",
+      ],
+    },
+    {
       title: "Ventas: el asesor desde Claude",
       items: [
         "Al crear un lead desde el chat de Claude se puede decir de qué asesor es (por ejemplo, «este es de Martín»); antes quedaba siempre a nombre de quien lo cargaba. También se puede reasignar un lead que ya existe.",

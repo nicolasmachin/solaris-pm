@@ -79,6 +79,7 @@ const serializarCaso = (c: {
   motivoCierre: string | null;
   clienteAvisadoEn: Date | null;
   mensajeCliente: string | null;
+  avisoAutomaticoResultado: string | null;
   analisisIa: string | null;
   analisisIaEstado: string | null;
   analisisIaEn: Date | null;
@@ -104,6 +105,7 @@ const serializarCaso = (c: {
   clienteAvisadoEn: c.clienteAvisadoEn?.toISOString() ?? null,
   clienteAvisadoPor: c.clienteAvisadoPor?.name ?? null,
   mensajeCliente: c.mensajeCliente,
+  avisoAutomatico: c.avisoAutomaticoResultado,
   analisisIa: c.analisisIa,
   analisisIaEstado: c.analisisIaEstado,
   analisisIaEn: c.analisisIaEn?.toISOString() ?? null,

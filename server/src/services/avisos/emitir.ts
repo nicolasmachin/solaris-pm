@@ -16,6 +16,7 @@
  *    vuelve a cargar una fecha, no sale de nuevo.
  *  - **Nada sale antes de la bienvenida** de Experiencia Solar (paso
  *    `e1_bienvenida`): lo que pasa antes queda PROGRAMADO y sale cuando se hace.
+ *    Salvo los de Soporte (`soporte.*`), que avisan que la planta está parada.
  *  - Con demora, el envío queda PROGRAMADO para el hecho + la demora; el job de
  *    `avisos.job.ts` lo manda a su hora (`enviarProgramados()`).
  *  - La condición (SIN_CONTACTO) se revisa al momento de salir.
@@ -215,6 +216,9 @@ type Cierre = {
  */
 export async function bienvenidaHecha(aviso: { disparador: string }, projectId: string): Promise<boolean> {
   if (aviso.disparador === DISPARADOR_BIENVENIDA) return true;
+  // Los de Soporte avisan que la planta está parada: esperar sería avisar tarde
+  // (y la planta ya está habilitada, el vigía no mira las otras).
+  if (aviso.disparador.startsWith("soporte.")) return true;
   const checks = await prisma.recorridoCheck.findMany({
     where: { projectId, codigo: "e1_bienvenida" },
     select: { completadoEn: true },
@@ -278,6 +282,12 @@ export async function enviarEnvio(envioId: string) {
 
   if (aviso.estado !== "ACTIVO" || aviso.deletedAt) {
     return cerrar({ estado: "OMITIDO", detalle: "El aviso se pausó o se borró antes de salir." });
+  }
+  // Avisos del vigía de Soporte: si la planta volvió o ya le avisó una persona, no sale.
+  if (aviso.disparador.startsWith("soporte.")) {
+    const { motivoParaNoMandar } = await import("../soporte/aviso-cliente.js");
+    const motivo = await motivoParaNoMandar(envio.claveHecho);
+    if (motivo) return cerrar({ estado: "OMITIDO", detalle: motivo });
   }
   // El video o la foto: el texto ya salió y pasó todas las reglas.
   if (envio.esAdjunto) return enviarAdjunto(envio, aviso, cerrar);
@@ -384,6 +394,12 @@ export async function enviarEnvio(envioId: string) {
   }
 
   await registrarEnviado(aviso, projectId, texto);
+  if (aviso.disparador.startsWith("soporte.")) {
+    const { alSalirElAviso } = await import("../soporte/aviso-cliente.js");
+    await alSalirElAviso(envio.claveHecho, texto, aviso.canal === "WHATSAPP" ? "WHATSAPP" : "EMAIL").catch((err) =>
+      console.error("[avisos] marcar el caso de Soporte:", err instanceof Error ? err.message : err),
+    );
+  }
   return prisma.avisoEnvio.findUnique({ where: { id: envio.id } });
 }
 

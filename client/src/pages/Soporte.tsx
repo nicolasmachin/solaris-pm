@@ -61,6 +61,15 @@ const TIPO: Record<SoporteCasoTipo, { texto: string; clase: string }> = {
   BAJO_RENDIMIENTO: { texto: "Genera menos", clase: "bg-amber-500/15 text-amber-300" },
 };
 
+
+/** Por qué el vigía no le avisó solo al cliente (ver aviso-cliente.ts en el server). */
+const AVISO_AUTOMATICO: Record<string, string> = {
+  EMITIDO: "El aviso automático está en camino (ver Administración → Avisos automáticos → Registro de envíos).",
+  ENSAYO: "Al cliente le habría salido el aviso automático, pero todavía no está activo (ensayo).",
+  REPETIDO_7_DIAS: "No se le avisó solo: ya recibió un aviso automático en los últimos 7 días.",
+  CORTE_GENERAL: "No se le avisó solo: varias plantas quedaron sin red a la vez (parece un corte de UTE).",
+};
+
 function hace(iso: string | null): string {
   if (!iso) return "—";
   const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -254,12 +263,13 @@ function AccionesCaso({ c, puedeEditar, onCambio }: { c: SoporteCaso; puedeEdita
         <p className="mt-2 flex items-start gap-1.5 text-xs text-emerald-400">
           <Send className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           Cliente avisado {fechaHora(c.clienteAvisadoEn)}
-          {c.clienteAvisadoPor ? ` por ${c.clienteAvisadoPor}` : ""}: “{c.mensajeCliente}”
+          {c.clienteAvisadoPor ? ` por ${c.clienteAvisadoPor}` : " automáticamente"}: “{c.mensajeCliente}”
         </p>
       ) : (
         c.estado === "ABIERTO" && (
           <p className="mt-2 text-xs text-[var(--color-text-muted)]">
             Todavía no se le avisó al cliente{c.conPortal ? "." : " (no tiene usuario del portal: avisarle por WhatsApp)."}
+            {c.avisoAutomatico && AVISO_AUTOMATICO[c.avisoAutomatico] ? ` ${AVISO_AUTOMATICO[c.avisoAutomatico]}` : ""}
           </p>
         )
       )}

@@ -16,6 +16,7 @@ import { pausasDePlantas } from "./pausas.js";
 import { descartarCasosNoHabilitadas, proyectosHabilitados } from "./habilitadas.js";
 import { kwpEfectivo } from "./kwp.js";
 import { analizarSiCorresponde } from "./analisisIa.js";
+import { avisarClientesAutomatico } from "./aviso-cliente.js";
 import { abrirOActualizar, cerrarAutomatico, marcarSiSeRepite, TIPOS_CAIDA, type NuevoCaso } from "./casos.service.js";
 import { diagnosticarInversor, type Diagnostico } from "./diagnostico.js";
 import { evaluarLectura, medianaCartera, SOL_MIN, type LecturaPlanta } from "./vigia.js";
@@ -66,6 +67,8 @@ export async function correrVigia(ahora = new Date()): Promise<ResultadoVigia> {
         console.error("[soporte] vuelta Huawei:", err);
       }
     }
+    // Al final de la pasada: los avisos automáticos al cliente (llave, sin internet).
+    await avisarClientesAutomatico(ahora).catch((err) => console.error("[soporte] aviso automático al cliente:", err));
     return r;
   } finally {
     corriendo = false;

@@ -404,6 +404,50 @@ Inicio del portal le muestra el aviso arriba (`GET /client/avisos-planta`, solo
 el mensaje que se le mandó). Sin usuario de portal, la mesa dice que hay que
 avisarle por WhatsApp.
 
+### Aviso automático al cliente (llave y sin comunicación)
+
+Desde el 16-dic-2026 (encargo del 24-nov, caso Carlos Barba: llave bajada desde
+el 16-nov y en un mes ningún aviso a mano), el vigía también puede avisarle solo
+al cliente. `services/soporte/aviso-cliente.ts`:
+
+- `avisarClientesAutomatico()` corre **al final de cada pasada** del vigía
+  (`correrVigia()`). Mira los casos `ABIERTO` sin `clienteAvisadoEn` y sin
+  `avisoAutomaticoEn`, de dos clases: llave (`SIN_GENERACION` o `FALLA_INVERSOR`
+  con `llaveDelCliente`) y `SIN_COMUNICACION`.
+- `decidirAviso()` (pura, `aviso-cliente.test.ts` dentro de `npm run
+  test:soporte`) decide: **espera** hasta las 2 h (llave) o 24 h (sin
+  comunicación) desde `detectadoEn` y solo entre las 8 y las 20 de Uruguay; **no
+  avisa** si la planta no está habilitada, está silenciada o con obra ±1 día
+  (`pausasDePlantas()`), si ya recibió un aviso automático en los últimos 7
+  días, o —solo la llave— si 3 o más plantas tuvieron caso de llave en una
+  ventana de 60 minutos (corte general de UTE). Falla del inversor sin llave y
+  bajo rendimiento nunca van al cliente.
+- Lo que decide queda en el caso, **una sola vez**: `avisoAutomaticoEn` y
+  `avisoAutomaticoResultado` (`EMITIDO`, `ENSAYO`, `NO_HABILITADA`, `PAUSADA`,
+  `REPETIDO_7_DIAS`, `CORTE_GENERAL`). La Mesa lo explica debajo del caso. En los
+  dos últimos, el equipo recibe una notificación de por qué no se le avisó.
+- **Qué y por dónde** lo arma el motor de avisos automáticos (cap. 20): el vigía
+  emite el hecho `soporte.llave` o `soporte.sin_comunicacion` con `ref` = id del
+  caso. El texto, el canal (mail directo; WhatsApp con plantilla aprobada por
+  Meta) y la activación se hacen en Administración → Avisos automáticos, grupo
+  **Soporte**. El mensaje de base es `mensajeSugerido()`.
+- **Sin aviso activo es un ensayo**: el caso queda `ENSAYO` y al equipo le llega
+  "Ensayo: a X se le habría avisado". Es el reemplazo del interruptor
+  `SOPORTE_AVISO_AUTO=ensayo` que proponía el encargo: no hay variable de
+  entorno, se prende activando el aviso.
+- Antes de salir, `motivoParaNoMandar()` lo frena si el caso se cerró (la
+  planta volvió) o una persona ya le avisó; estos avisos **no esperan la
+  bienvenida** de Experiencia Solar (`bienvenidaHecha()`).
+- Al salir, `alSalirElAviso()` marca el caso (`clienteAvisadoEn`,
+  `mensajeCliente`, `clienteAvisadoPorId` vacío = automático; la Mesa dice
+  "avisado automáticamente"), deja el aviso en la campanita del portal y notifica
+  al equipo. Bitácora y auditoría las pone el motor.
+
+Limitaciones: el plazo se cuenta desde `detectadoEn`, que no cambia si el caso
+pasa de "no genera" a "sin comunicación" (queda el tiempo del primero). Sin mail
+y sin aviso de WhatsApp activo, el motor lo registra como "No se mandó: el
+proyecto no tiene mail" y el caso sigue mostrando "Todavía no se le avisó".
+
 ## Permisos
 
 - **El menú Soporte lo ve quien tiene `SOPORTE:VIEW` o `TICKETS:VIEW`**

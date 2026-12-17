@@ -78,6 +78,7 @@ del proyecto.
 | `etapa.completada:<StageType>` (incluye "Obra terminada" = EJECUCION_OBRA) | `syncStageProgress()` en `project.service.ts` (`justCompleted`) y el cierre manual `PATCH /projects/:p/stages/:s` |
 | `ute.hito:<campo>` (10 hitos, sin `finalizedAt`) | `PATCH /ute-processes/:id`, solo cuando el hito pasa de vacío a una fecha; y `registrarConsultaUteEnviada()` en `email/send.service.ts` |
 | `ute.habilitado` | `marcarHabilitacionEnProyecto()` en `ute-sync.service.ts` (con varios suministros, cuando terminan todos) |
+| `soporte.llave` / `soporte.sin_comunicacion` (grupo Soporte) | `avisarClientesAutomatico()` en `soporte/aviso-cliente.ts`, al final de cada pasada del vigía, con sus reglas (2 h / 24 h, de 8 a 20, uno por caso; cap. 19). Ref: el id del caso. No esperan la bienvenida, y no salen si el caso se cerró o una persona ya avisó (`motivoParaNoMandar()`); al salir, `alSalirElAviso()` marca el caso |
 | `agenda.creado:VISITA_TECNICA` / `:MANTENIMIENTO` | `crearAgendaEvento()` en `agenda.service.ts`, si el evento tiene proyecto (`eventoFecha` = primer día) |
 | `mantenimiento.anio` (un año desde el último mantenimiento) | job diario `avisosMantenimientoAnio()` en `avisos/mantenimientos.ts`: mantenimientos hechos (`completadoEn`) cuyo último día fue hace un año (mira una semana para atrás, por si un día no corrió), que sean el último del proyecto, y solo si ya usó los dos sin costo (`usoLosSinCosto()`: dos hechos, o el último cae después del primer año + 6 meses). Ref: el id del mantenimiento |
 
@@ -105,7 +106,8 @@ del proyecto.
      el paso `e1_bienvenida` sin hacer, queda `PROGRAMADO` con el detalle "Espera
      a que Experiencia Solar haga la bienvenida", sin descartarse. Un proyecto sin
      ese paso (los de antes del recorrido) no espera; el aviso de la bienvenida
-     misma tampoco. Se vuelve a mirar al salir.
+     misma tampoco, ni los de Soporte (`soporte.*`: avisan que la planta está
+     parada, esperar sería avisar tarde). Se vuelve a mirar al salir.
   5. `enviarEnvio()` toma el envío (`PROGRAMADO`/`PROCESANDO` → `ENVIANDO`, para
      que no salga dos veces) y revisa: que el aviso siga `ACTIVO` (si se pausó o
      borró mientras esperaba, "No se mandó"), la bienvenida y la **condición**.

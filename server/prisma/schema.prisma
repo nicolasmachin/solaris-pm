@@ -6793,6 +6793,14 @@ model SoporteCaso {
   clienteAvisadoPor   User?     @relation("SoporteCasoAvisadoPor", fields: [clienteAvisadoPorId], references: [id], onDelete: SetNull)
   mensajeCliente      String?
 
+  /// Aviso automático al cliente (llave a las 2 h, sin comunicación a las 24 h;
+  /// ver services/soporte/aviso-cliente.ts): cuándo se decidió y qué pasó.
+  /// EMITIDO | ENSAYO (no había aviso activo) | NO_HABILITADA | PAUSADA |
+  /// REPETIDO_7_DIAS | CORTE_GENERAL. Se decide una sola vez por caso. Si salió,
+  /// además queda clienteAvisadoEn con clienteAvisadoPorId vacío.
+  avisoAutomaticoEn        DateTime? @db.Timestamptz(6)
+  avisoAutomaticoResultado String?
+
   @@index([estado])
   @@index([projectId, estado])
   @@map("soporte_casos")

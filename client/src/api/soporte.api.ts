@@ -24,6 +24,8 @@ export interface SoporteCaso {
   clienteAvisadoEn: string | null;
   clienteAvisadoPor: string | null;
   mensajeCliente: string | null;
+  /** Aviso automático al cliente: EMITIDO | ENSAYO | NO_HABILITADA | PAUSADA | REPETIDO_7_DIAS | CORTE_GENERAL. */
+  avisoAutomatico: string | null;
   analisisIa: string | null;
   analisisIaEstado: "ANALIZANDO" | "LISTO" | "ERROR" | null;
   analisisIaEn: string | null;

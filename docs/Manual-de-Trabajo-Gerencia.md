@@ -1,6 +1,6 @@
 # Manual de trabajo de Gerencia
 
-**Voltia · Uruguay** · Versión 0.42 — 16 de diciembre de 2026 · *en armado*
+**Voltia · Uruguay** · Versión 0.43 — 16 de diciembre de 2026 · *en armado*
 
 > Este manual reúne **los criterios y las decisiones estratégicas** de Voltia: qué
 > se decidió, por qué, y cómo se aplica cuando aparece un caso nuevo. No es un
@@ -603,12 +603,16 @@ de vida de la instalación.
 **A qué manuales afecta.** Al de Experiencia Solar (sale el paso de entregar el
 acceso y cambia el aviso de "ya podés encender") y al PGT (qué es cada cosa).
 
-### Soporte: Voltia vigila las plantas y una persona le avisa al cliente
+### Soporte: Voltia vigila las plantas; la llave y el wifi se le avisan solos al cliente
 
 **Qué se decidió.** Voltia PM revisa todas las plantas cada media hora con sol y
 abre un caso cuando una no genera, no comunica o genera menos de lo normal. **Al
-cliente lo avisa siempre una persona**, con un toque desde el caso; el sistema
-no le escribe solo. **Por ahora no hay un responsable de Soporte**: las alertas
+cliente lo avisa una persona**, con un toque desde el caso, **salvo dos casos que
+puede arreglar él mismo**: la planta parada por la llave (se le avisa solo a las
+2 horas) y la planta sin comunicar (a las 24 horas). Esos avisos salen solo de 8
+a 20, una vez por caso, y no salen si parece un corte de UTE (varias plantas sin
+red a la vez) ni si ya recibió uno igual en la última semana. Las fallas del
+inversor y la generación baja los sigue avisando una persona. **Por ahora no hay un responsable de Soporte**: las alertas
 le llegan a Administración, hasta que exista el rol. **Fuera de horario no se
 avisa a nadie**: lo detectado queda en la cola para el día siguiente (de noche
 no hay sol, así que tampoco hay qué detectar).
@@ -616,15 +620,20 @@ no hay sol, así que tampoco hay qué detectar).
 **Por qué.** Que el cliente se entere antes que Voltia de que su planta no
 anda es lo peor que puede pasar en la posventa: pierde plata cada día y pierde
 confianza. El aviso lo confirma una persona para no mandarle falsas alarmas
-mientras el sistema se prueba; cuando se vea que no se equivoca, los casos
-claros (la llave) pueden pasar a avisarse solos.
+mientras el sistema se prueba. Los casos de la llave y del wifi pasaron a
+avisarse solos porque en un mes ninguno se avisó a mano: un cliente estuvo más de
+una semana con la llave bajada (Carlos Barba, noviembre de 2026). Antes de
+prenderlo se deja correr en ensayo, avisándole solo al equipo lo que se le habría
+mandado al cliente.
 
 Cada media hora y no más seguido: alcanza para enterarse en el día de una falla
 como la de Norman, que estuvo veinte días sin generar, con la mitad de consultas.
 Lo "normal" de cada planta se toma de la misma época del año, porque cada techo
 rinde distinto en invierno que en verano.
 
-**Desde cuándo rige.** 28 de octubre de 2026.
+**Desde cuándo rige.** 28 de octubre de 2026. El aviso solo de la llave y del
+wifi está en Voltia PM desde el 16 de diciembre de 2026 y rige desde que se activa
+en Administración.
 
 **A qué manuales afecta.** Al de Experiencia Solar y al de Operaciones (las
 visitas de soporte).
@@ -1321,6 +1330,7 @@ decisión vigente.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 0.43 | 16 de diciembre de 2026 | La planta parada por la llave y la planta sin comunicar se le avisan solas al cliente, con sus reglas; lo demás lo sigue avisando una persona. |
 | 0.42 | 16 de diciembre de 2026 | Se agrega «prospección» como respuesta a cómo nos conoció, para los clientes que Voltia sale a buscar. |
 | 0.41 | 9 de diciembre de 2026 | Los leads de cargadores de autos quedan fuera de los indicadores, métricas, metas y reportes del negocio solar. |
 | 0.40 | 8 de diciembre de 2026 | Los cargadores pasan a necesitar aprobación: video obligatorio del recorrido, mail al pedir y al aprobar o rechazar, y lo aprobado entra al Calendario de obras. Los horarios se arman en franjas a medida. |

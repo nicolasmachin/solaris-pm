@@ -14,7 +14,7 @@ import { UTE_HITO_LABEL } from "../ute-timeline.service.js";
 
 export type Disparador = {
   clave: string;
-  grupo: "Venta" | "Experiencia Solar" | "Obra" | "Etapas" | "UTE" | "Encuestas y reportes" | "Agenda";
+  grupo: "Venta" | "Experiencia Solar" | "Obra" | "Etapas" | "UTE" | "Encuestas y reportes" | "Agenda" | "Soporte";
   etiqueta: string;
   /** Cuándo pasa, en palabras del usuario. */
   cuando: string;
@@ -202,6 +202,29 @@ export const DISPARADORES: Disparador[] = [
     variables: ["evento.fecha"],
   },
 ];
+
+// Los emite el vigía de Soporte (services/soporte/aviso-cliente.ts), con sus
+// reglas: horario de 8 a 20, uno por caso, no si se repite en 7 días, no ante
+// un corte general, no con la planta en obra o silenciada. Si la planta vuelve
+// antes de que salga, no sale.
+DISPARADORES.push(
+  {
+    clave: "soporte.llave",
+    grupo: "Soporte",
+    etiqueta: "La planta se paró por la llave del cliente",
+    cuando:
+      "Cuando el inversor lleva 2 horas sin ver la red de UTE con sol (casi siempre, la llave de microgeneración bajada o saltada). Solo de 8 a 20, una vez por caso.",
+    variables: [],
+  },
+  {
+    clave: "soporte.sin_comunicacion",
+    grupo: "Soporte",
+    etiqueta: "La planta lleva 24 horas sin comunicar",
+    cuando:
+      "Cuando la planta lleva 24 horas sin mandar datos (casi siempre, el wifi de la casa). Solo de 8 a 20, una vez por caso.",
+    variables: [],
+  },
+);
 
 export const DISPARADOR_POR_CLAVE = new Map(DISPARADORES.map((d) => [d.clave, d]));
 
