@@ -25,6 +25,7 @@ import { listLeadProposals } from "../../../services/proposal/lead-proposals.ser
 import { getDraft } from "../../../services/proposal/draft.service.js";
 import { getVersionById } from "../../../services/proposal/version.service.js";
 import { requirePermission, type McpUser } from "../context.js";
+import { elegirAsesor } from "./asesor.logic.js";
 import { campos, ETAPA_LABEL, gps, fechaCorta, fechaLarga, fechaLargaUruguay, pesos, porcentaje, texto, usd } from "../format.js";
 import { diaManualUruguay } from "../../../utils/uruguay.js";
 import { buildDownloadUrl, nombrePdfPropuesta, nombrePdfPropuestaVieja } from "../descargas.routes.js";
@@ -47,6 +48,24 @@ const ORIGEN_DESCRIPCION =
     .join("; ") +
   ". Preguntarlo si no se sabe; no adivinarlo.";
 
+
+const ASESOR_DESCRIPCION =
+  "Asesor a cargo del lead: nombre o mail de un usuario de Voltia con acceso a Ventas (\"Martín\", \"alejandra@voltia.com.uy\"). " +
+  "Si no se pasa, queda a nombre de quien lo carga. Si el nombre no existe o es de más de uno, devuelve la lista de asesores válidos.";
+
+/** Los usuarios que pueden ser asesores: internos, activos y con acceso a Ventas. */
+async function resolverAsesor(pedido: string) {
+  const usuarios = await prisma.user.findMany({
+    where: { deletedAt: null, role: { name: { not: "CLIENT" } } },
+    select: { id: true, name: true, email: true, role: { select: { name: true } } },
+    orderBy: { name: "asc" },
+  });
+  const candidatos = [];
+  for (const u of usuarios) {
+    if (await hasPermission(u.role.name, Module.VENTAS, Action.VIEW)) candidatos.push({ id: u.id, name: u.name, email: u.email });
+  }
+  return elegirAsesor(pedido, candidatos);
+}
 
 export function registerVentasTools(server: McpServer, user: McpUser) {
   // ── Lectura ──────────────────────────────────────────────────────────────
@@ -517,7 +536,8 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
       description:
         "Da de alta un cliente potencial nuevo. Solo el nombre es obligatorio. " +
         "Antes de crear uno, buscá por nombre o teléfono para no duplicar. Conviene " +
-        "cargar `origen` (cómo nos conoció): es lo que permite medir qué canal trae ventas.",
+        "cargar `origen` (cómo nos conoció): es lo que permite medir qué canal trae ventas. " +
+        "Si el lead es de otro asesor (por ejemplo, uno de prospección para Martín), pasar `asesor`.",
       inputSchema: {
         nombre: z.string().min(1).describe("Nombre del cliente o de la empresa"),
         telefono: z.string().optional(),
@@ -536,10 +556,18 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
           .string()
           .optional()
           .describe("Aclaración del origen: quién lo recomendó, qué marca, qué anuncio. Obligatorio si origen es OTRO."),
+        asesor: z.string().optional().describe(ASESOR_DESCRIPCION),
       },
     },
     async (args) => {
       await requirePermission(user, Module.VENTAS, Action.CREATE);
+
+      let asesor = { id: user.id, name: user.name };
+      if (args.asesor !== undefined) {
+        const r = await resolverAsesor(args.asesor);
+        if (!r.ok) return texto(`No creé el lead. ${r.error}`);
+        asesor = r.asesor;
+      }
 
       const lead = await crearLead({
         data: {
@@ -553,9 +581,8 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
           notes: args.notas ?? null,
           origen: args.origen ?? null,
           origenDetalle: args.origen_detalle ?? null,
-          // El asesor es quien lo carga, salvo que después se reasigne desde
-          // la app.
-          assignedToId: user.id,
+          // El asesor es quien lo carga, salvo que se pida otro.
+          assignedToId: asesor.id,
         },
         actor: user,
         metadata: auditMeta("crear_lead"),
@@ -569,7 +596,7 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
           ["Teléfono", lead.clientPhone],
           ["Email", lead.clientEmail],
           ["Dirección", lead.address],
-          ["Asesor", user.name],
+          ["Asesor", asesor.name],
           ["Cómo nos conoció", lead.origen ? describirOrigen(lead.origen, lead.origenDetalle) : null],
         ]),
         lead.origen ? null : "No quedó cargado cómo nos conoció: si lo sabés, pasalo con editar_lead.",
@@ -587,7 +614,7 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
         "realizada, cierre). Las fechas se completan solas al avanzar el lead: " +
         "cambiarlas acá es para corregirlas o cargar una que faltó, y solo si la " +
         "persona lo pide. Solo cambia lo que se manda. No sirve para cambiar la etapa " +
-        "(usar mover_etapa) ni para reasignar el asesor, que se hace desde la app.",
+        "(usar mover_etapa). Con `asesor` lo reasigna a otro asesor (queda en el historial de quién a quién).",
       inputSchema: {
         lead_id: z.string().min(1),
         telefono: z.string().optional(),
@@ -609,10 +636,18 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
         fecha_visita_agendada: z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal("borrar")]).optional().describe("Día en que se ACORDÓ la visita con el cliente (no el día de la visita). AAAA-MM-DD, o \"borrar\"."),
         fecha_visita_realizada: z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal("borrar")]).optional().describe("Día en que se hizo la visita. AAAA-MM-DD, o \"borrar\"."),
         fecha_cierre: z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal("borrar")]).optional().describe("AAAA-MM-DD, o \"borrar\"."),
+        asesor: z.string().optional().describe("Reasignar el lead a otro asesor: nombre o mail de un usuario de Voltia con acceso a Ventas."),
       },
     },
     async (args) => {
       await requirePermission(user, Module.VENTAS, Action.EDIT);
+
+      let asesor: { id: string; name: string } | null = null;
+      if (args.asesor !== undefined) {
+        const r = await resolverAsesor(args.asesor);
+        if (!r.ok) return texto(`No guardé nada. ${r.error}`);
+        asesor = r.asesor;
+      }
 
       // Un día cargado a mano se guarda como las 00:00 de ese día en Uruguay:
       // es como lo guarda la app, y así cuenta en ese día en las métricas.
@@ -627,9 +662,9 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
       };
       const fechasPedidas = Object.fromEntries(Object.entries(fechas).filter(([, v]) => v !== undefined));
 
-      // Lista blanca: el nombre y el asesor quedan afuera a propósito.
-      // Renombrar por dictado es como se terminan duplicando clientes, y
-      // reasignar dueño es una decisión que merece la pantalla.
+      // Lista blanca: el nombre queda afuera a propósito (renombrar por
+      // dictado es como se terminan duplicando clientes). El asesor entra solo
+      // con un usuario resuelto por nombre o mail, nunca con un id suelto.
       const data = {
         ...(args.telefono !== undefined && { clientPhone: args.telefono }),
         ...(args.email !== undefined && { clientEmail: args.email }),
@@ -646,6 +681,7 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
         ...(args.origen !== undefined && { origen: args.origen }),
         ...(args.origen_detalle !== undefined && { origenDetalle: args.origen_detalle }),
         ...fechasPedidas,
+        ...(asesor && { assignedToId: asesor.id }),
       };
 
       let coords: ReturnType<typeof parsearCoordenadas> = null;
@@ -694,6 +730,7 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
           ["Tipo de techo", lead.roofType],
           ["Notas", lead.notes],
           ["Cómo nos conoció", lead.origen ? describirOrigen(lead.origen, lead.origenDetalle) : null],
+          ["Asesor", asesor ? asesor.name : null],
           ["Alta", fechaLargaUruguay(lead.leadCreatedAt)],
           ["Propuesta enviada", fechaLargaUruguay(lead.proposalSentAt)],
           ["Visita agendada", fechaLargaUruguay(lead.visitScheduledAt)],

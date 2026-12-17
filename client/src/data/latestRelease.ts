@@ -132,6 +132,13 @@ export const LATEST_RELEASE: Release = {
       ],
     },
     {
+      title: "Ventas: el asesor desde Claude",
+      items: [
+        "Al crear un lead desde el chat de Claude se puede decir de qué asesor es (por ejemplo, «este es de Martín»); antes quedaba siempre a nombre de quien lo cargaba. También se puede reasignar un lead que ya existe.",
+        "En el historial del lead, el cambio de asesor ahora dice el nombre de quién lo tenía y de quién pasa a ser.",
+      ],
+    },
+    {
       title: "Arreglos",
       items: [
         "En las conversaciones de WhatsApp anteriores a conectar el número, los mensajes que mandó Voltia aparecían como si los hubiera mandado el cliente. Ahora cada uno está de su lado.",

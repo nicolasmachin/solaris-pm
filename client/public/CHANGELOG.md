@@ -13,6 +13,11 @@
 - En «¿Cómo nos conoció?» hay una respuesta nueva: **Prospección (salimos a buscarlo)**, para los clientes que Voltia sale a buscar, como los mails a empresas.
 - Los leads de prospección que estaban cargados como «Otro» pasaron a esta respuesta, y el reporte por origen los cuenta aparte.
 
+#### Ventas: el asesor desde Claude
+
+- Al crear un lead desde el chat de Claude se puede decir de qué asesor es (por ejemplo, «este es de Martín»); antes quedaba siempre a nombre de quien lo cargaba. También se puede reasignar un lead que ya existe.
+- En el historial del lead, el cambio de asesor ahora dice el nombre de quién lo tenía y de quién pasa a ser.
+
 #### Arreglos
 
 - En las conversaciones de WhatsApp anteriores a conectar el número, los mensajes que mandó Voltia aparecían como si los hubiera mandado el cliente. Ahora cada uno está de su lado.

@@ -218,6 +218,7 @@ const CAMPO_LABEL: Record<string, string> = {
   origen: "cómo nos conoció",
   origenDetalle: "el detalle de cómo nos conoció",
   lineaNegocio: "la línea de negocio",
+  assignedToId: "el asesor",
 };
 
 const FECHA_LABEL: Record<string, string> = {
@@ -287,6 +288,14 @@ export async function editarLead(params: {
     },
   });
 
+  // El asesor se guarda por id: para el historial, el nombre de cada uno.
+  const idsAsesor = [existing.assignedToId, lead.assignedToId].filter((id): id is string => Boolean(id));
+  const nombreAsesor = new Map(
+    idsAsesor.length
+      ? (await prisma.user.findMany({ where: { id: { in: idsAsesor } }, select: { id: true, name: true } })).map((u) => [u.id, u.name])
+      : [],
+  );
+
   await createAuditEntriesForChanges({
     entityType: AuditEntityType.lead,
     entityId: lead.id,
@@ -323,12 +332,15 @@ export async function editarLead(params: {
           ? v
           : field in FECHA_LABEL
             ? fechaUruguayCorta(v)
-            : field === "origen"
+            : field === "assignedToId"
+              ? (nombreAsesor.get(v) ?? v)
+              : field === "origen"
               ? (ORIGEN_LEAD_LABEL[v as OrigenLead] ?? v)
               : field === "lineaNegocio"
                 ? (LINEA_NEGOCIO_LABEL[v as LineaNegocio] ?? v)
                 : v;
-      return `Actualizó ${label} del lead '${existing.clientName}' de ${fmt(oldValue) ?? "vacío"} a ${fmt(newValue) ?? "vacío"}`;
+      const vacio = field === "assignedToId" ? "sin asignar" : "vacío";
+      return `Actualizó ${label} del lead '${existing.clientName}' de ${fmt(oldValue) ?? vacio} a ${fmt(newValue) ?? vacio}`;
     },
     metadata: params.metadata,
   });
