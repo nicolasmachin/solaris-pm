@@ -444,6 +444,18 @@ Inicio del portal le muestra el aviso arriba (`GET /client/avisos-planta`, solo
 el mensaje que se le mandó). Sin usuario de portal, la mesa dice que hay que
 avisarle por WhatsApp.
 
+### Mail a la guardia
+
+Desde el 17-dic-2026 (encargo del 2-dic: las notificaciones de la app no las leía
+nadie y nadie tenía el push activado), `abrirOActualizar()` en `casos.service.ts`
+manda además un mail (`avisarGuardia()`, interno) al abrir un caso de **no
+genera o falla**, y cuando un "no comunica" abierto pasa a serlo. "No comunica"
+solo no manda mail: suele ser el wifi y se arregla solo (31 de 40 en un mes).
+Destinatarios: `SOPORTE_GUARDIA_MAILS` (separados por coma; tienen que ser
+usuarios de Voltia PM). Sin la variable va solo a nicolas@voltia.com.uy
+(decidido el 17-dic: "a mí por ahora"); vacía, no sale. El WhatsApp a la guardia
+queda pendiente.
+
 ### Aviso automático al cliente (llave y sin comunicación)
 
 Desde el 16-dic-2026 (encargo del 24-nov, caso Carlos Barba: llave bajada desde

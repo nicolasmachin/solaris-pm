@@ -44,6 +44,44 @@ export type NuevoCaso = {
   llaveDelCliente?: boolean;
 };
 
+/**
+ * Mail a la guardia de Soporte (encargo del 2-dic-2026: las notificaciones de
+ * la app no las leía nadie). Por ahora solo a Nicolás (decidido el 17-dic);
+ * `SOPORTE_GUARDIA_MAILS` (separados por coma) lo cambia sin tocar código, y
+ * vacío lo apaga. Tienen que ser usuarios de Voltia PM (mail interno).
+ * Sale al abrir un caso de planta parada (no genera o falla) y cuando un "no
+ * comunica" pasa a serlo; "no comunica" solo no sale (suele ser el wifi y
+ * se arregla solo). Uno por caso, salvo ese cambio.
+ */
+function guardiaMails(): string[] {
+  const v = process.env.SOPORTE_GUARDIA_MAILS ?? "nicolas@voltia.com.uy";
+  return v.split(",").map((x) => x.trim()).filter(Boolean);
+}
+
+async function avisarGuardia(projectId: string, cliente: string, c: NuevoCaso) {
+  const to = guardiaMails();
+  if (!to.length) return;
+  const { sendEmail } = await import("../email.service.js");
+  const { renderEmailLayout } = await import("../email/layout.js");
+  const app = process.env.PUBLIC_APP_URL || "https://app.voltia.com.uy";
+  const hora = new Date().toLocaleTimeString("es-UY", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Montevideo" });
+  const asunto = `Soporte: ${cliente} — ${c.titulo}`;
+  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const texto = `${c.detalle}\n\nDetectado a las ${hora}. Mesa de Soporte: ${app}/soporte`;
+  await sendEmail({
+    to,
+    type: "internal",
+    subject: asunto,
+    text: texto,
+    html: renderEmailLayout({
+      title: `${cliente}: ${c.titulo}`,
+      kicker: "Soporte",
+      contentHtml: `<p>${esc(c.detalle)}</p><p>Detectado a las ${hora}.</p><p><a href="${app}/soporte">Abrir la Mesa de Soporte</a></p>`,
+      footerNote: "Aviso automático del vigía de Soporte de Voltia PM.",
+    }),
+  }).catch((e) => console.error("[soporte] mail a la guardia:", e));
+}
+
 /** Abre el caso, o actualiza el abierto del mismo grupo. Avisa al equipo solo al abrir. */
 export async function abrirOActualizar(c: NuevoCaso): Promise<{ id: string; nuevo: boolean }> {
   const abierto = await prisma.soporteCaso.findFirst({
@@ -73,6 +111,10 @@ export async function abrirOActualizar(c: NuevoCaso): Promise<{ id: string; nuev
       });
       return { id: abierto.id, nuevo: false };
     }
+    if (abierto.tipo === SoporteCasoTipo.SIN_COMUNICACION && c.tipo !== SoporteCasoTipo.SIN_COMUNICACION) {
+      const p = await prisma.project.findUnique({ where: { id: c.projectId }, select: { clientName: true } });
+      void avisarGuardia(c.projectId, p?.clientName ?? "", c);
+    }
     await prisma.soporteCaso.update({
       where: { id: abierto.id },
       data: {
@@ -99,6 +141,9 @@ export async function abrirOActualizar(c: NuevoCaso): Promise<{ id: string; nuev
     },
     include: { project: { select: { clientName: true } } },
   });
+  if (c.tipo === SoporteCasoTipo.SIN_GENERACION || c.tipo === SoporteCasoTipo.FALLA_INVERSOR) {
+    void avisarGuardia(c.projectId, caso.project.clientName, c);
+  }
   for (const userId of await equipoSoporte()) {
     await createNotification({
       userId,

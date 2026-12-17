@@ -613,7 +613,8 @@ puede arreglar él mismo**: la planta parada por la llave (se le avisa solo a la
 a 20, una vez por caso, y no salen si parece un corte de UTE (varias plantas sin
 red a la vez) ni si ya recibió uno igual en la última semana. Las fallas del
 inversor y la generación baja los sigue avisando una persona. **Por ahora no hay un responsable de Soporte**: las alertas
-le llegan a Administración, hasta que exista el rol. **Fuera de horario no se
+le llegan a Administración, hasta que exista el rol, y la de una planta parada
+llega además por mail al gerente general (desde el 17 de diciembre de 2026). **Fuera de horario no se
 avisa a nadie**: lo detectado queda en la cola para el día siguiente (de noche
 no hay sol, así que tampoco hay qué detectar).
 

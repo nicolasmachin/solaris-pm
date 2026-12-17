@@ -124,6 +124,7 @@ export const LATEST_RELEASE: Release = {
         "Una planta con el inversor en falla se detecta en la primera revisión, sin esperar una hora, si el inversor muestra que hay luz en los paneles. La revisión arranca a las 6 en vez de a las 7.",
         "Una planta que genera casi nada y parejo durante dos horas, con buen sol en las demás, abre un caso. Si el inversor perdió el medidor, el caso lo dice: «El inversor perdió el medidor», con qué revisar.",
         "Un caso de planta caída ya no se cierra solo porque la planta vuelve a comunicar: tiene que volver a generar de verdad.",
+        "Cuando el vigía abre un caso de planta que no genera o está en falla, además de la notificación sale un mail a la guardia de Soporte, con el cliente, qué pasa y el enlace a la Mesa.",
         "Al mirar un día de generación baja, el caso ya no culpa a una entrada de paneles que nunca se usó: solo nombra un string cortado si esa entrada producía los días anteriores, y dice desde cuándo.",
         "Ese análisis ahora también ve la advertencia del medidor y la generación plana, y no le echa la culpa a la sombra.",
       ],
