@@ -119,6 +119,12 @@ export const LATEST_RELEASE: Release = {
   date: "17 de diciembre de 2026",
   sections: [
     {
+      title: "Pagos a instaladores: aviso cuando el pago queda en cero",
+      items: [
+        "Si una obra se agenda con un instalador tercerizado y su pago queda en cero, porque la cotización no tiene la mano de obra (pasa con las cotizadas con el sistema viejo), les llega un aviso y un mail a Finanzas y al gerente de Operaciones para que carguen el monto.",
+      ],
+    },
+    {
       title: "Instagram: se canaliza por dentro",
       items: [
         "El asistente de Instagram ya no le dice a la persona que le escriba a Martín por WhatsApp: le pide el celular y le dice que Martín le escribe.",

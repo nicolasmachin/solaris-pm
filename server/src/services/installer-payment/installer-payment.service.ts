@@ -26,12 +26,15 @@
 // por el total más un pagado por cada entrega contaría el gasto dos veces.
 
 import {
+  Action,
   AuditAction,
   AuditEntityType,
   CategoriaPrincipal,
   FinanceMovementStatus,
   InstallerPaymentStatus,
+  Module,
   Moneda,
+  NotificationType,
   Prisma,
   TipoMovimiento,
 } from "@prisma/client";
@@ -434,6 +437,7 @@ export async function crearPagoAlAgendar(input: {
       },
     });
     await recalcularStatus(payment.id);
+    if (!propuesta) await avisarPagoSinMonto(projectId, schedule.teamName);
     await createAuditEntry({
       entityType: AuditEntityType.installer_payment,
       entityId: payment.id,
@@ -446,6 +450,7 @@ export async function crearPagoAlAgendar(input: {
     return "creado";
   }
   const { payment: creado } = await createInstallerPaymentForProject({ projectId, userId });
+  if (Number(creado.montoUsd) === 0) await avisarPagoSinMonto(projectId, schedule.teamName);
   await prisma.installerPayment.update({
     where: { id: creado.id },
     data: { installerId, fechaTrabajo, dueDate: firstDayOfNextMonth(fechaTrabajo) },
@@ -460,6 +465,46 @@ export async function crearPagoAlAgendar(input: {
     metadata: { installerId },
   });
   return "creado";
+}
+
+/**
+ * El pago nació en 0 porque la obra no tiene una propuesta nueva con la mano de
+ * obra (se cotizó con el sistema viejo, o la propuesta no la tiene). Caso Dario
+ * Carrato, 17-dic-2026: quedó en 0 dos semanas sin que nadie lo viera. Se avisa
+ * a quien carga el monto (FINANZAS:EDIT, como la pantalla) y al gerente de
+ * Operaciones, que le informa el presupuesto al instalador. Notificación y
+ * mail; nunca frena el agendado.
+ */
+async function avisarPagoSinMonto(projectId: string, equipo: string | null) {
+  try {
+    const p = await prisma.project.findUnique({ where: { id: projectId }, select: { code: true, clientName: true } });
+    if (!p) return;
+    const usuarios = await prisma.user.findMany({
+      where: {
+        deletedAt: null,
+        OR: [
+          { role: { permissions: { some: { module: Module.FINANZAS, action: Action.EDIT } } } },
+          { role: { name: "GERENTE_OPERACIONES" } },
+        ],
+      },
+      select: { id: true, email: true },
+    });
+    const titulo = `Pago al instalador sin monto: ${p.clientName}`;
+    const mensaje = `${p.code} se agendó con ${equipo ?? "un equipo tercerizado"} y el pago quedó en 0: la cotización no tiene la mano de obra (se hizo con el cotizador viejo o no la incluye). Cargá el monto con IVA en Pagos a instaladores.`;
+    const { createNotification } = await import("../notification.service.js");
+    await Promise.all(
+      usuarios.map((u) =>
+        createNotification({ userId: u.id, projectId, type: NotificationType.pago_instalador_sin_monto, title: titulo, message: mensaje, link: "/pagos-instalador" }),
+      ),
+    );
+    const mails = usuarios.map((u) => u.email).filter((e): e is string => Boolean(e));
+    if (mails.length) {
+      const { sendEmail } = await import("../email.service.js");
+      await sendEmail({ to: mails, type: "internal", subject: titulo, text: mensaje, html: `<p>${mensaje}</p>` });
+    }
+  } catch (err) {
+    console.error("[pagos-instalador] no se pudo avisar el pago sin monto:", err);
+  }
 }
 
 /**

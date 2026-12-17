@@ -1,6 +1,6 @@
 # Manual de trabajo de Administración y Finanzas
 
-**Voltia · Uruguay** · Versión 0.29 · del 17/12/26 · *borrador en revisión*
+**Voltia · Uruguay** · Versión 0.30 · del 17/12/26 · *borrador en revisión*
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Finanzas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio,
@@ -1218,7 +1218,11 @@ obra con un equipo **tercerizado**, el pago aparece solo, a nombre de la persona
 que cobra por ese equipo (se configura una vez, en Admin → Equipos). El monto es
 la mano de obra de la propuesta ganadora **con IVA**, porque el instalador
 factura. Si la propuesta no traía mano de obra, el pago nace en cero y marcado
-para cargar el monto. Las obras de equipo propio no tienen pago aparte.
+para cargar el monto, y a Finanzas y al gerente de Operaciones les llega un aviso
+y un mail para cargarlo. Pasa sobre todo con las obras cotizadas con el cotizador
+viejo, que no guardaba la mano de obra. El monto se carga **con IVA**: si el
+gerente de Operaciones le informó al instalador 1.200 dólares más IVA, se cargan
+1.464. Las obras de equipo propio no tienen pago aparte.
 
 **Después no cambia solo**: si la obra se reagenda o cambia de equipo, Finanzas
 corrige el instalador o el monto a mano.
@@ -2041,6 +2045,7 @@ una vez por mes.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 0.30 | 17 de diciembre de 2026 | Cuando el pago a un instalador tercerizado nace en cero, Finanzas y el gerente de Operaciones reciben un aviso para cargar el monto, que va con IVA. |
 | 0.29 | 17 de diciembre de 2026 | Las facturas de los proveedores traen su detalle (artículo, cantidad y precio), que se lee desde el chat de Claude; Compras y Logística también lo pueden leer, sin acceso al resto de Finanzas. |
 | 0.28 | 23 de noviembre de 2026 | En Facturación aparecen también los proyectos vendidos desde el 23 de noviembre de 2026 que no tienen marcado que requieren factura, porque se pueden facturar igual. Van después de los que sí la requieren y dicen «Sin pedido de factura». |
 | 0.27 | 21 de noviembre de 2026 | Se agregan las capturas de pantalla de Voltia PM en el capítulo 5: cada pantalla de Finanzas, las pestañas Cobros y Plan granizo de Experiencia Solar, y Recursos Humanos (Personas, un legajo, Licencias, Vencimientos, Cargar recibos y Mi legajo). |

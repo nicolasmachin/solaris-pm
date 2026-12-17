@@ -66,6 +66,10 @@ export const NOTIFICATION_TYPE_META: Record<
     label: "Vencimientos del legajo",
     description: "Un documento de tu legajo (o, si gestionás Recursos Humanos, del de alguien del equipo) vence en 30 días o venció.",
   },
+  pago_instalador_sin_monto: {
+    label: "Pago a instalador sin monto",
+    description: "Se agendó una obra con un instalador tercerizado y su pago quedó en cero porque la cotización no tiene la mano de obra: hay que cargar el monto.",
+  },
   lead_sin_tomar: {
     label: "Lead sin tomar",
     description: "Entró un lead sin vendedor (por ejemplo, desde Marketing): el primero que lo toma se lo queda.",

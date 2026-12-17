@@ -261,6 +261,9 @@ enum NotificationType {
   // WhatsApp de Ventas: el asistente mandó el speech y el cliente contestó (o
   // mandó la factura, o preguntó algo que no le toca): al responsable del número.
   whatsapp_requiere_asesor
+  // Pago al instalador tercerizado que nació en 0: la obra no tenía propuesta
+  // nueva con mano de obra (caso Dario Carrato, 17-dic-2026). Hay que cargar el monto.
+  pago_instalador_sin_monto
 }
 
 // ─── Traspasos entre áreas (módulo Traspasos v1) ─────────────────────────────

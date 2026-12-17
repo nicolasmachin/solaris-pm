@@ -54,7 +54,8 @@ export type NotificationType =
   | "legajo_documento"
   | "soporte_alerta"
   | "soporte_aviso_cliente"
-  | "lead_sin_tomar";
+  | "lead_sin_tomar"
+  | "pago_instalador_sin_monto";
 export type PhaseType = "MONOFASICO" | "TRIFASICO_230" | "TRIFASICO_400";
 
 // ─── Auth ────────────────────────────────────────────────────────────────────

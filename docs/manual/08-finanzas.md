@@ -1438,7 +1438,13 @@ error que más fácil se repite al agregar un módulo.
 ### Casos borde
 
 - **Proyecto sin propuesta v2**: nace en 0 con `origenManual`. El listado lo
-  muestra como "falta cargar el monto".
+  muestra como "falta cargar el monto". Desde el 17-dic-2026, además,
+  `avisarPagoSinMonto()` (en `crearPagoAlAgendar()`, al crearlo o recuperarlo)
+  manda la notificación `pago_instalador_sin_monto` y un mail a los usuarios con
+  `FINANZAS:EDIT` (los que pueden cargar el monto) y al gerente de Operaciones.
+  Pasa con las obras cotizadas con el cotizador viejo (Excel), que no guarda la
+  mano de obra como dato: caso Dario Carrato, que quedó en 0 dos semanas sin que
+  nadie lo viera.
 - **Varias propuestas publicadas**: se toma la de mayor `versionNumber`
   (verificado: un lead con 15 versiones congeló la 15, no las viejas).
 - **Se paga y después se baja el monto desde Finanzas**: el saldo puede quedar
