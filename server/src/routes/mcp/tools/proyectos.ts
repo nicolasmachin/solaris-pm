@@ -31,6 +31,8 @@ import { requirePermission, type McpUser } from "../context.js";
 import { buildDownloadUrl } from "../descargas.routes.js";
 import { campos, ETAPA_LABEL, fechaCorta, fechaLarga, texto, usd, gps } from "../format.js";
 import { crearProyectoDesdeCero } from "../../../services/proyecto-alta.service.js";
+import { crearClienteManual, normalizarAltaManual } from "../../../services/clientes/alta-manual.service.js";
+import { resolverAsesor } from "./ventas.js";
 import {
   describirFacturacion,
   FACTURACION_INPUT,
@@ -103,6 +105,109 @@ export function registerProyectosTools(server: McpServer, user: McpUser) {
   // ── Alta ─────────────────────────────────────────────────────────────────
 
   server.registerTool(
+    "cargar_cliente_instalado",
+    {
+      title: "Cargar un cliente ya instalado (Experiencia Solar)",
+      description:
+        "Carga en Experiencia Solar un cliente cuya planta YA está terminada y habilitada por UTE, igual " +
+        "que \"Nuevo cliente\" en la pantalla de Experiencia Solar. No es una venta nueva: no arma etapas " +
+        "ni trámite UTE, no aparece en Proyectos y no cuenta en las métricas ni en los indicadores. Queda " +
+        "en la post-habilitación (E3). Pide la fecha de habilitación de UTE (de ahí salen los mantenimientos, " +
+        "las encuestas de aniversario, el plan de granizo y la vigilancia de Soporte): si el usuario no la " +
+        "sabe exacta, pasar el día aproximado con `habilitacion_aproximada: true`; no inventarla. Si avisa " +
+        "que hay un cliente parecido, confirmarlo con el usuario y volver a llamar con `no_es_duplicado: true`. " +
+        "Sin `confirmar` solo devuelve la vista previa. Para una venta nueva, crear_proyecto o " +
+        "convertir_lead_en_proyecto.",
+      inputSchema: {
+        nombre_cliente: z.string().min(1),
+        departamento: z.string().min(1).describe("Departamento (Montevideo, Canelones…)"),
+        ciudad: z.string().optional().describe("Ciudad o localidad. Por defecto, el departamento."),
+        direccion: z.string().optional(),
+        telefono: z.string().optional(),
+        email: z.string().email().optional(),
+        potencia_kwp: z.number().positive(),
+        fecha_habilitacion: FECHA.describe("YYYY-MM-DD: cuándo UTE habilitó la planta"),
+        habilitacion_aproximada: z.boolean().optional().describe("true si no se sabe el día exacto"),
+        fecha_fin_obra: FECHA.optional().describe("YYYY-MM-DD. Por defecto, la de habilitación."),
+        asesor: z.string().optional().describe("Nombre o mail del asesor que lo vendió. Opcional."),
+        no_es_duplicado: z
+          .literal(true)
+          .optional()
+          .describe("Pasar solo si ya se avisó de un parecido y el usuario confirmó que es otro cliente."),
+        confirmar: z
+          .literal(true)
+          .optional()
+          .describe("Solo después de que el usuario vio la vista previa y aprobó. Sin esto no se crea nada."),
+      },
+    },
+    async (args) => {
+      // Mismo permiso que "Nuevo cliente" e "Importar" en Experiencia Solar.
+      await requirePermission(user, Module.EXPERIENCIA_CLIENTES, Action.CREATE);
+
+      let asesor: { id: string; name: string } | null = null;
+      if (args.asesor) {
+        const r = await resolverAsesor(args.asesor);
+        if (!r.ok) return texto(`No cargué el cliente. ${r.error}`);
+        asesor = r.asesor;
+      }
+      const input = {
+        nombre: args.nombre_cliente,
+        departamento: args.departamento,
+        ciudad: args.ciudad ?? null,
+        direccion: args.direccion ?? null,
+        telefono: args.telefono ?? null,
+        mail: args.email ?? null,
+        potenciaKwp: args.potencia_kwp,
+        fechaHabilitacion: args.fecha_habilitacion,
+        habilitacionAproximada: args.habilitacion_aproximada ?? false,
+        fechaFinObra: args.fecha_fin_obra ?? null,
+        asesorId: asesor?.id ?? null,
+        confirmarDuplicado: args.no_es_duplicado ?? false,
+      };
+      let d;
+      try {
+        d = normalizarAltaManual(input);
+      } catch (err) {
+        return texto(`No cargué el cliente: ${(err as Error).message}.`);
+      }
+      const resumen = campos([
+        ["Cliente", d.nombre],
+        ["Ubicación", `${d.ciudad}, ${d.departamento}`],
+        ["Dirección", d.direccion],
+        ["Celular", d.telefono],
+        ["Mail", d.mail],
+        ["Potencia", `${d.potenciaKwp} kWp`],
+        ["Habilitada por UTE", `${fechaCorta(d.habilitacion)}${d.habilitacionAproximada ? " (aproximada)" : ""}`],
+        ["Fin de obra", fechaCorta(d.finObra)],
+        ["Asesor", asesor?.name ?? null],
+      ]);
+
+      if (!args.confirmar) {
+        return texto(
+          "Vista previa — todavía NO se cargó nada. Así quedaría el cliente en Experiencia Solar (en la post-habilitación, sin etapas ni trámite, fuera de las métricas):",
+          resumen,
+          "Si el usuario está de acuerdo, volvé a llamar con los mismos datos y confirmar: true.",
+        );
+      }
+
+      try {
+        const p = await crearClienteManual(input, user.id);
+        return texto(
+          `Listo. Cargué a ${p.clientName} en Experiencia Solar con el código ${p.code} (id: ${p.id}).`,
+          resumen,
+          "La planta del inversor y los reportes mensuales se vinculan después, como con cualquier cliente (plantas_sin_vincular → vincular_planta).",
+        );
+      } catch (err) {
+        const e = err as { code?: string; message?: string };
+        if (e.code === "POSIBLE_DUPLICADO") {
+          return texto(`No cargué el cliente. ${e.message} Confirmalo con el usuario y, si es otro, volvé a llamar con no_es_duplicado: true.`);
+        }
+        throw err;
+      }
+    },
+  );
+
+  server.registerTool(
     "crear_proyecto",
     {
       title: "Crear proyecto desde cero",
@@ -112,7 +217,9 @@ export function registerProyectosTools(server: McpServer, user: McpUser) {
         "ganado, NO usar esta: usar convertir_lead_en_proyecto, que además pasa la propuesta, " +
         "los adjuntos y los comentarios. Antes de crear busca proyectos y leads con un nombre " +
         "parecido y, si hay, no crea nada y los lista. Sin `confirmar` solo devuelve la vista " +
-        "previa; pasá `confirmar: true` recién después de que el usuario la vio y dijo que sí.",
+        "previa; pasá `confirmar: true` recién después de que el usuario la vio y dijo que sí. " +
+        "Si el cliente YA está instalado y habilitado (se quiere cargar para la posventa), NO usar " +
+        "esta: usar cargar_cliente_instalado, que no arma etapas ni trámite ni cuenta como venta.",
       inputSchema: {
         nombre_cliente: z.string().min(1),
         potencia_kwp: z.number().positive(),

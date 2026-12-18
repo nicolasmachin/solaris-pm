@@ -609,6 +609,33 @@ de la cadencia — justo la cartera que hay que acompañar. Se resolvió escribi
 el override manual con `prisma/scripts/backfill-recorrido-importados.ts` (41 en
 desarrollo; idempotente y sólo toca los que no tienen etapa puesta a mano).
 
+**Alta a mano de un cliente ya instalado** (desde el 18-dic-2026, pedido de
+Nicolás). Botón **Nuevo cliente** del listado (`NuevoClienteModal`, `POST
+/clientes/manual`, `EXPERIENCIA_CLIENTES:CREATE` como la importación) y la
+herramienta `cargar_cliente_instalado` del conector. Lo arma
+`services/clientes/alta-manual.service.ts` → `crearClienteManual()` (validación
+pura en `normalizarAltaManual()`, `npm run test:alta-manual`):
+
+- Es el mismo Project liviano que la planilla (`importedFromCsv`: sin etapas, sin
+  obra, sin trámite UTE, fuera de la lista de Proyectos), y además
+  **`excludedFromMetrics`**: no suma como obra realizada (los de planilla sí, en
+  el año de su entrega) ni en ninguna métrica. No es una venta nueva.
+- Pide lo que la posventa saca del proyecto: nombre, departamento y potencia
+  (obligatorios), ciudad, dirección, celular, mail, asesor, **fecha de
+  habilitación de UTE** (obligatoria, no futura; con "es aproximada" →
+  `postHabilitacionFechaAproximada`) y fin de obra (por defecto, la habilitación).
+- Con la habilitación se cargan `postHabilitacionInicioEn` y `actualUteEnd`:
+  queda **E3 "Proyecto terminado"** (`buildEtapa()`), entra al vigía de Soporte
+  (`proyectosHabilitados()`), a los mantenimientos, las encuestas de aniversario
+  y el plan de granizo. `avisoHabilitacionEn` se pone en la misma fecha para que
+  no salte la alarma de 24/48 h de la Regla de Oro (es un cliente que genera hace
+  tiempo). `status` = COMPLETED, `saleDate` vacío.
+- Avisa si ya hay un proyecto con el mismo nombre o los mismos últimos 8 dígitos
+  de teléfono (`409 POSIBLE_DUPLICADO`); se crea igual con `confirmarDuplicado`.
+- Usa el código `PRY-` correlativo, como la planilla.
+- Como todo liviano, no recibe los avisos automáticos de obra
+  (`emitir.ts` los omite: "generador cargado por planilla").
+
 **De qué módulo es cada entrada del historial.** La etiqueta dice **de dónde
 viene**, no qué tipo de cosa es (eso lo dice el ícono):
 

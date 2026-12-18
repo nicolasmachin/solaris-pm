@@ -1,6 +1,6 @@
 # Manual de trabajo de Gerencia
 
-**Voltia · Uruguay** · Versión 0.44 — 17 de diciembre de 2026 · *en armado*
+**Voltia · Uruguay** · Versión 0.45 — 18 de diciembre de 2026 · *en armado*
 
 > Este manual reúne **los criterios y las decisiones estratégicas** de Voltia: qué
 > se decidió, por qué, y cómo se aplica cuando aparece un caso nuevo. No es un
@@ -1307,6 +1307,25 @@ cargadores todavía no tienen indicadores propios.
 
 **A qué manuales afecta:** Ventas (la marca, la etiqueta y el filtro).
 
+### Un cliente que ya estaba instalado se carga en Experiencia Solar, no como una venta
+
+**Qué se decidió.** Un cliente cuya planta ya está terminada y habilitada (por
+ejemplo, uno de antes de Voltia PM) se carga directo en Experiencia Solar, con
+«Nuevo cliente». **No se carga como un proyecto nuevo**: no es una venta de este
+período, no se le arman las etapas de la obra ni el trámite de UTE, y no cuenta
+en las métricas ni en los indicadores. Lo único que se pide es lo que necesita
+la posventa, sobre todo la fecha de habilitación.
+
+**Por qué.** Cargarlo como proyecto lo hacía aparecer como una venta nueva,
+movía los indicadores y pedía completar todas las etapas y el trámite, que ya
+estaban hechos. La posventa, en cambio, sí lo necesita: los mantenimientos, las
+encuestas, el plan de granizo y la vigilancia de la planta salen de la fecha de
+habilitación.
+
+**Desde cuándo rige.** Desde el 18 de diciembre de 2026.
+
+**A qué manuales afecta.** Al Manual de Posventa (cómo se carga).
+
 ## 4 · Cómo se toman y se comunican las decisiones
 
 *Por escribir.*
@@ -1336,6 +1355,7 @@ decisión vigente.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 0.45 | 18 de diciembre de 2026 | Un cliente que ya estaba instalado se carga en Experiencia Solar, sin etapas ni trámite y fuera de las métricas: no es una venta nueva. |
 | 0.44 | 17 de diciembre de 2026 | En Instagram no se manda a la persona a escribirle al asesor: se le pide el celular y el lead se crea solo a su nombre. |
 | 0.43 | 16 de diciembre de 2026 | La planta parada por la llave y la planta sin comunicar se le avisan solas al cliente, con sus reglas; lo demás lo sigue avisando una persona. |
 | 0.42 | 16 de diciembre de 2026 | Se agrega «prospección» como respuesta a cómo nos conoció, para los clientes que Voltia sale a buscar. |

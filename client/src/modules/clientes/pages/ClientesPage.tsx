@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
-import { AlertTriangle, ChevronDown, Circle, CloudHail, Download, Eye, Search, Send, SlidersHorizontal, Trash2, Upload, UserCheck, UserPlus } from "lucide-react";
+import { AlertTriangle, ChevronDown, Circle, CloudHail, Download, Eye, Plus, Search, Send, SlidersHorizontal, Trash2, Upload, UserCheck, UserPlus } from "lucide-react";
 
 import {
   deleteCliente,
@@ -22,6 +22,7 @@ import { usePermission } from "../../../hooks/usePermission";
 import { ActiveFilterChips, ClientesFilters } from "../components/ClientesFilters";
 import { EditableCell } from "../components/EditableCell";
 import { ImportClientesModal } from "../components/ImportClientesModal";
+import { NuevoClienteModal } from "../components/NuevoClienteModal";
 import { CrearUsuarioModal } from "../components/CrearUsuarioModal";
 import { ReenviarAccesoModal } from "../components/ReenviarAccesoModal";
 import { EtapaChip } from "../components/EtapaChip";
@@ -90,6 +91,7 @@ export function ClientesPage() {
   const canCreate = usePermission("EXPERIENCIA_CLIENTES", "CREATE");
   const canDelete = usePermission("EXPERIENCIA_CLIENTES", "DELETE");
   const [importOpen, setImportOpen] = useState(false);
+  const [nuevoOpen, setNuevoOpen] = useState(false);
   const [crearUserFor, setCrearUserFor] = useState<ClienteListItem | null>(null);
   const [reenviarAccesoFor, setReenviarAccesoFor] = useState<ClienteListItem | null>(null);
   const updateCliente = useUpdateCliente();
@@ -459,6 +461,14 @@ export function ClientesPage() {
         <div className="flex items-center gap-2">
           {canCreate && (
             <button
+              onClick={() => setNuevoOpen(true)}
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-card)] px-4 py-2 text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-bg-card-hover)]"
+            >
+              <Plus className="h-4 w-4" /> Nuevo cliente
+            </button>
+          )}
+          {canCreate && (
+            <button
               onClick={() => setImportOpen(true)}
               className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-card)] px-4 py-2 text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-bg-card-hover)]"
             >
@@ -475,6 +485,7 @@ export function ClientesPage() {
       </div>
 
       {importOpen && <ImportClientesModal open={importOpen} onClose={() => setImportOpen(false)} />}
+      {nuevoOpen && <NuevoClienteModal open={nuevoOpen} onClose={() => setNuevoOpen(false)} asesores={asesores} />}
 
       {crearUserFor && (
         <CrearUsuarioModal cliente={crearUserFor} onClose={() => setCrearUserFor(null)} />

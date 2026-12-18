@@ -1,5 +1,16 @@
 # Novedades
 
+## v16.0
+
+### 18 de diciembre de 2026
+
+#### Experiencia Solar: cargar un cliente ya instalado
+
+- En Experiencia Solar hay un botón nuevo, **Nuevo cliente**, para cargar a mano un cliente cuya planta ya está terminada y habilitada por UTE, sin pasar por la planilla.
+- No es una venta nueva: no arma las etapas de la obra ni el trámite de UTE, no aparece en Proyectos y no cuenta en las métricas ni en los indicadores. Entra directo a la Post-Habilitación.
+- Pide la fecha de habilitación (se puede marcar como aproximada): de ahí salen los mantenimientos, las encuestas de aniversario, el plan de granizo y la vigilancia de Soporte. Si ya hay un cliente con el mismo nombre o celular, avisa antes.
+- También se puede hacer desde el chat de Claude: «cargá a tal cliente, instalado y habilitado en tal fecha».
+
 ## v15.9
 
 ### 17 de diciembre de 2026

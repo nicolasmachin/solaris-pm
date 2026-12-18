@@ -448,3 +448,24 @@ export async function marcarNovedadVista(projectId: string, vista = true): Promi
   const { data } = await apiClient.post<ClienteListItem>(`/api/clientes/${projectId}/novedad-vista`, { vista });
   return data;
 }
+
+// ─── Alta a mano de un cliente ya instalado y habilitado ─────────────────────
+export type AltaManualCliente = {
+  nombre: string;
+  departamento: string;
+  ciudad?: string | null;
+  direccion?: string | null;
+  telefono?: string | null;
+  mail?: string | null;
+  potenciaKwp: number;
+  fechaHabilitacion: string;
+  habilitacionAproximada?: boolean;
+  fechaFinObra?: string | null;
+  asesorId?: string | null;
+  confirmarDuplicado?: boolean;
+};
+
+export async function crearClienteManual(input: AltaManualCliente): Promise<{ id: string; code: string; clientName: string }> {
+  const { data } = await apiClient.post<{ id: string; code: string; clientName: string }>("/api/clientes/manual", input);
+  return data;
+}

@@ -41,6 +41,7 @@
     "test:viability": "node --import tsx --test src/services/proposal/viability.service.test.ts",
     "test:lead-attachments": "node --import tsx --test src/services/sales/sales.service.test.ts",
     "test:biller-detalle": "node --import tsx --test src/services/biller/detalle-recibido.test.ts",
+    "test:alta-manual": "node --import tsx --test src/services/clientes/alta-manual.test.ts",
     "test:origen-lead": "node --import tsx --test src/services/sales/origen-lead.test.ts",
     "test:project-fields": "node --import tsx --test src/validators/projectFields.test.ts",
     "test:interaction-ownership": "node --import tsx --test src/services/clientes/ownership.test.ts",

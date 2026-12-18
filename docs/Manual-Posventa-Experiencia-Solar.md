@@ -1,6 +1,6 @@
 # Manual de Posventa — Experiencia Solar
 
-**Voltia · Uruguay** · Versión 1.56 · del 17/12/26
+**Voltia · Uruguay** · Versión 1.57 · del 18/12/26
 
 > Este manual es **el procedimiento y el manual de uso de Voltia PM, juntos**. Cada
 > paso dice qué hay que hacer, quién lo hace, en qué plazo, **y en qué pantalla de
@@ -987,6 +987,20 @@ este cuenta lo que falta hacer.
 El **listado de Generadores** viene ordenado por **prioridad de contacto** —arriba
 los que tienen un aviso clave pendiente, después por días sin contacto— y agrupado
 en bloques plegables por etapa. Las dos señales están en la primera columna.
+
+**Cargar un cliente que ya está instalado.** Con el botón **Nuevo cliente**, arriba
+del listado (o pidiéndoselo al chat de Claude conectado a Voltia PM), se carga a
+mano un cliente cuya planta ya está terminada y habilitada por UTE: por ejemplo,
+uno de antes de Voltia PM que no estaba en la planilla. **No es una venta
+nueva**: no arma las etapas de la obra ni el trámite de UTE, no aparece en
+Proyectos y no cuenta en las métricas ni en los indicadores. Entra directo a la
+**Post-Habilitación (E3)**. Se piden el nombre, el departamento, la potencia y,
+sobre todo, **la fecha de habilitación de UTE**: de ahí salen los mantenimientos,
+las encuestas de aniversario, el plan de granizo y la vigilancia de Soporte. Si
+no se sabe el día exacto, se carga uno aproximado y se marca «es aproximada». Si
+ya hay un cliente con el mismo nombre o el mismo celular, Voltia PM avisa antes
+de crearlo. La planta del inversor y los reportes mensuales se vinculan después,
+desde la ficha, como con cualquier cliente.
 
 ### El Recorrido
 
@@ -2212,6 +2226,7 @@ sacar y se suben, no se retocan a mano.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.57 | 18 de diciembre de 2026 | Se agrega «Nuevo cliente»: cargar a mano un cliente ya instalado y habilitado, sin etapas ni trámite y fuera de las métricas, también desde el chat de Claude. |
 | 1.56 | 17 de diciembre de 2026 | La mesa de Soporte detecta en la primera revisión un inversor en falla, y abre caso cuando una planta genera casi nada y parejo (el inversor perdió el medidor). Arranca a las 6. Un caso no se cierra solo hasta que la planta vuelve a generar de verdad. |
 | 1.55 | 16 de diciembre de 2026 | Voltia PM le puede avisar solo al cliente cuando su planta lleva 2 horas parada por la llave o 24 horas sin comunicar, si el aviso está activado; mientras no lo está, Experiencia Solar recibe un ensayo de lo que se habría avisado. |
 | 1.54 | 10 de diciembre de 2026 | En el portal, antes de la habilitación, el Inicio muestra el trámite bajo el título «Tu instalación» y le avisa al cliente que ahí mismo va a ver su planta cuando UTE la habilite. Se agrega recordarle al cliente, al avisarle la habilitación, que su generación está en el Inicio. |

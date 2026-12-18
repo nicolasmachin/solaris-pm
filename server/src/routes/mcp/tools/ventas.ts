@@ -54,7 +54,7 @@ const ASESOR_DESCRIPCION =
   "Si no se pasa, queda a nombre de quien lo carga. Si el nombre no existe o es de más de uno, devuelve la lista de asesores válidos.";
 
 /** Los usuarios que pueden ser asesores: internos, activos y con acceso a Ventas. */
-async function resolverAsesor(pedido: string) {
+export async function resolverAsesor(pedido: string) {
   const usuarios = await prisma.user.findMany({
     where: { deletedAt: null, role: { name: { not: "CLIENT" } } },
     select: { id: true, name: true, email: true, role: { select: { name: true } } },

@@ -115,6 +115,22 @@ const RELEASE_15_4: Release = {
 };
 
 export const LATEST_RELEASE: Release = {
+  version: "16.0",
+  date: "18 de diciembre de 2026",
+  sections: [
+    {
+      title: "Experiencia Solar: cargar un cliente ya instalado",
+      items: [
+        "En Experiencia Solar hay un botón nuevo, Nuevo cliente, para cargar a mano un cliente cuya planta ya está terminada y habilitada por UTE, sin pasar por la planilla.",
+        "No es una venta nueva: no arma las etapas de la obra ni el trámite de UTE, no aparece en Proyectos y no cuenta en las métricas ni en los indicadores. Entra directo a la Post-Habilitación.",
+        "Pide la fecha de habilitación (se puede marcar como aproximada): de ahí salen los mantenimientos, las encuestas de aniversario, el plan de granizo y la vigilancia de Soporte. Si ya hay un cliente con el mismo nombre o celular, avisa antes.",
+        "También se puede hacer desde el chat de Claude: «cargá a tal cliente, instalado y habilitado en tal fecha».",
+      ],
+    },
+  ],
+};
+
+const RELEASE_15_9: Release = {
   version: "15.9",
   date: "17 de diciembre de 2026",
   sections: [
@@ -1583,6 +1599,11 @@ export type OldRelease = {
 };
 
 export const OLDER_RELEASES: OldRelease[] = [
+  {
+    version: "15.9",
+    shortDate: "17 dic",
+    highlights: RELEASE_15_9.sections.map((sec) => sec.title),
+  },
   {
     version: "15.8",
     shortDate: "16 dic",

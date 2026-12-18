@@ -35,6 +35,7 @@ import {
 } from "../services/clientes/index.js";
 import { updateProjectClientFields } from "../services/project-fields.service.js";
 import { confirmImport, previewImport } from "../services/clientes/import.service.js";
+import { crearClienteManual } from "../services/clientes/alta-manual.service.js";
 import { createPortalUserForProject, resetPortalUserPassword } from "../services/clientes/portal-user.service.js";
 import { completarCheck, listarChecks, responderSugerencia } from "../services/clientes/recorrido.service.js";
 import { buildUteTimeline } from "../services/ute-timeline.service.js";
@@ -266,6 +267,34 @@ export async function registerClientesRoutes(app: FastifyInstance) {
       const user = ensureUser(request);
       const body = importConfirmSchema.parse(request.body);
       return confirmImport(body.rows, user.id);
+    },
+  );
+
+  // ─── Alta a mano de un cliente ya instalado y habilitado ─────────────────
+  // Mismo permiso que la importación por planilla. Ver alta-manual.service.ts.
+  const altaManualSchema = z.object({
+    nombre: z.string().trim().min(1).max(200),
+    departamento: z.string().trim().min(1).max(60),
+    ciudad: z.string().trim().max(120).nullable().optional(),
+    direccion: z.string().trim().max(300).nullable().optional(),
+    telefono: z.string().trim().max(50).nullable().optional(),
+    mail: z.union([z.string().trim().email(), z.literal("")]).nullable().optional(),
+    potenciaKwp: z.number().positive().max(10000),
+    fechaHabilitacion: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    habilitacionAproximada: z.boolean().optional(),
+    fechaFinObra: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+    asesorId: z.string().nullable().optional(),
+    confirmarDuplicado: z.boolean().optional(),
+  });
+  app.post(
+    "/clientes/manual",
+    { preHandler: authorize(Module.EXPERIENCIA_CLIENTES, Action.CREATE) },
+    async (request, reply) => {
+      const user = ensureUser(request);
+      const body = altaManualSchema.parse(request.body);
+      const project = await crearClienteManual(body, user.id);
+      reply.code(201);
+      return project;
     },
   );
 
