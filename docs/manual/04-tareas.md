@@ -349,15 +349,42 @@ Todos bajo `/api/tickets`, con permisos del módulo `TICKETS`:
 | `DELETE /api/tickets/:id` | `TICKETS:DELETE` |
 | `POST /api/tickets/:id/comentarios` | `TICKETS:EDIT` |
 | `POST /api/tickets/:id/derivar`, `/en-progreso`, `/resolver`, `/cerrar` | `TICKETS:EDIT` |
+| `POST /api/tickets/:id/asignar` (área y/o persona) | `TICKETS:EDIT` |
+| `GET /api/tickets/personas?area=` (quiénes pueden tenerlo) | `TICKETS:VIEW` |
+
+`GET /api/tickets` acepta `asignadosAMi=true` (la vista "Asignados a mí") y
+`area=EXPERIENCIA_SOLAR` (los que no están derivados).
 
 Del lado del cliente, el portal expone `/api/client/tickets` con permisos de
 `PORTAL_CLIENTE` (ver [10 · Portal del cliente](10-portal-cliente.md)).
 
-### Limitación actual
+### Asignación: área + persona
 
-**`asignadoAId` nunca se setea.** No existe asignación real de tickets: el campo
-está en el modelo pero ningún flujo lo escribe. Definir el modelo de asignación
-es requisito para mostrar "asignado actual" en la cabecera.
+Desde el 20-dic-2026, pedido de Nicolás, con el modelo de los sistemas de
+soporte ("grupo + agente" en Zendesk y Freshdesk, "equipo + responsable" en Jira
+Service Management). `tickets.service.ts` → `asignarTicket()`:
+
+- **Todo ticket está en un área**: Experiencia Solar por defecto (`areaDerivada`
+  vacío) o derivado a Ingeniería u Operaciones (`AREAS_TICKET`). Los roles de
+  cada área son los de `AREA_ROLES` de traspasos (Operaciones incluye a su
+  gerente, al capataz y a Logística).
+- **La persona es opcional** (`asignadoAId`) y tiene que ser de esa área o
+  ADMIN (`PERSONA_DE_OTRA_AREA` si no). Elegir a una persona sin decir el área
+  lleva el ticket a **su** área (`areaDeRol()`). Sin persona, lo ve toda el área.
+- Pasar a Ingeniería u Operaciones reusa `derivarTicket()` (estado `DERIVADO`,
+  traspaso T9 al área). Volver a Experiencia Solar borra `areaDerivada` y, si
+  estaba `DERIVADO`, lo deja `ABIERTO`.
+- Si cambia el área y no se elige a nadie, quien lo tenía y no es de la nueva
+  área lo suelta.
+- A quien se lo asignan le llega la notificación `ticket_actualizado` ("Te
+  asignaron un ticket"), salvo que se lo asigne él mismo. Queda en la auditoría
+  "de A a B".
+- En pantalla (`TicketDetail`), el bloque de acciones tiene **Área** y **A
+  cargo** con **Asignar**; la cabecera y la lista muestran "Área · persona"; la
+  lista tiene los filtros **Asignados a mí** y **Creados por mí** (antes
+  "Míos").
+- Conector: `editar_ticket` (cap. 13).
+- La prioridad sigue en tres niveles (baja, media, alta).
 
 ---
 

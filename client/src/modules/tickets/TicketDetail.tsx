@@ -6,14 +6,16 @@ import { Pencil, Trash2 } from "lucide-react";
 
 import {
   addComentario,
+  AREA_TICKET_LABEL,
+  asignarTicket,
   cerrarTicket,
   deleteTicket,
-  derivarTicket,
   enProgresoTicket,
+  getPersonasArea,
   getTicket,
   resolverTicket,
   updateTicket,
-  type AreaDerivable,
+  type AreaTicket,
   type TicketPrioridad,
 } from "../../api/tickets.api";
 import { Button } from "../../components/ui/Button";
@@ -38,7 +40,10 @@ export function TicketDetail({ ticketId, onClose }: { ticketId: string; onClose:
 
   const [comentario, setComentario] = useState("");
   const [esInterno, setEsInterno] = useState(false);
-  const [area, setArea] = useState<AreaDerivable>("INGENIERIA");
+  // Asignación (área + persona, como "grupo + agente" en los sistemas de
+  // soporte). null = sin tocar todavía: se muestra lo que tiene el ticket.
+  const [area, setArea] = useState<AreaTicket | null>(null);
+  const [persona, setPersona] = useState<string | null | undefined>(undefined);
 
   // La caja de comentarios se mostraba a cualquiera que pudiera ver el ticket,
   // así que un rol sin permiso escribía el comentario y recién al enviarlo le
@@ -65,7 +70,29 @@ export function TicketDetail({ ticketId, onClose }: { ticketId: string; onClose:
     onSuccess: () => { setComentario(""); setEsInterno(false); invalidate(); },
     onError: onErr,
   });
-  const derivar = useMutation({ mutationFn: () => derivarTicket(ticketId, area), onSuccess: () => { toast.success("Derivado"); invalidate(); }, onError: onErr });
+  const areaElegida: AreaTicket = area ?? t?.area ?? "EXPERIENCIA_SOLAR";
+  const personaElegida: string | null = persona !== undefined ? persona : t?.asignadoAId ?? null;
+  const personasQ = useQuery({
+    queryKey: ["tickets-personas", areaElegida],
+    queryFn: () => getPersonasArea(areaElegida),
+    enabled: !!t,
+    staleTime: 5 * 60_000,
+  });
+  const cambioAsignacion = !!t && (areaElegida !== t.area || personaElegida !== (t.asignadoAId ?? null));
+  const derivar = useMutation({
+    mutationFn: () =>
+      asignarTicket(ticketId, {
+        ...(areaElegida !== t?.area ? { area: areaElegida } : {}),
+        ...(personaElegida !== (t?.asignadoAId ?? null) ? { asignadoAId: personaElegida } : {}),
+      }),
+    onSuccess: () => {
+      toast.success("Asignación guardada");
+      setArea(null);
+      setPersona(undefined);
+      invalidate();
+    },
+    onError: onErr,
+  });
   const enProgreso = useMutation({ mutationFn: () => enProgresoTicket(ticketId), onSuccess: () => invalidate(), onError: onErr });
   const resolver = useMutation({ mutationFn: () => resolverTicket(ticketId), onSuccess: () => { toast.success("Resuelto"); invalidate(); }, onError: onErr });
   const cerrar = useMutation({ mutationFn: () => cerrarTicket(ticketId), onSuccess: () => { toast.success("Cerrado"); invalidate(); }, onError: onErr });
@@ -107,9 +134,9 @@ export function TicketDetail({ ticketId, onClose }: { ticketId: string; onClose:
               {t.origenCliente && (
                 <span className="rounded-full border border-[var(--color-border)] px-2 py-0.5 text-[11px] text-[var(--color-text-muted)]">Abierto por el cliente</span>
               )}
-              {t.areaDerivada && (
-                <span className="rounded-full border border-[var(--color-border)] px-2 py-0.5 text-[11px] text-[var(--color-text-muted)]">Área: {t.areaDerivada}</span>
-              )}
+              <span className="rounded-full border border-[var(--color-border)] px-2 py-0.5 text-[11px] text-[var(--color-text-muted)]">
+                {AREA_TICKET_LABEL[t.area]} · {t.asignadoANombre ?? "toda el área"}
+              </span>
               {!editing && (
                 <div className="ml-auto flex items-center gap-1">
                   <button
@@ -184,11 +211,42 @@ export function TicketDetail({ ticketId, onClose }: { ticketId: string; onClose:
           {/* Acciones */}
           {!cerrado && (
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-card)] p-3">
-              <select value={area} onChange={(e) => setArea(e.target.value as AreaDerivable)} className={`${inputClass} w-auto`}>
-                <option value="INGENIERIA">Ingeniería</option>
-                <option value="OPERACIONES">Operaciones</option>
-              </select>
-              <Button variant="ghost" size="sm" loading={derivar.isPending} disabled={acting} onClick={() => derivar.mutate()}>Derivar</Button>
+              <label className="flex items-center gap-1.5 whitespace-nowrap text-[12px] text-[var(--color-text-muted)]">
+                Área
+                <select
+                  value={areaElegida}
+                  onChange={(e) => {
+                    setArea(e.target.value as AreaTicket);
+                    setPersona(null); // la persona elegida era de otra área
+                  }}
+                  className={`${inputClass} w-auto`}
+                >
+                  {(Object.keys(AREA_TICKET_LABEL) as AreaTicket[]).map((a) => (
+                    <option key={a} value={a}>{AREA_TICKET_LABEL[a]}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex items-center gap-1.5 whitespace-nowrap text-[12px] text-[var(--color-text-muted)]">
+                A cargo
+                <select
+                  value={personaElegida ?? ""}
+                  onChange={(e) => setPersona(e.target.value || null)}
+                  className={`${inputClass} w-auto`}
+                >
+                  <option value="">Toda el área</option>
+                  {(personasQ.data ?? []).map((p) => (
+                    <option key={p.id} value={p.id}>{p.nombre}</option>
+                  ))}
+                  {/* Quien lo tiene ahora, aunque no esté en la lista (cambió de rol). */}
+                  {t.asignadoAId && personaElegida === t.asignadoAId && !(personasQ.data ?? []).some((p) => p.id === t.asignadoAId) && (
+                    <option value={t.asignadoAId}>{t.asignadoANombre ?? "Asignado"}</option>
+                  )}
+                </select>
+              </label>
+              <Button variant="ghost" size="sm" loading={derivar.isPending} disabled={acting || !cambioAsignacion} onClick={() => derivar.mutate()}>
+                Asignar
+              </Button>
+              <span className="mx-1 h-4 w-px bg-[var(--color-border)]" />
               {t.estado !== "EN_PROGRESO" && (
                 <Button variant="ghost" size="sm" loading={enProgreso.isPending} disabled={acting} onClick={() => enProgreso.mutate()}>En progreso</Button>
               )}

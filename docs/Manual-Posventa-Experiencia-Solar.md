@@ -1,6 +1,6 @@
 # Manual de Posventa — Experiencia Solar
 
-**Voltia · Uruguay** · Versión 1.58 · del 19/12/26
+**Voltia · Uruguay** · Versión 1.59 · del 20/12/26
 
 > Este manual es **el procedimiento y el manual de uso de Voltia PM, juntos**. Cada
 > paso dice qué hay que hacer, quién lo hace, en qué plazo, **y en qué pantalla de
@@ -1315,6 +1315,17 @@ que mide el compromiso del mismo día.
 igual tiene que recibir una respuesta ese día: *"ya lo estamos viendo con el
 equipo técnico"*.
 
+### Quién tiene cada ticket: el área y la persona
+
+Todo ticket está **en un área**: en Experiencia Solar mientras no se deriva, o en
+Ingeniería u Operaciones. Dentro del área puede tener **una persona a cargo**, o
+quedar para **toda el área** hasta que alguien lo tome. Se cambia en el ticket,
+con **Área**, **A cargo** y **Asignar**. Si se elige a una persona de otra área,
+el ticket pasa solo a esa área. A quien se lo asignan le llega un aviso. En la
+lista de tickets, **Asignados a mí** muestra los que tiene cada uno. También se
+puede pedir desde el chat de Claude: *"pasale el ticket de tal cliente a tal
+persona, con prioridad alta"*.
+
 ### Por qué importa que entren por el portal
 
 Un reclamo por WhatsApp le llega a una persona. Si esa persona está de licencia,
@@ -2226,6 +2237,7 @@ sacar y se suben, no se retocan a mano.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.59 | 20 de diciembre de 2026 | Los tickets tienen un área y, si se quiere, una persona a cargo dentro del área, con el filtro «Asignados a mí». Se pueden editar desde el chat de Claude. |
 | 1.58 | 19 de diciembre de 2026 | Las plantas Huawei también muestran en el portal la curva del día y el flujo de energía de ese momento, como las Growatt. |
 | 1.57 | 18 de diciembre de 2026 | Se agrega «Nuevo cliente»: cargar a mano un cliente ya instalado y habilitado, sin etapas ni trámite y fuera de las métricas, también desde el chat de Claude. |
 | 1.56 | 17 de diciembre de 2026 | La mesa de Soporte detecta en la primera revisión un inversor en falla, y abre caso cuando una planta genera casi nada y parejo (el inversor perdió el medidor). Arranca a las 6. Un caso no se cierra solo hasta que la planta vuelve a generar de verdad. |

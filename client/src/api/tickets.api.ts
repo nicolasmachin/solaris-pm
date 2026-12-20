@@ -3,6 +3,13 @@ import { apiClient } from "./axios";
 export type TicketEstado = "ABIERTO" | "DERIVADO" | "EN_PROGRESO" | "RESUELTO" | "CERRADO";
 export type TicketPrioridad = "BAJA" | "MEDIA" | "ALTA";
 export type AreaDerivable = "INGENIERIA" | "OPERACIONES";
+/** Área a cargo del ticket: Experiencia Solar por defecto, o derivado. */
+export type AreaTicket = "EXPERIENCIA_SOLAR" | "INGENIERIA" | "OPERACIONES";
+export const AREA_TICKET_LABEL: Record<AreaTicket, string> = {
+  EXPERIENCIA_SOLAR: "Experiencia Solar",
+  INGENIERIA: "Ingeniería",
+  OPERACIONES: "Operaciones",
+};
 
 export interface TicketRow {
   id: string;
@@ -13,6 +20,9 @@ export interface TicketRow {
   estado: TicketEstado;
   prioridad: TicketPrioridad;
   areaDerivada: string | null;
+  area: AreaTicket;
+  asignadoAId: string | null;
+  asignadoANombre: string | null;
   origenCliente: boolean;
   creadoPorNombre: string | null;
   createdAt: string;
@@ -35,8 +45,10 @@ export interface TicketDetalle {
   estado: TicketEstado;
   prioridad: TicketPrioridad;
   areaDerivada: string | null;
+  area: AreaTicket;
   origenCliente: boolean;
   creadoPorNombre: string | null;
+  asignadoAId: string | null;
   asignadoANombre: string | null;
   resueltoEn: string | null;
   resueltoPorNombre: string | null;
@@ -51,6 +63,7 @@ export async function listTickets(params?: {
   area?: string;
   projectId?: string;
   mias?: boolean;
+  asignadosAMi?: boolean;
 }): Promise<TicketRow[]> {
   const { data } = await apiClient.get<{ tickets: TicketRow[] }>("/api/tickets", { params });
   return data.tickets;
@@ -123,3 +136,15 @@ export const PRIORIDAD_LABEL: Record<TicketPrioridad, string> = {
   MEDIA: "Media",
   ALTA: "Alta",
 };
+
+/** Quiénes pueden tener un ticket de esa área (sus roles y administración). */
+export async function getPersonasArea(area: AreaTicket): Promise<Array<{ id: string; nombre: string; rol: string }>> {
+  const { data } = await apiClient.get<{ personas: Array<{ id: string; nombre: string; rol: string }> }>("/api/tickets/personas", { params: { area } });
+  return data.personas;
+}
+
+/** Cambia el área y/o la persona a cargo. asignadoAId null = toda el área. */
+export async function asignarTicket(id: string, body: { area?: AreaTicket; asignadoAId?: string | null }): Promise<TicketDetalle> {
+  const { data } = await apiClient.post<TicketDetalle>(`/api/tickets/${id}/asignar`, body);
+  return data;
+}

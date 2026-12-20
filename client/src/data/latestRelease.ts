@@ -115,6 +115,22 @@ const RELEASE_15_4: Release = {
 };
 
 export const LATEST_RELEASE: Release = {
+  version: "16.2",
+  date: "20 de diciembre de 2026",
+  sections: [
+    {
+      title: "Tickets: área y persona a cargo",
+      items: [
+        "Cada ticket está en un área (Experiencia Solar, Ingeniería u Operaciones) y, si se quiere, a cargo de una persona de esa área. Si se elige a alguien de otra área, el ticket pasa solo a su área. Sin persona, lo ve toda el área.",
+        "En el ticket, Área y A cargo con el botón Asignar reemplazan a «Derivar». A quien se lo asignan le llega un aviso.",
+        "En la lista de tickets se ve el área y quién lo tiene, y hay un filtro nuevo: Asignados a mí («Míos» pasa a llamarse Creados por mí).",
+        "Desde el chat de Claude se puede editar un ticket: la prioridad, el título, la descripción, el estado, el área y la persona a cargo.",
+      ],
+    },
+  ],
+};
+
+const RELEASE_16_1: Release = {
   version: "16.1",
   date: "19 de diciembre de 2026",
   sections: [
@@ -1620,6 +1636,11 @@ export type OldRelease = {
 };
 
 export const OLDER_RELEASES: OldRelease[] = [
+  {
+    version: "16.1",
+    shortDate: "19 dic",
+    highlights: RELEASE_16_1.sections.map((sec) => sec.title),
+  },
   {
     version: "16.0",
     shortDate: "18 dic",

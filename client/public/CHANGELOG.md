@@ -1,5 +1,16 @@
 # Novedades
 
+## v16.2
+
+### 20 de diciembre de 2026
+
+#### Tickets: área y persona a cargo
+
+- Cada ticket está en un área (Experiencia Solar, Ingeniería u Operaciones) y, si se quiere, a cargo de una persona de esa área. Si se elige a alguien de otra área, el ticket pasa solo a su área. Sin persona, lo ve toda el área.
+- En el ticket, **Área** y **A cargo** con el botón **Asignar** reemplazan a «Derivar». A quien se lo asignan le llega un aviso.
+- En la lista de tickets se ve el área y quién lo tiene, y hay un filtro nuevo: **Asignados a mí** («Míos» pasa a llamarse **Creados por mí**).
+- Desde el chat de Claude se puede editar un ticket: la prioridad, el título, la descripción, el estado, el área y la persona a cargo.
+
 ## v16.1
 
 ### 19 de diciembre de 2026

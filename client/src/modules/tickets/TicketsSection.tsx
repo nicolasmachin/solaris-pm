@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 
-import { listTickets, type TicketEstado } from "../../api/tickets.api";
+import { AREA_TICKET_LABEL, listTickets, type TicketEstado } from "../../api/tickets.api";
 import { Button } from "../../components/ui/Button";
 import { Spinner } from "../../components/ui/Spinner";
 import { CrearTicketModal } from "./CrearTicketModal";
@@ -38,12 +38,14 @@ function Pill({ active, onClick, children }: { active: boolean; onClick: () => v
 export function TicketsSection() {
   const [estado, setEstado] = useState<TicketEstado | "TODOS">("TODOS");
   const [mias, setMias] = useState(false);
+  const [asignadosAMi, setAsignadosAMi] = useState(false);
   const [creando, setCreando] = useState(false);
   const [detalleId, setDetalleId] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["tickets", estado, mias],
-    queryFn: () => listTickets({ estado: estado === "TODOS" ? undefined : estado, mias: mias || undefined }),
+    queryKey: ["tickets", estado, mias, asignadosAMi],
+    queryFn: () =>
+      listTickets({ estado: estado === "TODOS" ? undefined : estado, mias: mias || undefined, asignadosAMi: asignadosAMi || undefined }),
     refetchInterval: 30_000,
   });
 
@@ -55,7 +57,8 @@ export function TicketsSection() {
             <Pill key={e.value} active={estado === e.value} onClick={() => setEstado(e.value)}>{e.label}</Pill>
           ))}
           <span className="mx-1 h-4 w-px bg-[var(--color-border)]" />
-          <Pill active={mias} onClick={() => setMias((v) => !v)}>Míos</Pill>
+          <Pill active={asignadosAMi} onClick={() => setAsignadosAMi((v) => !v)}>Asignados a mí</Pill>
+          <Pill active={mias} onClick={() => setMias((v) => !v)}>Creados por mí</Pill>
         </div>
         <Button size="sm" onClick={() => setCreando(true)}>
           <Plus size={14} className="mr-1" /> Nuevo ticket
@@ -81,6 +84,9 @@ export function TicketsSection() {
                 </div>
                 <p className="truncate text-[12px] text-[var(--color-text-muted)]">
                   {t.projectName} · {t.projectCode} · {t.creadoPorNombre ?? "—"} · {fmtFecha(t.createdAt)}
+                </p>
+                <p className="truncate text-[12px] text-[var(--color-text-secondary)]">
+                  {AREA_TICKET_LABEL[t.area]} · {t.asignadoANombre ?? "toda el área"}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-3">

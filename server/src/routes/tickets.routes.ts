@@ -27,6 +27,10 @@ import {
   marcarEnProgreso,
   resolverTicket,
   serializeTicket,
+  asignarTicket,
+  AREAS_TICKET,
+  personasDeArea,
+  areaDelTicket,
 } from "../services/tickets/tickets.service.js";
 
 function ensureUser(request: FastifyRequest) {
@@ -47,6 +51,8 @@ export async function registerTicketsRoutes(app: FastifyInstance) {
         area: z.string().optional(),
         projectId: z.string().optional(),
         mias: z.coerce.boolean().optional(),
+        // Los que tengo asignados yo (la vista "Mis tickets" de los sistemas de soporte).
+        asignadosAMi: z.coerce.boolean().optional(),
       })
       .parse(request.query);
 
@@ -54,7 +60,9 @@ export async function registerTicketsRoutes(app: FastifyInstance) {
       where: {
         deletedAt: null,
         ...(q.estado ? { estado: q.estado } : {}),
-        ...(q.area ? { areaDerivada: q.area } : {}),
+        // Experiencia Solar es el área por defecto: sin derivar.
+        ...(q.area ? (q.area === "EXPERIENCIA_SOLAR" ? { areaDerivada: null } : { areaDerivada: q.area }) : {}),
+        ...(q.asignadosAMi ? { asignadoAId: user.id } : {}),
         ...(q.projectId ? { projectId: q.projectId } : {}),
         ...(q.mias ? { creadoPorId: user.id } : {}),
       },
@@ -63,7 +71,7 @@ export async function registerTicketsRoutes(app: FastifyInstance) {
     });
 
     const creadores = await prisma.user.findMany({
-      where: { id: { in: [...new Set(rows.map((r) => r.creadoPorId))] } },
+      where: { id: { in: [...new Set(rows.flatMap((r) => [r.creadoPorId, r.asignadoAId]).filter((x): x is string => !!x))] } },
       select: { id: true, name: true },
     });
     const nameById = new Map(creadores.map((u) => [u.id, u.name]));
@@ -78,6 +86,9 @@ export async function registerTicketsRoutes(app: FastifyInstance) {
         estado: t.estado,
         prioridad: t.prioridad,
         areaDerivada: t.areaDerivada,
+        area: areaDelTicket(t),
+        asignadoAId: t.asignadoAId,
+        asignadoANombre: t.asignadoAId ? nameById.get(t.asignadoAId) ?? null : null,
         origenCliente: t.origenCliente,
         creadoPorNombre: nameById.get(t.creadoPorId) ?? null,
         createdAt: t.createdAt.toISOString(),
@@ -146,6 +157,25 @@ export async function registerTicketsRoutes(app: FastifyInstance) {
       .object({ contenido: z.string().trim().min(1).max(4000), esInterno: z.boolean().optional() })
       .parse(request.body);
     const t = await agregarComentario({ ticketId: id, autorId: user.id, contenido: body.contenido, esInterno: body.esInterno });
+    return serializeTicket(t, { includeInternalComments: true });
+  });
+
+  // Quiénes pueden tener un ticket de un área (para elegir la persona).
+  app.get("/tickets/personas", { preHandler: authorize(Module.TICKETS, Action.VIEW) }, async (request) => {
+    const { area } = z.object({ area: z.enum(AREAS_TICKET) }).parse(request.query);
+    const personas = await personasDeArea(area);
+    return { personas: personas.map((p) => ({ id: p.id, nombre: p.name, rol: p.role.name })) };
+  });
+
+  // Área y/o persona. asignadoAId: null = toda el área; ausente = no se toca.
+  app.post("/tickets/:id/asignar", { preHandler: authorize(Module.TICKETS, Action.EDIT) }, async (request) => {
+    const user = ensureUser(request);
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const body = z
+      .object({ area: z.enum(AREAS_TICKET).optional(), asignadoAId: z.string().nullable().optional() })
+      .refine((b) => b.area !== undefined || b.asignadoAId !== undefined, { message: "Nada para cambiar." })
+      .parse(request.body);
+    const t = await asignarTicket({ ticketId: id, area: body.area, asignadoAId: body.asignadoAId, actorUserId: user.id });
     return serializeTicket(t, { includeInternalComments: true });
   });
 

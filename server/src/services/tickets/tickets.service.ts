@@ -14,6 +14,7 @@ import { createAuditEntry } from "../audit.service.js";
 import { createNotification } from "../notification.service.js";
 import { usuariosPorRol } from "../usuarios-por-rol.js";
 import { crearTraspaso } from "../traspasos/traspasos.service.js";
+import { AREA_ROLES } from "../traspasos/catalogo.js";
 
 type TicketWithComments = Prisma.TicketGetPayload<{ include: { comentarios: true } }>;
 
@@ -58,6 +59,7 @@ export async function serializeTicket(
     estado: t.estado,
     prioridad: t.prioridad,
     areaDerivada: t.areaDerivada,
+    area: t.areaDerivada === "INGENIERIA" || t.areaDerivada === "OPERACIONES" ? t.areaDerivada : "EXPERIENCIA_SOLAR",
     origenCliente: t.origenCliente,
     creadoPorId: t.creadoPorId,
     creadoPorNombre: names.get(t.creadoPorId) ?? null,
@@ -365,4 +367,131 @@ async function notifyCliente(ticket: TicketWithComments, title: string, message:
   } catch (err) {
     console.error("[tickets] no se pudo notificar al cliente:", err);
   }
+}
+
+// ─── Asignación: área + persona (como "grupo + agente" en Zendesk o Freshdesk) ─
+//
+// Pedido de Nicolás (20-dic-2026). Todo ticket está en un área: Experiencia
+// Solar por defecto (`areaDerivada` vacío), o derivado a Ingeniería u
+// Operaciones. Dentro del área puede tener una persona a cargo
+// (`asignadoAId`), que tiene que ser de esa área (o ADMIN). Elegir a una
+// persona de otra área lleva el ticket a esa área. Sin persona, lo ve toda el
+// área.
+
+export const AREAS_TICKET = ["EXPERIENCIA_SOLAR", "INGENIERIA", "OPERACIONES"] as const;
+export type AreaTicket = (typeof AREAS_TICKET)[number];
+export const AREA_TICKET_LABEL: Record<AreaTicket, string> = {
+  EXPERIENCIA_SOLAR: "Experiencia Solar",
+  INGENIERIA: "Ingeniería",
+  OPERACIONES: "Operaciones",
+};
+
+/** Roles de cada área de tickets (los de AREA_ROLES de traspasos). ADMIN puede estar en cualquiera. */
+export function rolesDeArea(area: AreaTicket): string[] {
+  return AREA_ROLES[area] ?? [];
+}
+
+/** El área de un rol, para inferirla al elegir a una persona. null = ADMIN u otro rol sin área de tickets. */
+export function areaDeRol(rol: string): AreaTicket | null {
+  return AREAS_TICKET.find((a) => rolesDeArea(a).includes(rol)) ?? null;
+}
+
+export const areaDelTicket = (t: { areaDerivada: string | null }): AreaTicket =>
+  t.areaDerivada === "INGENIERIA" || t.areaDerivada === "OPERACIONES" ? t.areaDerivada : "EXPERIENCIA_SOLAR";
+
+/** Quién puede tener un ticket de esa área: sus roles y ADMIN. */
+export async function personasDeArea(area: AreaTicket) {
+  return prisma.user.findMany({
+    where: { deletedAt: null, role: { name: { in: [...rolesDeArea(area), "ADMIN"] } } },
+    select: { id: true, name: true, role: { select: { name: true } } },
+    orderBy: { name: "asc" },
+  });
+}
+
+/**
+ * Cambia el área y/o la persona. `asignadoAId`: undefined = no tocar, null =
+ * sacar a la persona (queda para toda el área). Lo que no cambia no se toca.
+ */
+export async function asignarTicket(params: {
+  ticketId: string;
+  area?: AreaTicket;
+  asignadoAId?: string | null;
+  actorUserId: string;
+}): Promise<TicketWithComments> {
+  const ticket = await loadTicket(params.ticketId);
+  if (ticket.estado === TicketEstado.CERRADO) throw badRequest("TICKET_CERRADO", "El ticket está cerrado.");
+
+  const actual = areaDelTicket(ticket);
+  let area = params.area ?? actual;
+  let persona: { id: string; name: string; rol: string } | null = null;
+  if (params.asignadoAId) {
+    const u = await prisma.user.findFirst({
+      where: { id: params.asignadoAId, deletedAt: null },
+      select: { id: true, name: true, role: { select: { name: true } } },
+    });
+    if (!u) throw badRequest("PERSONA_NO_EXISTE", "Esa persona no existe.");
+    persona = { id: u.id, name: u.name, rol: u.role.name };
+    // Elegir a una persona de otra área lleva el ticket a su área.
+    if (!params.area) area = areaDeRol(persona.rol) ?? area;
+    if (persona.rol !== "ADMIN" && !rolesDeArea(area).includes(persona.rol)) {
+      throw badRequest("PERSONA_DE_OTRA_AREA", `${persona.name} no es de ${AREA_TICKET_LABEL[area]}.`);
+    }
+  }
+
+  // 1. El área.
+  if (area !== actual) {
+    if (area === "EXPERIENCIA_SOLAR") {
+      await prisma.ticket.update({
+        where: { id: ticket.id },
+        data: { areaDerivada: null, ...(ticket.estado === TicketEstado.DERIVADO ? { estado: TicketEstado.ABIERTO } : {}) },
+      });
+      await createAuditEntry({
+        entityType: AuditEntityType.ticket,
+        entityId: ticket.id,
+        projectId: ticket.projectId,
+        userId: params.actorUserId,
+        action: AuditAction.status_changed,
+        description: `Ticket devuelto a Experiencia Solar (estaba en ${AREA_TICKET_LABEL[actual]})`,
+      });
+    } else {
+      // Ingeniería u Operaciones: la derivación de siempre (estado DERIVADO, traspaso T9 al área).
+      await derivarTicket({ ticketId: ticket.id, areaDerivada: area, actorUserId: params.actorUserId });
+    }
+  }
+
+  // 2. La persona. Si cambió el área y no se eligió a nadie, quien lo tenía y no
+  // es de la nueva área lo suelta.
+  let nuevoAsignado: string | null | undefined = params.asignadoAId === undefined ? undefined : params.asignadoAId;
+  if (nuevoAsignado === undefined && area !== actual && ticket.asignadoAId) {
+    const previo = await prisma.user.findUnique({ where: { id: ticket.asignadoAId }, select: { role: { select: { name: true } } } });
+    if (previo && previo.role.name !== "ADMIN" && !rolesDeArea(area).includes(previo.role.name)) nuevoAsignado = null;
+  }
+  if (nuevoAsignado !== undefined && nuevoAsignado !== ticket.asignadoAId) {
+    await prisma.ticket.update({ where: { id: ticket.id }, data: { asignadoAId: nuevoAsignado } });
+    const nombres = await resolveUserNames([ticket.asignadoAId, nuevoAsignado]);
+    const antes = ticket.asignadoAId ? nombres.get(ticket.asignadoAId) ?? "?" : "nadie (toda el área)";
+    const ahora = nuevoAsignado ? nombres.get(nuevoAsignado) ?? "?" : "nadie (toda el área)";
+    await createAuditEntry({
+      entityType: AuditEntityType.ticket,
+      entityId: ticket.id,
+      projectId: ticket.projectId,
+      userId: params.actorUserId,
+      action: AuditAction.updated,
+      description: `Asignó el ticket "${ticket.titulo}" de ${antes} a ${ahora}`,
+    });
+    // A quien se lo asignan le llega el aviso (salvo que se lo haya asignado él mismo).
+    if (nuevoAsignado && nuevoAsignado !== params.actorUserId) {
+      const project = await prisma.project.findUnique({ where: { id: ticket.projectId }, select: { clientName: true } });
+      await createNotification({
+        userId: nuevoAsignado,
+        projectId: ticket.projectId,
+        type: NotificationType.ticket_actualizado,
+        title: `Te asignaron un ticket: ${project?.clientName ?? ""}`.trim(),
+        message: `"${ticket.titulo}" (prioridad ${ticket.prioridad.toLowerCase()}).`,
+        link: "/soporte/tickets",
+      }).catch((err) => console.error("[tickets] no se pudo avisar la asignación:", err));
+    }
+  }
+
+  return loadTicket(params.ticketId);
 }
