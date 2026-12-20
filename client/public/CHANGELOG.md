@@ -10,6 +10,10 @@
 - El flujo de energía (de dónde viene y a dónde va la energía ahora) también aparece en las plantas Huawei, en la ficha del cliente y en su portal.
 - Si un día Huawei no entrega los datos cada 5 minutos, la curva se arma hora por hora con la producción, para que no quede vacía.
 
+#### Arreglos
+
+- «Ver como el cliente» (el ojito de Experiencia Solar y el botón de la ficha) abría la página del trámite de UTE, aunque el cliente estuviera habilitado. Ahora abre el Inicio, igual que cuando entra el cliente: su planta, si está habilitado.
+
 ## v16.0
 
 ### 18 de diciembre de 2026

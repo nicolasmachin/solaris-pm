@@ -126,6 +126,12 @@ export const LATEST_RELEASE: Release = {
         "Si un día Huawei no entrega los datos cada 5 minutos, la curva se arma hora por hora con la producción, para que no quede vacía.",
       ],
     },
+    {
+      title: "Arreglos",
+      items: [
+        "«Ver como el cliente» (el ojito de Experiencia Solar y el botón de la ficha) abría la página del trámite de UTE, aunque el cliente estuviera habilitado. Ahora abre el Inicio, igual que cuando entra el cliente: su planta, si está habilitado.",
+      ],
+    },
   ],
 };
 

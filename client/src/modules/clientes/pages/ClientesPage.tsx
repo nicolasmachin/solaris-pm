@@ -421,7 +421,7 @@ export function ClientesPage() {
             onClick={(e) => {
               e.stopPropagation();
               activarPreview({ projectId: c.projectId, clientName: c.nombre });
-              navigate(`/portal/${c.projectId}`);
+              navigate("/portal");
             }}
             className="rounded p-1.5 text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-card-hover)] hover:text-[var(--color-accent)]"
           >

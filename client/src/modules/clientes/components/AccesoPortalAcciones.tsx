@@ -45,7 +45,7 @@ export function AccesoPortalAcciones({ ficha }: { ficha: ClienteFicha }) {
             title="Ver la pantalla como la ve el cliente (sólo lectura)"
             onClick={() => {
               activarPreview({ projectId: ficha.projectId, clientName: ficha.nombre });
-              navigate(`/portal/${ficha.projectId}`);
+              navigate("/portal");
             }}
           >
             <Eye className="h-3.5 w-3.5 shrink-0" /> Ver como el cliente

@@ -738,7 +738,7 @@ anterior. Cómo está armada:
   avisos clave pendientes, **todos los datos del cliente** en una o dos filas
   chicas (estaban plegados al fondo, que es donde nadie los busca), la fila de
   enlaces a los otros módulos (`EnlacesModulos`) y, debajo, las acciones del
-  portal (`AccesoPortalAcciones`): **Ver como el cliente**, **Reenviar acceso**,
+  portal (`AccesoPortalAcciones`): **Ver como el cliente** (abre `/portal`, el Inicio, con la cabecera `X-Portal-Preview`; hasta el 19-dic-2026 abría `/portal/:id`, la página del trámite, y un cliente habilitado se veía en el trámite aunque él entrara a su planta), **Reenviar acceso**,
   **Copiar enlace del portal** (copia `<origen>/portal`) y, sin usuario, **Crear
   acceso al portal**. Usan los mismos modales que el listado
   (`CrearUsuarioModal`, `ReenviarAccesoModal`), que terminan con "Copiar
