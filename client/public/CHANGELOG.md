@@ -1,5 +1,15 @@
 # Novedades
 
+## v16.1
+
+### 19 de diciembre de 2026
+
+#### Plantas Huawei: curva del día y flujo de energía
+
+- Las plantas Huawei ya muestran la pestaña Hora, cada 5 minutos, con la producción, el consumo y lo que se compra y se vende a UTE (si la planta tiene medidor). Antes solo tenían días, meses y años.
+- El flujo de energía (de dónde viene y a dónde va la energía ahora) también aparece en las plantas Huawei, en la ficha del cliente y en su portal.
+- Si un día Huawei no entrega los datos cada 5 minutos, la curva se arma hora por hora con la producción, para que no quede vacía.
+
 ## v16.0
 
 ### 18 de diciembre de 2026

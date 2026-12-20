@@ -296,3 +296,122 @@ export async function kpiTiempoReal(plantCodes: string[]): Promise<Map<string, K
 
 /** ¿Hay credenciales de Huawei? (Soporte saltea Huawei si no.) */
 export const huaweiConfigurado = () => !!process.env.HUAWEI_API_USER && !!process.env.HUAWEI_API_PASSWORD;
+
+// ─── Curva del día (pestaña "Hora") ─────────────────────────────────────────
+
+/** Inversores de string (1) y residenciales (38), y el medidor (47). */
+const TIPOS_INVERSOR = new Set([1, 38]);
+const TIPO_MEDIDOR = 47;
+
+export interface EquiposPlanta {
+  inversores: { id: string; tipo: number }[];
+  medidores: string[];
+}
+
+/** Inversores y medidores de una planta (`getDevList`). */
+export async function equiposDePlanta(plantCode: string): Promise<EquiposPlanta> {
+  const r = await pedir("/thirdData/getDevList", { stationCodes: plantCode });
+  const devs: any[] = r?.data ?? [];
+  return {
+    inversores: devs
+      .filter((d) => TIPOS_INVERSOR.has(Number(d.devTypeId)))
+      .map((d) => ({ id: String(d.id), tipo: Number(d.devTypeId) })),
+    medidores: devs.filter((d) => Number(d.devTypeId) === TIPO_MEDIDOR).map((d) => String(d.id)),
+  };
+}
+
+export interface MuestraInversorHuawei {
+  ts: Date;
+  /** kW (así lo da Huawei para el inversor). */
+  potenciaKw: number | null;
+  /** Producción acumulada del día, kWh. */
+  diaKwh: number | null;
+}
+
+export interface MuestraMedidorHuawei {
+  ts: Date;
+  /** W. Positivo = exporta a la red, negativo = compra (verificado con Jorge Álvarez el 18-dic-2026). */
+  potenciaW: number | null;
+  /** Contador acumulado de lo exportado (kWh, desde que se instaló): lo del día es cuánto sube. */
+  exportadoKwh: number | null;
+}
+
+const numero = (v: unknown) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+
+/**
+ * Registros de 5 minutos de un día (`getDevFiveMinutes`), hasta 10 equipos del
+ * mismo tipo por llamada. Devuelve el día de Uruguay entero, también la noche
+ * (el inversor manda ceros; el medidor, lo que se compra).
+ */
+async function cincoMinutos(devIds: string[], devTypeId: number, dia: string): Promise<any[]> {
+  const collectTime = new Date(`${dia}T12:00:00-03:00`).getTime();
+  const filas: any[] = [];
+  for (let i = 0; i < devIds.length; i += 10) {
+    if (i > 0) await dormir(PAUSA_MS);
+    const r = await pedir("/thirdData/getDevFiveMinutes", {
+      devIds: devIds.slice(i, i + 10).join(","),
+      devTypeId,
+      collectTime,
+    });
+    filas.push(...(r?.data ?? []));
+  }
+  return filas;
+}
+
+/** Una lista de muestras por inversor. */
+export async function muestrasInversoresHuawei(
+  inversores: { id: string; tipo: number }[],
+  dia: string,
+): Promise<MuestraInversorHuawei[][]> {
+  const porEquipo = new Map<string, MuestraInversorHuawei[]>();
+  const tipos = [...new Set(inversores.map((i) => i.tipo))];
+  for (const [n, tipo] of tipos.entries()) {
+    if (n > 0) await dormir(PAUSA_MS);
+    const ids = inversores.filter((i) => i.tipo === tipo).map((i) => i.id);
+    for (const f of await cincoMinutos(ids, tipo, dia)) {
+      const m = f?.dataItemMap ?? {};
+      const arr = porEquipo.get(String(f.devId)) ?? [];
+      arr.push({ ts: new Date(Number(f.collectTime)), potenciaKw: numero(m.active_power), diaKwh: numero(m.day_cap) });
+      porEquipo.set(String(f.devId), arr);
+    }
+  }
+  return [...porEquipo.values()];
+}
+
+/**
+ * Muestras del medidor. null si Huawei no lo deja leer: un medidor recién
+ * agregado que todavía no comunica da failCode 20046 (Miguel González, 18-dic-2026).
+ */
+export async function muestrasMedidorHuawei(medidores: string[], dia: string): Promise<MuestraMedidorHuawei[] | null> {
+  if (!medidores.length) return null;
+  let filas: any[];
+  try {
+    filas = await cincoMinutos(medidores.slice(0, 1), TIPO_MEDIDOR, dia);
+  } catch (e) {
+    if (e instanceof AppError && /failCode 20046/.test(e.message)) return null;
+    throw e;
+  }
+  return filas.map((f) => ({
+    ts: new Date(Number(f.collectTime)),
+    potenciaW: numero(f?.dataItemMap?.active_power),
+    exportadoKwh: numero(f?.dataItemMap?.active_cap),
+  }));
+}
+
+/**
+ * Totales por hora de la planta (`getKpiStationHour`): el respaldo de la curva
+ * cuando no hay registros de 5 minutos. Verificado el 19-dic-2026 con Jorge
+ * Álvarez: trae las horas cerradas del día (`inverter_power` = kWh generados en
+ * la hora, `ongrid_power` = kWh exportados).
+ */
+export async function horasDeEstacion(plantCode: string, dia: string) {
+  const r = await pedir("/thirdData/getKpiStationHour", {
+    stationCodes: plantCode,
+    collectTime: new Date(`${dia}T12:00:00-03:00`).getTime(),
+  });
+  return ((r?.data ?? []) as any[]).map((x) => ({
+    collectTime: Number(x.collectTime),
+    inverterKwh: numero(x.dataItemMap?.inverter_power),
+    exportadoKwh: numero(x.dataItemMap?.ongrid_power),
+  }));
+}

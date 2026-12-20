@@ -1545,6 +1545,40 @@ mismo: `services/reportesFv/energia/curva.service.ts`.
    cerrado, sus totales van además a `ReporteFvGeneracionDiaria`
    (`guardarTotalesDelDia`), que es de donde salen Día, Mes y Año.
 
+**Hora en las plantas Huawei** (desde el 18-dic-2026, `pedirYGuardarHuawei`):
+
+- Los equipos salen de `getDevList` (`equiposDePlanta()`, en memoria 24 h).
+  Inversores = `devTypeId` 1 o **38** (los residenciales son 38, no 1); medidor
+  = 47.
+- La curva sale de `getDevFiveMinutes` (`muestrasInversoresHuawei()` y
+  `muestrasMedidorHuawei()` en `huawei/client.ts`): trae el **día de Uruguay
+  entero, noche incluida**, cada 5 minutos. Por eso no se completa la noche.
+- Inversor: `active_power` en **kW** y `day_cap` (producción del día, se
+  reinicia a la medianoche). Medidor: `active_power` en **W, positivo = exporta,
+  negativo = compra** (verificado con Jorge Álvarez), y `active_cap`, contador
+  acumulado de lo exportado: lo del día es cuánto subió.
+- `armarCurvaHuawei()` (`curva.ts`, con tests): consumo = producción + compra −
+  exportado, tramo a tramo. Totales: producción del `day_cap`, exportado del
+  contador, compra integrando la curva. `origenMedicion` = `INVERSOR` (el
+  medidor va al inversor).
+- Sin medidor, o con un medidor que **todavía no comunica** (failCode 20046,
+  Miguel González al agregarlo): queda solo la producción, sin la noche, y el
+  día no se cierra, para que el consumo aparezca cuando Huawei lo dé.
+- Las consultas de curva Huawei pasan de a una (`huaweiEnFila`): dos seguidas
+  dan failCode 407.
+- Los totales **no** van a `ReporteFvGeneracionDiaria`: la serie diaria la
+  carga la ingesta con `getKpiStationDay`, que es el total oficial.
+- `curva_horaria` del conector usa la misma curva para las dos marcas.
+- **Qué tan al día está**: medido el 19-dic-2026 a las 21:24 con Jorge Álvarez, el
+  último registro de 5 minutos era de las 21:20. El flujo animado ("Ahora") usa
+  el último tramo de la curva, así que en Huawei también se ve casi en vivo; la
+  curva de hoy se refresca si tiene más de 5 minutos, como en Growatt.
+- **Respaldo por hora** (desde el 19-dic-2026): si `getDevFiveMinutes` falla o
+  viene vacío, la curva se arma con `getKpiStationHour` (`horasDeEstacion()` y
+  `armarCurvaHuaweiPorHora()`, con test): un punto por hora con la potencia media
+  (kWh × 1000), la exportación solo en el total y sin consumo ni compra (esa
+  consulta no los da), y el día queda sin cerrar para volver a probar.
+
 Un mismo día de una planta no se pide dos veces en paralelo (`enCurso`). Los
 equipos de la planta se leen del caché del monitoreo (`GrowattDevice`); si no
 están, se piden una vez y se guardan (`guardarDispositivos`).
@@ -1775,8 +1809,7 @@ días mientras siga sin resolver.
   pedido que falla puede tardar.
 - **El script de relleno corre en otro proceso**: la fila de consultas no lo
   cubre. No largarlo cerca de las 8, cuando corre el monitoreo.
-- **Huawei**: la pestaña Hora dice que no está disponible y la vista se abre en
-  Día.
+- **Huawei**: ver *Hora en las plantas Huawei* más abajo.
 - **Pendiente, no resuelto**: `FvCurvaDia` no guarda de qué planta salió. Si una
   planta estuvo vinculada al proyecto equivocado y se corrige, las curvas ya
   cerradas quedan en el proyecto: hay que borrarlas a mano. Y un día que no se

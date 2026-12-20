@@ -1,7 +1,7 @@
 // Vista de energía de una planta (como la aplicación de Growatt): curva del día
 // (pestaña "Hora"), días del mes, meses del año y años.
 //
-// Hora: se pide a Growatt cuando alguien abre el día y se guarda en
+// Hora: se pide a Growatt o a Huawei cuando alguien abre el día y se guarda en
 // `FvCurvaDia`. Un día cerrado no se vuelve a pedir; el día en curso se refresca
 // si el dato tiene más de 5 minutos (el equipo sube datos cada 5). No se
 // consulta en segundo plano cada 5 minutos: con ~60 plantas sería una consulta
@@ -9,9 +9,15 @@
 // día ya viene en una sola tanda.
 //
 // Día / Mes / Año: salen de lo guardado (`ReporteFvGeneracionDiaria` por día,
-// `ReporteFvLectura` por mes), sin llamar a Growatt.
+// `ReporteFvLectura` por mes), sin llamar a Growatt ni a Huawei.
 //
-// Solo Growatt tiene curva por ahora. Huawei tiene días, meses y años.
+// Huawei (desde el 18-dic-2026): la curva sale de los registros de 5 minutos del
+// inversor y del medidor (`getDevFiveMinutes`), que llegan casi al día (medido
+// el 19-dic-2026 a las 21:24: el último era de las 21:20). Si no los da, se arma
+// por hora con `getKpiStationHour` (`armarCurvaHuaweiPorHora`). Trae el día entero, noche
+// incluida, así que no se completa la noche. Sus totales del día NO se pasan a
+// la serie diaria: esa la carga la ingesta con `getKpiStationDay`, que es el
+// total oficial de FusionSolar.
 
 import { Prisma, ReporteFvFuente } from "@prisma/client";
 
@@ -24,9 +30,10 @@ import {
   muestrasMedidorCurva,
   type MuestraInversor,
 } from "../growatt/client.js";
+import { equiposDePlanta, horasDeEstacion, muestrasInversoresHuawei, muestrasMedidorHuawei, type EquiposPlanta } from "../huawei/client.js";
 import { guardarDispositivos, resolverMedidor } from "../monitor/monitor.service.js";
 import { dateADia, diaADate, esDiaValido, type Dia } from "../monitor/dias.js";
-import { armarCurva, completarNoche, resumenEnergia, type OrigenMedicion, type PuntoCurva } from "./curva.js";
+import { armarCurva, armarCurvaHuawei, armarCurvaHuaweiPorHora, completarNoche, resumenEnergia, type OrigenMedicion, type PuntoCurva } from "./curva.js";
 import { nochesDeLaCurva } from "./noche.service.js";
 
 /** Tipos de inversor de los que Growatt da curva: 7 = MIN (TLX), 4 = MAX. */
@@ -40,20 +47,20 @@ export function hoyUy(ahora: Date = new Date()): Dia {
 
 export type MarcaPlanta = "GROWATT" | "HUAWEI" | null;
 
-async function marcaDe(projectId: string): Promise<{ marca: MarcaPlanta; plantId: bigint | null }> {
+async function marcaDe(projectId: string): Promise<{ marca: MarcaPlanta; plantId: bigint | null; plantCode: string | null }> {
   const gw = await prisma.growattPlant.findFirst({
     where: { projectId, ignorada: false },
     select: { plantId: true },
   });
-  if (gw) return { marca: "GROWATT", plantId: gw.plantId };
-  const hw = await prisma.huaweiPlant.findFirst({ where: { projectId, ignorada: false }, select: { id: true } });
-  return { marca: hw ? "HUAWEI" : null, plantId: null };
+  if (gw) return { marca: "GROWATT", plantId: gw.plantId, plantCode: null };
+  const hw = await prisma.huaweiPlant.findFirst({ where: { projectId, ignorada: false }, select: { plantCode: true } });
+  return { marca: hw ? "HUAWEI" : null, plantId: null, plantCode: hw?.plantCode ?? null };
 }
 
 export interface CurvaDiaRespuesta {
   dia: Dia;
   marca: MarcaPlanta;
-  /** false = esta planta no tiene curva (Huawei, o sin planta vinculada). */
+  /** false = esta planta no tiene curva (sin planta vinculada, o un modelo que no la da). */
   disponible: boolean;
   motivo: string | null;
   puntos: PuntoCurva[];
@@ -151,13 +158,11 @@ async function curvaSinNoche(
   const hoy = hoyUy(ahora);
   if (dia > hoy) throw badRequest("DIA_FUTURO", "Ese día todavía no pasó");
 
-  const { marca, plantId } = await marcaDe(projectId);
-  if (marca !== "GROWATT" || plantId === null) {
+  const { marca, plantId, plantCode } = await marcaDe(projectId);
+  if (marca === null || (plantId === null && plantCode === null)) {
     return {
       dia, marca, disponible: false,
-      motivo: marca === "HUAWEI"
-        ? "La curva por hora todavía no está disponible para inversores Huawei."
-        : "El proyecto no tiene una planta de monitoreo vinculada.",
+      motivo: "El proyecto no tiene una planta de monitoreo vinculada.",
       puntos: [], resumen: VACIO, origenMedicion: null, completo: false, actualizadoEn: null, nocheKwh: null,
     };
   }
@@ -193,7 +198,9 @@ async function curvaSinNoche(
   // a veces sube los últimos registros con atraso.
   const finDelDiaUy = new Date(`${dia}T23:59:59-03:00`).getTime();
   const cerrado = ahora.getTime() - finDelDiaUy > 2 * 60 * 60 * 1000;
-  const tarea = pedirYGuardar(projectId, plantId, dia, cerrado).finally(() => enCurso.delete(clave));
+  const tarea = (
+    plantId !== null ? pedirYGuardar(projectId, plantId, dia, cerrado) : pedirYGuardarHuawei(projectId, plantCode!, dia, cerrado)
+  ).finally(() => enCurso.delete(clave));
   enCurso.set(clave, tarea);
   return tarea;
 }
@@ -292,6 +299,97 @@ async function pedirYGuardar(projectId: string, plantId: bigint, dia: Dia, diaCe
   if (completo) await guardarTotalesDelDia(projectId, plantId, dia, curva.totales, curva.origenMedicion);
 
   return respuestaDesdeFila(fila, "GROWATT");
+}
+
+// Equipos de cada planta Huawei: cambian poco y la lista cuesta una consulta.
+const equiposHuawei = new Map<string, { equipos: EquiposPlanta; vence: number }>();
+
+// Huawei corta con failCode 407 si le llegan dos consultas seguidas: las curvas
+// se piden de a una (dos fichas abiertas a la vez esperan su turno).
+let filaHuawei: Promise<unknown> = Promise.resolve();
+function huaweiEnFila<T>(fn: () => Promise<T>): Promise<T> {
+  const r = filaHuawei.then(fn, fn);
+  filaHuawei = r.catch(() => undefined);
+  return r;
+}
+
+async function pedirYGuardarHuawei(projectId: string, plantCode: string, dia: Dia, diaCerrado: boolean): Promise<CurvaDiaRespuesta> {
+  return huaweiEnFila(async () => {
+    let completo = diaCerrado;
+    let cache = equiposHuawei.get(plantCode);
+    if (!cache || cache.vence < Date.now()) {
+      cache = { equipos: await equiposDePlanta(plantCode), vence: Date.now() + 24 * 60 * 60 * 1000 };
+      equiposHuawei.set(plantCode, cache);
+    }
+    const { inversores, medidores } = cache.equipos;
+    if (inversores.length === 0) {
+      return {
+        dia, marca: "HUAWEI", disponible: false,
+        motivo: "FusionSolar no muestra ningún inversor en esta planta.",
+        puntos: [], resumen: VACIO, origenMedicion: null, completo, actualizadoEn: null, nocheKwh: null,
+      };
+    }
+    // Los registros de 5 minutos. Si Huawei no los da (falla o vienen vacíos),
+    // la curva se arma por hora con los totales de la planta: menos fina, pero
+    // el día no queda en blanco. Ese día no se cierra, para volver a probar.
+    let muestras: Awaited<ReturnType<typeof muestrasInversoresHuawei>> = [];
+    try {
+      muestras = await muestrasInversoresHuawei(inversores, dia);
+    } catch (err) {
+      console.error(`[energia] Huawei sin registros de 5 minutos (${plantCode} ${dia}):`, (err as Error).message);
+    }
+    if (!muestras.some((m) => m.length > 0)) {
+      const curva = armarCurvaHuaweiPorHora(await horasDeEstacion(plantCode, dia));
+      const datos = {
+        puntos: curva.puntos as unknown as Prisma.InputJsonValue,
+        generacionKwh: dec(curva.totales.generacionKwh),
+        consumoKwh: null,
+        importacionKwh: null,
+        exportacionKwh: dec(curva.totales.exportacionKwh),
+        origenMedicion: null,
+        completo: false,
+        fuente: ReporteFvFuente.HUAWEI,
+      };
+      const fila = await prisma.fvCurvaDia.upsert({
+        where: { projectId_fecha: { projectId, fecha: diaADate(dia) } },
+        create: { projectId, fecha: diaADate(dia), ...datos },
+        update: datos,
+      });
+      return respuestaDesdeFila(fila, "HUAWEI");
+    }
+    if (muestras.length < inversores.length) completo = false;
+
+    // Un medidor que todavía no comunica (failCode 20046) o que falla no tira
+    // abajo la curva: queda solo la producción y el día no se cierra, para que
+    // el consumo aparezca cuando Huawei lo empiece a dar.
+    let medidor = null;
+    if (medidores.length) {
+      try {
+        medidor = await muestrasMedidorHuawei(medidores, dia);
+      } catch {
+        medidor = null;
+      }
+      if (!medidor?.some((m) => m.potenciaW !== null)) completo = false;
+    }
+
+    const curva = armarCurvaHuawei({ inversores: muestras, medidor });
+    const datos = {
+      puntos: curva.puntos as unknown as Prisma.InputJsonValue,
+      generacionKwh: dec(curva.totales.generacionKwh),
+      consumoKwh: dec(curva.totales.consumoKwh),
+      importacionKwh: dec(curva.totales.importacionKwh),
+      exportacionKwh: dec(curva.totales.exportacionKwh),
+      origenMedicion: curva.origenMedicion,
+      completo,
+      fuente: ReporteFvFuente.HUAWEI,
+    };
+    const fila = await prisma.fvCurvaDia.upsert({
+      where: { projectId_fecha: { projectId, fecha: diaADate(dia) } },
+      create: { projectId, fecha: diaADate(dia), ...datos },
+      update: datos,
+    });
+    return respuestaDesdeFila(fila, "HUAWEI");
+  });
 }
 
 /**

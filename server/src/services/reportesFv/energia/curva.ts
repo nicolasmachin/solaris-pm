@@ -1,5 +1,5 @@
 // Armado de la curva de un día (pestaña "Hora" de la vista de energía), a partir
-// de lo que devuelve Growatt. Puro: sin base ni API, para poder testearlo.
+// de lo que devuelven Growatt y Huawei. Puro: sin base ni API, para poder testearlo.
 //
 // Dos formas de medir el consumo, según el inversor:
 //
@@ -18,6 +18,7 @@
 // exportado quedan null, y la pantalla lo dice. No se inventan.
 
 import type { MuestraInversor, MuestraMedidorCurva } from "../growatt/client.js";
+import type { MuestraInversorHuawei, MuestraMedidorHuawei } from "../huawei/client.js";
 
 export type OrigenMedicion = "INVERSOR" | "MEDIDOR";
 
@@ -336,4 +337,125 @@ export function resumenEnergia(t: TotalesDia) {
   const autoconsumo = gen !== null && exp !== null ? Math.max(0, redondear2(gen - exp)) : null;
   const importado = t.importacionKwh ?? (cons !== null && autoconsumo !== null ? Math.max(0, redondear2(cons - autoconsumo)) : null);
   return { ...t, autoconsumoKwh: autoconsumo, importacionKwh: importado };
+}
+
+// ─── Huawei ─────────────────────────────────────────────────────────────────
+//
+// `getDevFiveMinutes` da el día de Uruguay entero cada 5 minutos, también la
+// noche. El inversor manda la potencia en kW y su producción del día (que se
+// reinicia a la medianoche). El medidor va al inversor (como en un MIN de
+// Growatt) y da la potencia en W con signo: positivo exporta, negativo compra.
+// Como mide de noche, no hace falta completarla: la curva ya trae las 24 horas.
+
+export function armarCurvaHuawei(input: {
+  inversores: MuestraInversorHuawei[][];
+  /** null si la planta no tiene medidor o Huawei todavía no lo deja leer. */
+  medidor: MuestraMedidorHuawei[] | null;
+}): CurvaArmada {
+  const { inversores } = input;
+  const medidor = input.medidor?.some((m) => m.potenciaW !== null) ? input.medidor : null;
+
+  const gen = new Map<number, number>();
+  for (const muestras of inversores) {
+    for (const [k, v] of porTramo(muestras, (m) => m.ts, (m) => (m.potenciaKw === null ? null : m.potenciaKw * 1000))) {
+      gen.set(k, (gen.get(k) ?? 0) + Math.max(0, v));
+    }
+  }
+  const red = medidor ? porTramo(medidor, (m) => m.ts, (m) => m.potenciaW) : new Map<number, number>();
+
+  let claves = [...new Set([...gen.keys(), ...red.keys()])].sort((a, b) => a - b);
+  if (!medidor) {
+    // Sin medidor, la noche es una línea en cero que no dice nada: se recorta.
+    const conSol = claves.filter((k) => (gen.get(k) ?? 0) > 0);
+    claves = conSol.length ? claves.filter((k) => k >= conSol[0] && k <= conSol[conSol.length - 1]) : [];
+  }
+
+  const puntos: PuntoCurva[] = claves.map((k) => {
+    const g = gen.get(k) ?? 0;
+    const w = red.get(k);
+    if (!medidor || w === undefined) return { h: horaUy(k), gen: Math.round(g), consumo: null, deRed: null, aRed: null };
+    const aRed = Math.max(0, w);
+    const deRed = Math.max(0, -w);
+    return {
+      h: horaUy(k),
+      gen: Math.round(g),
+      consumo: Math.round(Math.max(0, g + deRed - aRed)),
+      deRed: Math.round(deRed),
+      aRed: Math.round(aRed),
+    };
+  });
+
+  let generacionKwh: number | null = null;
+  for (const muestras of inversores) {
+    const tramos = [...porTramo(muestras, (m) => m.ts, (m) => m.potenciaKw).values()];
+    const integral = tramos.length ? (tramos.reduce((a, b) => a + Math.max(0, b), 0) * 5) / 60 : null;
+    // El contador del día de Huawei se reinicia a la medianoche (el día ya
+    // viene alineado al de Uruguay): vale tal cual, sin árbitro.
+    const hoy = acumuladoDelDia(muestras.map((m) => m.diaKwh)) ?? integral;
+    if (hoy !== null) generacionKwh = (generacionKwh ?? 0) + hoy;
+  }
+
+  let consumoKwh: number | null = null;
+  let importacionKwh: number | null = null;
+  let exportacionKwh: number | null = null;
+  if (medidor) {
+    importacionKwh = integrar(puntos, "deRed");
+    // Lo exportado, de cuánto subió el contador del medidor; si no lo da, la curva.
+    const cont = medidor.map((m) => m.exportadoKwh).filter((v): v is number => v !== null);
+    const subio = cont.length >= 2 ? Math.max(...cont) - Math.min(...cont) : null;
+    exportacionKwh = subio ?? integrar(puntos, "aRed");
+    if (generacionKwh !== null && importacionKwh !== null && exportacionKwh !== null) {
+      consumoKwh = Math.max(0, generacionKwh + importacionKwh - exportacionKwh);
+    }
+  }
+
+  const r = (n: number | null) => (n === null ? null : redondear2(n));
+  return {
+    puntos,
+    totales: {
+      generacionKwh: r(generacionKwh),
+      consumoKwh: r(consumoKwh),
+      importacionKwh: r(importacionKwh),
+      exportacionKwh: r(exportacionKwh),
+    },
+    origenMedicion: medidor ? "INVERSOR" : null,
+  };
+}
+
+// ─── Huawei por hora (respaldo) ─────────────────────────────────────────────
+//
+// Si un día Huawei no entrega los registros de 5 minutos (la consulta falla o
+// vienen vacíos), la curva se arma con los totales por hora de la planta
+// (`getKpiStationHour`): un punto por hora, con la potencia media de esa hora
+// (kWh × 1000). Da generación y exportación, pero no la compra: sin ella no se
+// puede saber el consumo, así que queda como una curva de solo producción
+// (origenMedicion null), con la exportación en el total del día.
+
+export interface FilaHoraHuawei {
+  /** Inicio de la hora (ms). */
+  collectTime: number;
+  /** kWh generados en esa hora. */
+  inverterKwh: number | null;
+  /** kWh exportados en esa hora. */
+  exportadoKwh: number | null;
+}
+
+export function armarCurvaHuaweiPorHora(filas: FilaHoraHuawei[]): CurvaArmada {
+  const ordenadas = [...filas].sort((a, b) => a.collectTime - b.collectTime);
+  const conSol = ordenadas.filter((f) => (f.inverterKwh ?? 0) > 0);
+  // La noche en cero no dice nada: se recorta, como en la curva sin medidor.
+  const desde = conSol[0]?.collectTime ?? Infinity;
+  const hasta = conSol.at(-1)?.collectTime ?? -Infinity;
+  const puntos: PuntoCurva[] = ordenadas
+    .filter((f) => f.collectTime >= desde && f.collectTime <= hasta)
+    .map((f) => ({ h: horaUy(f.collectTime), gen: Math.round(Math.max(0, f.inverterKwh ?? 0) * 1000), consumo: null, deRed: null, aRed: null }));
+  const suma = (k: "inverterKwh" | "exportadoKwh") => {
+    const vals = ordenadas.map((f) => f[k]).filter((v): v is number => v !== null);
+    return vals.length ? redondear2(vals.reduce((a, b) => a + Math.max(0, b), 0)) : null;
+  };
+  return {
+    puntos,
+    totales: { generacionKwh: suma("inverterKwh"), consumoKwh: null, importacionKwh: null, exportacionKwh: suma("exportadoKwh") },
+    origenMedicion: null,
+  };
 }

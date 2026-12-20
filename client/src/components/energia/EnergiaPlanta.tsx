@@ -124,20 +124,23 @@ export function EnergiaPlanta({
     enabled: pestania === "anio",
   });
 
+  // De dónde viene la curva, para los textos ("Growatt no respondió").
+  const marcaCurva = curvaQ.data?.marca === "HUAWEI" ? "Huawei" : curvaQ.data?.marca === "GROWATT" ? "Growatt" : null;
+
   async function actualizarHoy() {
     setRefrescando(true);
     try {
       const fresca = await fuentes.curva(dia, true);
       qc.setQueryData(["energia", claveCache, "curva", dia], fresca);
     } catch {
-      toast.error("Growatt no respondió. Probá de nuevo en un minuto.");
+      toast.error(`${marcaCurva ?? "El inversor"} no respondió. Probá de nuevo en un minuto.`);
     } finally {
       setRefrescando(false);
     }
   }
 
-  // En una planta Huawei la pestaña Hora todavía no tiene datos: se abre en Día
-  // (una sola vez, si nadie eligió otra pestaña).
+  // Si la planta no da curva (un modelo de Huawei sin inversor en la lista), se
+  // abre en Día (una sola vez, si nadie eligió otra pestaña).
   const yaEligio = useRef(false);
   useEffect(() => {
     if (!yaEligio.current && curvaQ.data?.marca === "HUAWEI" && !curvaQ.data.disponible) {
@@ -254,7 +257,7 @@ export function EnergiaPlanta({
       <div className="flex min-h-[18px] items-center justify-center gap-2 px-4 pt-1 text-[11px] text-[var(--color-text-muted)]">
         {pestania === "hora" && curva?.disponible && dia === hoy && puedeActualizar && (
           <>
-            <span>Datos de Growatt {haceCuanto(curva.actualizadoEn) ?? ""}</span>
+            <span>Datos de {marcaCurva ?? "el inversor"} {haceCuanto(curva.actualizadoEn) ?? ""}</span>
             <button
               type="button"
               onClick={actualizarHoy}
@@ -277,17 +280,17 @@ export function EnergiaPlanta({
         {activa.isLoading ? (
           <div className="flex h-[280px] flex-col items-center justify-center gap-2 text-[12px] text-[var(--color-text-muted)]">
             <Spinner size={20} />
-            {pestania === "hora" ? "Pidiendo la curva del día a Growatt (unos segundos)…" : "Cargando…"}
+            {pestania === "hora" ? "Pidiendo la curva del día al inversor (unos segundos)…" : "Cargando…"}
           </div>
         ) : activa.isError ? (
-          <Vacio texto="No se pudieron traer los datos. Growatt a veces limita las consultas: probá de nuevo en un minuto." />
+          <Vacio texto="No se pudieron traer los datos. Growatt y Huawei a veces limitan las consultas: probá de nuevo en un minuto." />
         ) : sinCurva ? (
           <Vacio texto={curva?.motivo ?? "No hay curva para esta planta."} />
         ) : pestania === "hora" ? (
           curva && curva.puntos.length > 0 ? (
             <GraficoHora puntos={curva.puntos} ocultas={ocultas} conMedicion={curva.origenMedicion !== null} />
           ) : (
-            <Vacio texto="Growatt no tiene datos de este día." />
+            <Vacio texto={`${marcaCurva ?? "El inversor"} no tiene datos de este día.`} />
           )
         ) : (
           <GraficoBarras

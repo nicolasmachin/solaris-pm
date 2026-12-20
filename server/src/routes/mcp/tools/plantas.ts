@@ -195,12 +195,12 @@ export function registerPlantasTools(server: McpServer, user: McpUser) {
       description:
         "Generación, consumo, compra y exportación de una planta hora por hora en un día. " +
         "Sirve para ver la forma: sombras a cierta hora, cortes, exportación de noche (imposible: " +
-        "medidor al revés). Growatt trae el día cada 5 minutos (con detalle_5_min se ven todos los " +
-        "puntos); Huawei solo hora por hora y solo generación y exportación.",
+        "medidor al revés). Growatt y Huawei traen el día cada 5 minutos (con detalle_5_min se ven " +
+        "todos los puntos). En Huawei, consumo y compra salen del medidor; si todavía no reporta, solo generación.",
       inputSchema: {
         project_id: z.string().min(1),
         dia: diaSchema.describe("AAAA-MM-DD"),
-        detalle_5_min: z.boolean().optional().describe("Solo Growatt: devolver todos los puntos de 5 minutos"),
+        detalle_5_min: z.boolean().optional().describe("Devolver todos los puntos de 5 minutos"),
       },
       annotations: { readOnlyHint: true },
     },
@@ -209,45 +209,6 @@ export function registerPlantasTools(server: McpServer, user: McpUser) {
       const pl = await plantaDe(project_id);
       if (!pl) return texto(`No encontré el proyecto ${project_id}.`);
       if (!pl.marca) return SIN_PLANTA(project_id);
-
-      if (pl.marca === "HUAWEI") {
-        let data: any[];
-        try {
-          const r = await pedirHuawei("/thirdData/getKpiStationHour", {
-            stationCodes: pl.huawei!.plantCode,
-            collectTime: new Date(`${dia}T12:00:00-03:00`).getTime(),
-          });
-          data = r.data ?? [];
-        } catch (e) {
-          return texto(`Huawei no respondió (${e instanceof Error ? e.message : e}). Probar de nuevo en un rato.`);
-        }
-        const horas = data
-          .map((x) => ({
-            h: new Date(x.collectTime - 3 * 3600e3).toISOString().slice(11, 13),
-            gen: x.dataItemMap?.inverter_power ?? null,
-            exp: x.dataItemMap?.ongrid_power ?? null,
-          }))
-          .sort((a, b) => a.h.localeCompare(b.h));
-        if (!horas.length) return texto(`${pl.cliente}: Huawei no tiene datos por hora del ${ddmm(dia)}.`);
-        const nocturnas = horas.filter((h) => (h.gen ?? 0) < 0.05 && (h.exp ?? 0) > 0.3);
-        const gen = horas.reduce((s, h) => s + (h.gen ?? 0), 0);
-        const exp = horas.reduce((s, h) => s + (h.exp ?? 0), 0);
-        return texto(
-          `${pl.cliente} — ${ddmm(dia)} (Huawei, kWh por hora, hora de Uruguay)`,
-          campos([
-            ["Total", `genera ${kwh(gen)} kWh · exporta ${kwh(exp)} kWh`],
-            [
-              "⚠️ Exporta sin generar",
-              nocturnas.length
-                ? `${nocturnas.length} horas (${nocturnas.map((h) => `${h.h} h`).join(", ")}): imposible, el medidor está contando la compra como exportación`
-                : null,
-            ],
-          ]),
-          horas.map((h) => `${h.h}:00  genera ${kwh(h.gen)} · exporta ${kwh(h.exp)}`).join("\n"),
-          "Huawei no da el consumo ni la compra por hora por esta vía. Para comparar la forma del día " +
-            "con otra planta del mismo día, pedir su curva_horaria.",
-        );
-      }
 
       const c = await obtenerCurvaDia(project_id, dia);
       if (!c.disponible) return texto(`${pl.cliente}: ${c.motivo ?? "no hay curva para ese día"}`);
@@ -282,7 +243,7 @@ export function registerPlantasTools(server: McpServer, user: McpUser) {
       });
 
       const bloques = [
-        `${pl.cliente} — ${ddmm(dia)} (Growatt, kWh por hora, hora de Uruguay)`,
+        `${pl.cliente} — ${ddmm(dia)} (${pl.marca === "HUAWEI" ? "Huawei" : "Growatt"}, kWh por hora, hora de Uruguay)`,
         campos([
           ["Totales del día", `genera ${kwh(c.resumen.generacionKwh)} · consumo ${kwh(c.resumen.consumoKwh)} · compra ${kwh(c.resumen.importacionKwh)} · exporta ${kwh(c.resumen.exportacionKwh)}`],
           ["Medición de consumo", conMedidor ? (c.origenMedicion === "INVERSOR" ? "medidor conectado al inversor (curva completa)" : "medidor aparte (menos fino)") : "sin medidor: solo generación"],
@@ -429,7 +390,11 @@ async function vivoHuawei(pl: PlantaDelProyecto) {
   let meds: any[] = [];
   if (medidoresIds.length) {
     await huaweiPausa();
-    meds = (await pedirHuawei("/thirdData/getDevRealKpi", { devIds: medidoresIds.join(","), devTypeId: 47 })).data ?? [];
+    // Un medidor recién agregado que todavía no comunica da failCode 20046: se
+    // muestra el inversor igual.
+    meds = (
+      (await pedirHuawei("/thirdData/getDevRealKpi", { devIds: medidoresIds.join(","), devTypeId: 47 }).catch(() => null))?.data ?? []
+    );
   }
 
   // Un inversor que se cambió de dongle aparece dos veces: la entrada vieja viene toda en null.

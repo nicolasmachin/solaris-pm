@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { acumuladoDelDia, armarCurva, medidorEnInversor, resumenEnergia, totalDelContador, completarNoche } from "./curva.js";
+import { acumuladoDelDia, armarCurva, armarCurvaHuawei, medidorEnInversor, resumenEnergia, totalDelContador, completarNoche } from "./curva.js";
 import type { MuestraInversor, MuestraMedidorCurva } from "../growatt/client.js";
 
 // 12:00 de Uruguay = 15:00 UTC.
@@ -131,4 +131,58 @@ test("noche: no pisa un dato real, y sin noche la curva queda igual", () => {
   const antes = { kwh: 1, desde: new Date("2026-11-03T03:00:00-03:00"), hasta: new Date("2026-11-03T05:00:00-03:00") };
   assert.equal(completarNoche("2026-11-03", real, antes, null).puntos.find((p) => p.h === "04:00")?.consumo, 7);
   assert.deepEqual(completarNoche("2026-11-03", real, null, null), { puntos: real, kwh: 0 });
+});
+
+// ─── Huawei ────────────────────────────────────────────────────────────────
+const tsUy = (hhmm: string) => new Date(`2026-12-17T${hhmm}:00-03:00`);
+
+test("Huawei con medidor: signo del medidor, consumo y totales", () => {
+  const inv = [
+    { ts: tsUy("00:00"), potenciaKw: 0, diaKwh: 0 },
+    { ts: tsUy("12:00"), potenciaKw: 3, diaKwh: 10 },
+    { ts: tsUy("12:05"), potenciaKw: 3, diaKwh: 10.25 },
+  ];
+  const med = [
+    { ts: tsUy("00:00"), potenciaW: -1200, exportadoKwh: 100 },
+    { ts: tsUy("12:00"), potenciaW: 1000, exportadoKwh: 102 },
+    { ts: tsUy("12:05"), potenciaW: 1000, exportadoKwh: 102.1 },
+  ];
+  const c = armarCurvaHuawei({ inversores: [inv], medidor: med });
+  assert.equal(c.origenMedicion, "INVERSOR");
+  assert.deepEqual(c.puntos[0], { h: "00:00", gen: 0, consumo: 1200, deRed: 1200, aRed: 0 });
+  assert.deepEqual(c.puntos[1], { h: "12:00", gen: 3000, consumo: 2000, deRed: 0, aRed: 1000 });
+  assert.equal(c.totales.generacionKwh, 10.25);
+  assert.equal(c.totales.exportacionKwh, 2.1);
+  assert.equal(c.totales.importacionKwh, 0.1);
+  assert.equal(c.totales.consumoKwh, 8.25);
+});
+
+test("Huawei sin medidor (o que todavía no reporta): solo producción y sin la noche", () => {
+  const inv = [
+    { ts: tsUy("02:00"), potenciaKw: 0, diaKwh: 0 },
+    { ts: tsUy("07:00"), potenciaKw: 0.5, diaKwh: 0.1 },
+    { ts: tsUy("19:00"), potenciaKw: 0.2, diaKwh: 30 },
+    { ts: tsUy("22:00"), potenciaKw: 0, diaKwh: 30 },
+  ];
+  const c = armarCurvaHuawei({ inversores: [inv], medidor: [{ ts: tsUy("12:00"), potenciaW: null, exportadoKwh: null }] });
+  assert.equal(c.origenMedicion, null);
+  assert.deepEqual(c.puntos.map((p) => p.h), ["07:00", "19:00"]);
+  assert.equal(c.puntos[0].consumo, null);
+  assert.equal(c.totales.generacionKwh, 30);
+  assert.equal(c.totales.consumoKwh, null);
+});
+
+test("Huawei por hora (respaldo): potencia media de cada hora, sin la noche, totales de generación y exportación", async () => {
+  const { armarCurvaHuaweiPorHora } = await import("./curva.js");
+  const h = (hh: number) => new Date(`2026-12-19T${String(hh).padStart(2, "0")}:00:00-03:00`).getTime();
+  const c = armarCurvaHuaweiPorHora([
+    { collectTime: h(5), inverterKwh: 0, exportadoKwh: 0 },
+    { collectTime: h(7), inverterKwh: 0.8, exportadoKwh: 0.1 },
+    { collectTime: h(13), inverterKwh: 4.2, exportadoKwh: 2.5 },
+    { collectTime: h(21), inverterKwh: 0, exportadoKwh: 0 },
+  ]);
+  assert.deepEqual(c.puntos.map((p) => [p.h, p.gen]), [["07:00", 800], ["13:00", 4200]]);
+  assert.equal(c.totales.generacionKwh, 5);
+  assert.equal(c.totales.exportacionKwh, 2.6);
+  assert.equal(c.origenMedicion, null);
 });

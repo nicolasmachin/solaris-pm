@@ -1,6 +1,6 @@
 # Manual de Posventa — Experiencia Solar
 
-**Voltia · Uruguay** · Versión 1.57 · del 18/12/26
+**Voltia · Uruguay** · Versión 1.58 · del 19/12/26
 
 > Este manual es **el procedimiento y el manual de uso de Voltia PM, juntos**. Cada
 > paso dice qué hay que hacer, quién lo hace, en qué plazo, **y en qué pantalla de
@@ -1991,7 +1991,7 @@ partes:
 **Qué explicar:**
 
 - Son **dos cosas distintas**, y conviene explicarlo así desde el principio, con esos dos nombres siempre:
-- **El portal de Voltia:** lo primero que ve, una vez habilitado, es **su planta**: cuánto generan los paneles en ese momento, cuánto consume la casa y cuánto le vende o le compra a UTE, y su generación y su consumo por hora, día, mes y año, igual que en la aplicación de su inversor (en los inversores Growatt; en Huawei, por ahora, sin la curva del día). Además: el trámite UTE, los reclamos, las encuestas, los reportes mensuales, los videos que se le mandaron, y donde carga su fecha de corte y su tarifa.
+- **El portal de Voltia:** lo primero que ve, una vez habilitado, es **su planta**: cuánto generan los paneles en ese momento, cuánto consume la casa y cuánto le vende o le compra a UTE, y su generación y su consumo por hora, día, mes y año, igual que en la aplicación de su inversor, sea Growatt o Huawei. El consumo y lo que compra o vende aparecen si la planta tiene medidor. Además: el trámite UTE, los reclamos, las encuestas, los reportes mensuales, los videos que se le mandaron, y donde carga su fecha de corte y su tarifa.
 - **La aplicación de tu inversor:** es de la marca del inversor, no de Voltia. **Desde el 28 de octubre de 2026 ya no se le da al cliente**: todo lo que mostraba (la generación en el momento, el histórico y el consumo) está en el portal de Voltia. El cliente que ya la tenía puede seguir usándola, pero se lo lleva al portal.
 
 **Política interna:** el usuario del portal se genera con un clic desde su ficha, se copia y se le manda por WhatsApp; el cliente cambia la contraseña al entrar. **No se le da acceso a la aplicación del inversor**: si lo pide, se le explica que en el portal de Voltia ve lo mismo, y además sus reportes, sus documentos y sus reclamos, en un solo lugar y con el nombre de Voltia. Mandarlo a la aplicación de otra marca para ver lo mismo no suma y le da dos lugares para mirar.
@@ -2226,6 +2226,7 @@ sacar y se suben, no se retocan a mano.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.58 | 19 de diciembre de 2026 | Las plantas Huawei también muestran en el portal la curva del día y el flujo de energía de ese momento, como las Growatt. |
 | 1.57 | 18 de diciembre de 2026 | Se agrega «Nuevo cliente»: cargar a mano un cliente ya instalado y habilitado, sin etapas ni trámite y fuera de las métricas, también desde el chat de Claude. |
 | 1.56 | 17 de diciembre de 2026 | La mesa de Soporte detecta en la primera revisión un inversor en falla, y abre caso cuando una planta genera casi nada y parejo (el inversor perdió el medidor). Arranca a las 6. Un caso no se cierra solo hasta que la planta vuelve a generar de verdad. |
 | 1.55 | 16 de diciembre de 2026 | Voltia PM le puede avisar solo al cliente cuando su planta lleva 2 horas parada por la llave o 24 horas sin comunicar, si el aviso está activado; mientras no lo está, Experiencia Solar recibe un ensayo de lo que se habría avisado. |
