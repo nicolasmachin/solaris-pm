@@ -879,6 +879,18 @@ con las secciones, la unidad y el Incluye / No incluye de la de Julio Ciambelli.
   `crearContacto()` del CRM y después la cotización apuntando a él. Rige la
   regla del CRM: un teléfono es de un solo contacto, así que si el teléfono ya
   existe el alta falla y hay que elegir el contacto existente.
+- **De la cotización a la ampliación** (21-dic-2026):
+  - **Cotizar primero** (`AmpliacionModal`) abre
+    `/ventas/cotizaciones?id=nueva&projectId=<id>`; el constructor pide el
+    proyecto con `GET /cotizaciones/destinatarios?projectId=` y lo deja elegido.
+  - Con la cotización **aceptada** y vinculada a un proyecto, `PasarAAmpliacion`
+    (`VentasCotizaciones.tsx`) pide potencia, inicio y monto y llama a
+    `POST /cotizaciones/:id/ampliacion` → `crearAmpliacionDesdeCotizacion()`,
+    que usa `crearAmpliacionCompleta()` (cap. 03), pone al vendedor de la
+    cotización y guarda `Cotizacion.ampliacionCreadaId` (único).
+  - Una cotización se pasa una sola vez (`AMPLIACION_YA_CREADA`), salvo que la
+    ampliación se haya borrado. En pesos hay que indicar el monto en dólares
+    (`FALTA_MONTO`): no se convierte.
 - **Numeración**: `AAAA-NNN` por año, arrancando en 2026-006 (las 001 a 005 se
   hicieron fuera de Voltia PM). El siguiente número cuenta también las
   cotizaciones borradas (borrado lógico), así que un número borrado no se
@@ -904,6 +916,7 @@ Todo cuelga del módulo **VENTAS**:
 |---|---|
 | `GET /api/cotizaciones`, `GET /api/cotizaciones/:id`, `GET /api/cotizaciones/destinatarios`, `GET /api/cotizaciones/:id/pdf`, `POST /api/cotizaciones/vista-previa` | VIEW |
 | `POST /api/cotizaciones`, `POST /api/cotizaciones/:id/duplicar` | CREATE |
+| `POST /api/cotizaciones/:id/ampliacion` | VIEW, más `OPERACIONES:VIEW` (lo mismo que pide crear una ampliación directa) |
 | `PUT /api/cotizaciones/:id`, `PATCH /api/cotizaciones/:id/estado` | EDIT |
 | `DELETE /api/cotizaciones/:id` | DELETE |
 | `GET /api/articulos-venta` | VIEW |
@@ -913,6 +926,8 @@ Las dos pantallas están detrás de `PermissionRoute` VENTAS VIEW.
 
 ## Reglas y decisiones
 
+- **La ampliación desde la cotización no registra comisión ni qué se le
+  factura**: no pasa por un lead ganado. Es igual en la creación directa.
 - **Al menos un destinatario** (lead, contacto, empresa o proyecto) o un
   cliente nuevo; si no, `SIN_DESTINATARIO`.
 - **No hay que crear el cliente antes**: el cliente nuevo se carga en el mismo
@@ -1123,7 +1138,18 @@ IVA y la copia para WhatsApp (ver capítulo 08).
 La lógica de la conversión vive en `services/proyecto-alta.service.ts` →
 `convertirLeadAProyecto()`, compartida con la tool del chat de Claude
 `convertir_lead_en_proyecto` (cap. 13), que pide lo mismo y muestra una vista
-previa antes de crear. Se guarda con
+previa antes de crear.
+
+Con `ampliacionDe` (id de la obra original) el proyecto se crea con
+`crearAmpliacion()`, colgado de la raíz: hereda ubicación, documentos UTE y
+acceso al portal, y lo que trae el lead (potencia, monto, venta, vendedor,
+facturación) pisa lo heredado. No emite el hecho `proyecto.creado`, así que no
+sale la bienvenida a quien ya es cliente. El monto por defecto sale de la última
+propuesta publicada; si no hay, de `cotizacionMedidaDelLead()` (la cotización a
+medida aceptada o, si no, la última enviada, solo en dólares); si no, del
+estimado del lead.
+
+Se guarda con
 `datosFacturacion()` de `services/finance/a-facturar.service.ts`; el detalle de
 los campos y de cómo lo usa Finanzas está en el capítulo 08, «Qué se le factura
 (definido al ganar el lead)».

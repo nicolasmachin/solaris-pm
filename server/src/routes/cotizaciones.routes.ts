@@ -2,7 +2,8 @@
  * Cotizaciones a medida y artículos de venta (services/cotizaciones/).
  * Permisos del módulo VENTAS: VIEW para ver y bajar el PDF, CREATE para crear y
  * duplicar, EDIT para editar, cambiar el estado y gestionar los artículos de
- * venta, DELETE para borrar.
+ * venta, DELETE para borrar. Pasar una aceptada a ampliación crea un proyecto:
+ * pide además OPERACIONES:VIEW, como el botón "Crear ampliación".
  */
 
 import { Action, CotizacionEstado, Module } from "@prisma/client";
@@ -18,8 +19,10 @@ import {
   buscarDestinatarios,
   cambiarEstado,
   contenidoDe,
+  crearAmpliacionDesdeCotizacion,
   crearCotizacion,
   datosPdf,
+  destinatarioProyecto,
   duplicarCotizacion,
   editarCotizacion,
   fichaCotizacion,
@@ -28,6 +31,7 @@ import {
 } from "../services/cotizaciones/cotizaciones.service.js";
 import { generarCotizacionPdf, nombreArchivo } from "../services/cotizaciones/pdf.js";
 import { contentDisposition } from "../utils/content-disposition.js";
+import { parseDateOnly } from "../utils/dates.js";
 import { notFound, unauthorized } from "../utils/errors.js";
 
 function ensureUser(request: FastifyRequest) {
@@ -49,8 +53,8 @@ export async function registerCotizacionesRoutes(app: FastifyInstance) {
     return listarCotizaciones(f);
   });
   app.get("/cotizaciones/destinatarios", ver, async (request) => {
-    const { q } = z.object({ q: z.string().max(100).default("") }).parse(request.query);
-    return buscarDestinatarios(q);
+    const { q, projectId } = z.object({ q: z.string().max(100).default(""), projectId: z.string().optional() }).parse(request.query);
+    return projectId ? destinatarioProyecto(projectId) : buscarDestinatarios(q);
   });
   app.get("/cotizaciones/:id", ver, async (request) => {
     const c = await fichaCotizacion(idParam.parse(request.params).id);
@@ -72,6 +76,27 @@ export async function registerCotizacionesRoutes(app: FastifyInstance) {
     reply.code(201);
     return c;
   });
+  app.post(
+    "/cotizaciones/:id/ampliacion",
+    { preHandler: [authorize(Module.VENTAS, Action.VIEW), authorize(Module.OPERACIONES, Action.VIEW)] },
+    async (request, reply) => {
+      const b = z
+        .object({
+          capacityKwp: z.coerce.number().positive(),
+          startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+          budgetUsd: z.coerce.number().positive().nullable().optional(),
+        })
+        .strict()
+        .parse(request.body);
+      const p = await crearAmpliacionDesdeCotizacion(
+        idParam.parse(request.params).id,
+        { capacityKwp: b.capacityKwp, budgetUsd: b.budgetUsd, startDate: b.startDate ? parseDateOnly(b.startDate) : undefined },
+        ensureUser(request).id,
+      );
+      reply.code(201);
+      return p;
+    },
+  );
   app.delete("/cotizaciones/:id", borrar, async (request, reply) => {
     await borrarCotizacion(idParam.parse(request.params).id, ensureUser(request).id);
     reply.code(204);

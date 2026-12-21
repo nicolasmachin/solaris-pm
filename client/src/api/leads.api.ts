@@ -149,6 +149,8 @@ export interface ConvertLeadBody {
   modalidadPago?: "DIRECTO_50_50" | "FINANCIACION_BANCARIA" | null;
   /** Qué se le factura al cliente (obligatorio). */
   facturacion?: { normal: boolean; sinIvaUsd?: number | null; motivo?: string | null };
+  /** La obra original, si lo vendido es una ampliación. */
+  ampliacionDe?: string | null;
 }
 
 export async function convertLeadWithBody(id: string, body: ConvertLeadBody): Promise<Project> {
@@ -164,7 +166,7 @@ export async function convertLead(id: string): Promise<Project> {
 export interface ConversionDefaults {
   capacityKwp: number | null;
   budgetUsd: number | null;
-  source: "proposal" | "lead" | null;
+  source: "proposal" | "cotizacion" | "lead" | null;
 }
 
 export async function getConversionDefaults(id: string): Promise<ConversionDefaults> {

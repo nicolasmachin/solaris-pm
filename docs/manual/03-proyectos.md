@@ -623,12 +623,53 @@ adjunto suelto dentro de una subetapa, o no se cargaba.
 
 ---
 
+## Ampliaciones
+
+### Para qué existe
+
+Un cliente que agranda una planta ya instalada. Es un proyecto propio, con sus
+etapas y su trámite UTE, vinculado al original (`Project.parentProjectId`).
+
+### Cómo se usa
+
+- **Crear ampliación** en el proyecto, o **Ampliación** en la ficha de
+  Experiencia Solar (`ClienteFichaPage`). Los dos abren `AmpliacionModal`, y
+  sirven también para los clientes livianos (`importedFromCsv`: planilla o alta
+  a mano).
+- Desde ahí se crea directo, o **Cotizar primero** abre una cotización a medida
+  con el proyecto elegido (cap. 02, «Cotizaciones a medida»).
+- También al convertir un lead ganado, con **Es una ampliación de una obra que
+  ya existe** (cap. 02), y desde el conector con `ampliacion_de` (cap. 13).
+
+### Cómo funciona
+
+- `crearAmpliacion()` (`ampliacion.service.ts`) crea el hijo colgado siempre de
+  la raíz (`resolveRootProject()`), con código `PRY-…-A1`, `-A2`…; hereda
+  `CAMPOS_HEREDADOS`, copia cédula y factura de UTE y da acceso al portal a los
+  mismos clientes.
+- `crearAmpliacionCompleta()` le suma etapas, vencimientos, subetapas UTE y la
+  auditoría en los dos proyectos. La usan `POST /projects/:id/ampliaciones` y
+  `POST /cotizaciones/:id/ampliacion`.
+
+### Permisos
+
+`OPERACIONES:VIEW` para crearla; **Cotizar primero** aparece con
+`VENTAS:CREATE`. El rol EXPERIENCIA_SOLAR no tiene ninguno de los dos.
+
+### Casos borde
+
+- La ampliación de un cliente liviano es un proyecto común: aparece en Proyectos
+  y cuenta en las métricas, aunque el original no.
+- Un proyecto que se convirtió suelto antes de este cambio no se puede vincular
+  después desde la pantalla.
+
+---
+
 ## Qué tiene que cubrir este capítulo
 
 - Estructura Proyecto → Etapa → Subetapa → Checklist
 - Los tipos de etapa y su mapeo a módulos de permisos
 - Avance automático y manual del pipeline
-- Ampliaciones sobre instalaciones existentes
 - Traspasos T1–T13: qué los dispara y cómo se confirman
 - Campos del proyecto y quién puede editar cada uno
 - Archivado y borrado lógico

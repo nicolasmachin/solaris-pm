@@ -1,5 +1,21 @@
 # Novedades
 
+## v16.3
+
+### 21 de diciembre de 2026
+
+#### Ampliaciones: cotizar primero y crear después
+
+- En «Crear ampliación» hay un botón nuevo, «Cotizar primero»: abre una cotización con el proyecto del cliente ya elegido.
+- Cuando el cliente acepta y la cotización pasa a «Aceptada», desde ahí mismo se crea la ampliación, vinculada al proyecto original, con el monto de la cotización, sus etapas y su trámite UTE.
+- Si la ampliación ya está vendida, se sigue creando directo, sin cotizar.
+
+#### Ampliaciones siempre vinculadas a la obra original
+
+- La ficha del cliente en Experiencia Solar tiene el botón «Ampliación», también para los clientes cargados a mano o importados de la planilla.
+- Al pasar un lead ganado a proyecto se puede marcar «Es una ampliación de una obra que ya existe» y elegir la obra: queda vinculado en vez de quedar como un proyecto nuevo. También desde el chat de Claude.
+- Si el lead no tiene propuesta pero sí una cotización a medida en dólares, el presupuesto del proyecto sale de esa cotización.
+
 ## v16.2
 
 ### 20 de diciembre de 2026

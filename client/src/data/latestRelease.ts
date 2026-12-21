@@ -114,7 +114,7 @@ const RELEASE_15_4: Release = {
   ],
 };
 
-export const LATEST_RELEASE: Release = {
+const RELEASE_16_2: Release = {
   version: "16.2",
   date: "20 de diciembre de 2026",
   sections: [
@@ -125,6 +125,29 @@ export const LATEST_RELEASE: Release = {
         "En el ticket, Área y A cargo con el botón Asignar reemplazan a «Derivar». A quien se lo asignan le llega un aviso.",
         "En la lista de tickets se ve el área y quién lo tiene, y hay un filtro nuevo: Asignados a mí («Míos» pasa a llamarse Creados por mí).",
         "Desde el chat de Claude se puede editar un ticket: la prioridad, el título, la descripción, el estado, el área y la persona a cargo.",
+      ],
+    },
+  ],
+};
+
+export const LATEST_RELEASE: Release = {
+  version: "16.3",
+  date: "21 de diciembre de 2026",
+  sections: [
+    {
+      title: "Ampliaciones: cotizar primero y crear después",
+      items: [
+        "En «Crear ampliación» hay un botón nuevo, «Cotizar primero»: abre una cotización con el proyecto del cliente ya elegido.",
+        "Cuando el cliente acepta y la cotización pasa a «Aceptada», desde ahí mismo se crea la ampliación, vinculada al proyecto original, con el monto de la cotización, sus etapas y su trámite UTE.",
+        "Si la ampliación ya está vendida, se sigue creando directo, sin cotizar.",
+      ],
+    },
+    {
+      title: "Ampliaciones siempre vinculadas a la obra original",
+      items: [
+        "La ficha del cliente en Experiencia Solar tiene el botón «Ampliación», también para los clientes cargados a mano o importados de la planilla.",
+        "Al pasar un lead ganado a proyecto se puede marcar «Es una ampliación de una obra que ya existe» y elegir la obra: queda vinculado en vez de quedar como un proyecto nuevo. También desde el chat de Claude.",
+        "Si el lead no tiene propuesta pero sí una cotización a medida en dólares, el presupuesto del proyecto sale de esa cotización.",
       ],
     },
   ],
@@ -1636,6 +1659,11 @@ export type OldRelease = {
 };
 
 export const OLDER_RELEASES: OldRelease[] = [
+  {
+    version: "16.2",
+    shortDate: "20 dic",
+    highlights: RELEASE_16_2.sections.map((sec) => sec.title),
+  },
   {
     version: "16.1",
     shortDate: "19 dic",

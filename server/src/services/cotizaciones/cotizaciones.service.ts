@@ -8,7 +8,9 @@
 import { AuditAction, AuditEntityType, CotizacionEstado, Prisma } from "@prisma/client";
 
 import { prisma } from "../../lib/prisma.js";
-import { badRequest, notFound } from "../../utils/errors.js";
+import { badRequest, conflict, notFound } from "../../utils/errors.js";
+import { todayUtc } from "../../utils/dates.js";
+import { crearAmpliacionCompleta } from "../ampliacion.service.js";
 import { createAuditEntry } from "../audit.service.js";
 import { crearContacto } from "../crm/contactos.service.js";
 import type { Contenido, Destino, Renglon } from "./cotizaciones.schema.js";
@@ -101,6 +103,7 @@ const INCLUDE = {
   empresa: { select: { id: true, razonSocial: true } },
   project: { select: { id: true, code: true, clientName: true } },
   vendedor: { select: { id: true, name: true } },
+  ampliacionCreada: { select: { id: true, code: true, deletedAt: true } },
 } satisfies Prisma.CotizacionInclude;
 
 export async function listarCotizaciones(f: { q?: string; estado?: CotizacionEstado }) {
@@ -205,6 +208,65 @@ export async function cambiarEstado(id: string, estado: CotizacionEstado, userId
   return c;
 }
 
+// Cotizaciones que se están pasando a ampliación ahora mismo (doble clic).
+const creandoAmpliacion = new Set<string>();
+
+/**
+ * Pasa una cotización aceptada a proyecto de ampliación, colgado del proyecto
+ * para el que se cotizó. Una sola vez por cotización (salvo que esa ampliación
+ * se haya borrado). El monto es el total con IVA; en pesos hay que indicarlo,
+ * porque el presupuesto de la obra es en dólares.
+ */
+export async function crearAmpliacionDesdeCotizacion(
+  id: string,
+  datos: { capacityKwp: number; startDate?: Date; budgetUsd?: number | null },
+  userId: string,
+) {
+  if (creandoAmpliacion.has(id)) throw conflict("AMPLIACION_EN_CURSO", "La ampliación ya se está creando.");
+  creandoAmpliacion.add(id);
+  try {
+    const c = await fichaCotizacion(id);
+    if (!c.projectId) throw badRequest("SIN_PROYECTO", "La cotización no está vinculada a un proyecto.");
+    if (c.estado !== "ACEPTADA") throw badRequest("NO_ACEPTADA", "Para crear la ampliación, la cotización tiene que estar aceptada.");
+    if (c.ampliacionCreada && !c.ampliacionCreada.deletedAt) {
+      throw conflict("AMPLIACION_YA_CREADA", `Esta cotización ya pasó a la ampliación ${c.ampliacionCreada.code}.`);
+    }
+    const budgetUsd = datos.budgetUsd ?? (c.moneda === "USD" ? Number(c.total) : null);
+    if (!budgetUsd) throw badRequest("FALTA_MONTO", "Falta el monto en dólares de la ampliación.");
+
+    const creada = await crearAmpliacionCompleta({
+      projectId: c.projectId,
+      userId,
+      origen: `desde la cotización ${c.numero}`,
+      input: {
+        capacityKwp: datos.capacityKwp,
+        startDate: datos.startDate ?? todayUtc(),
+        plannedEndDate: null,
+        saleDate: todayUtc(),
+        budgetUsd,
+        // Mismo rendimiento que el alta directa (AmpliacionModal).
+        estimatedMwhYear: datos.capacityKwp * 1.478,
+      },
+    });
+    if (!creada) throw notFound("PROYECTO_NO_ENCONTRADO", "El proyecto no existe.");
+    if (c.vendedorId) {
+      await prisma.project.update({ where: { id: creada.ampliacion.id }, data: { salespersonId: c.vendedorId } });
+    }
+    await prisma.cotizacion.update({ where: { id }, data: { ampliacionCreadaId: creada.ampliacion.id } });
+    await createAuditEntry({
+      entityType: AuditEntityType.cotizacion,
+      entityId: id,
+      projectId: c.projectId,
+      userId,
+      action: AuditAction.updated,
+      description: `Cotización ${c.numero}: pasó a la ampliación ${creada.ampliacion.code}`,
+    });
+    return { id: creada.ampliacion.id, code: creada.ampliacion.code };
+  } finally {
+    creandoAmpliacion.delete(id);
+  }
+}
+
 /** Copia con número nuevo, en borrador y con fecha de hoy (misma validez en días). */
 export async function duplicarCotizacion(id: string, userId: string) {
   const o = await fichaCotizacion(id);
@@ -282,6 +344,40 @@ export type Destinatario = {
   cliente: { nombre: string; direccion: string | null; ciudad: string | null; telefono: string | null; email: string | null };
 };
 
+const PROYECTO_DESTINO = {
+  id: true,
+  code: true,
+  clientName: true,
+  clientPhone: true,
+  clientEmail: true,
+  clientAddress: true,
+  locationCity: true,
+  locationProvince: true,
+} satisfies Prisma.ProjectSelect;
+
+function proyectoComoDestinatario(p: Prisma.ProjectGetPayload<{ select: typeof PROYECTO_DESTINO }>): Destinatario {
+  return {
+    tipo: "proyecto",
+    id: p.id,
+    titulo: p.clientName,
+    subtitulo: `Proyecto ${p.code}`,
+    vinculo: { projectId: p.id },
+    cliente: {
+      nombre: p.clientName,
+      direccion: p.clientAddress,
+      ciudad: [p.locationCity, p.locationProvince].filter((x) => x && x.trim()).join(", ") || null,
+      telefono: telefonoParaPdf(p.clientPhone),
+      email: p.clientEmail,
+    },
+  };
+}
+
+/** Un proyecto puntual, para abrir la cotización ya elegida desde su ficha. */
+export async function destinatarioProyecto(projectId: string): Promise<Destinatario[]> {
+  const p = await prisma.project.findFirst({ where: { id: projectId, deletedAt: null }, select: PROYECTO_DESTINO });
+  return p ? [proyectoComoDestinatario(p)] : [];
+}
+
 export async function buscarDestinatarios(q: string): Promise<Destinatario[]> {
   const t = q.trim();
   if (t.length < 2) return [];
@@ -307,21 +403,13 @@ export async function buscarDestinatarios(q: string): Promise<Destinatario[]> {
     }),
     prisma.project.findMany({
       where: { deletedAt: null, OR: [{ clientName: ci }, { code: ci }] },
-      select: { id: true, code: true, clientName: true, clientPhone: true, clientEmail: true, clientAddress: true, locationCity: true, locationProvince: true, contactoId: true, empresaId: true },
+      select: PROYECTO_DESTINO,
       orderBy: { updatedAt: "desc" },
       take: 6,
     }),
   ]);
-  const ciudad = (c: string | null, p: string | null) => [c, p].filter((x) => x && x.trim()).join(", ") || null;
   return [
-    ...proyectos.map<Destinatario>((p) => ({
-      tipo: "proyecto",
-      id: p.id,
-      titulo: p.clientName,
-      subtitulo: `Proyecto ${p.code}`,
-      vinculo: { projectId: p.id },
-      cliente: { nombre: p.clientName, direccion: p.clientAddress, ciudad: ciudad(p.locationCity, p.locationProvince), telefono: telefonoParaPdf(p.clientPhone), email: p.clientEmail },
-    })),
+    ...proyectos.map(proyectoComoDestinatario),
     ...leads.map<Destinatario>((l) => ({
       tipo: "lead",
       id: l.id,

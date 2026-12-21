@@ -5,11 +5,14 @@ import { toast } from "react-hot-toast";
 import { X } from "lucide-react";
 
 import { convertLeadWithBody, getConversionDefaults, getLead } from "../../api/leads.api";
+import { buscarDestinatarios, type Destinatario } from "../../api/cotizaciones.api";
 import type { FacturacionInput } from "../../api/finance.api";
+import { Elegir } from "../crm/Elegir";
 import { DRAFT_VACIO, draftAInput, FacturacionCampos, type FacturacionDraft } from "../finance/FacturacionCampos";
 
 const inp =
   "w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-app)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]";
+const buscarProyectos = (q: string) => buscarDestinatarios(q).then((r) => r.filter((d) => d.tipo === "proyecto"));
 const lbl = "block text-[11px] uppercase tracking-wider text-[var(--color-text-muted)] mb-1 font-mono";
 
 export function LeadToProjectModal({ leadId, onClose }: { leadId: string; onClose: () => void }) {
@@ -45,6 +48,9 @@ export function LeadToProjectModal({ leadId, onClose }: { leadId: string; onClos
   const [plannedEndDate, setPlannedEndDate] = useState("");
   const [facturacion, setFacturacion] = useState<FacturacionDraft>(DRAFT_VACIO);
   const [saving, setSaving] = useState(false);
+  // Ampliación: el proyecto se cuelga de una obra que ya existe.
+  const [esAmpliacion, setEsAmpliacion] = useState(false);
+  const [obra, setObra] = useState<Destinatario | null>(null);
 
   // Hidratar 1 vez, esperando también a los defaults (o a que fallen, para no
   // trabar el modal si el endpoint no responde).
@@ -61,6 +67,7 @@ export function LeadToProjectModal({ leadId, onClose }: { leadId: string; onClos
   }
 
   const fromProposal = defaults?.source === "proposal";
+  const deCotizacion = defaults?.source === "cotizacion";
 
   const convertMut = useMutation({
     mutationFn: () =>
@@ -70,11 +77,13 @@ export function LeadToProjectModal({ leadId, onClose }: { leadId: string; onClos
         clientEmail: clientEmail.trim() || null,
         clientPhone: clientPhone.trim() || null,
         capacityKwp: Number(capacityKwp),
-        locationCity: locationCity.trim(),
-        locationProvince: locationProvince.trim(),
+        // En una ampliación la ubicación sale de la obra original.
+        locationCity: esAmpliacion ? undefined : locationCity.trim(),
+        locationProvince: esAmpliacion ? undefined : locationProvince.trim(),
         budgetUsd: budgetUsd ? Number(budgetUsd) : null,
         plannedEndDate: plannedEndDate || null,
         facturacion: draftAInput(facturacion) as FacturacionInput,
+        ampliacionDe: esAmpliacion ? obra?.id ?? null : null,
       }),
     onSuccess: (project) => {
       const codeStr = (project as { code?: string }).code;
@@ -93,8 +102,9 @@ export function LeadToProjectModal({ leadId, onClose }: { leadId: string; onClos
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!clientName.trim()) return toast.error("Falta el nombre del cliente");
-    if (!locationCity.trim()) return toast.error("Falta la ciudad");
-    if (!locationProvince.trim()) return toast.error("Falta la provincia");
+    if (esAmpliacion && !obra) return toast.error("Falta elegir de qué obra es la ampliación");
+    if (!esAmpliacion && !locationCity.trim()) return toast.error("Falta la ciudad");
+    if (!esAmpliacion && !locationProvince.trim()) return toast.error("Falta la provincia");
     const n = Number(capacityKwp);
     if (!n || n <= 0) return toast.error("Falta la potencia (kWp)");
     const fact = draftAInput(facturacion);
@@ -131,6 +141,47 @@ export function LeadToProjectModal({ leadId, onClose }: { leadId: string; onClos
               automáticamente al proyecto.
             </p>
             <form onSubmit={submit} className="space-y-3">
+              <div className="space-y-2 rounded-lg border border-[var(--color-border)] p-3">
+                <label className="flex items-center gap-2 text-sm text-[var(--color-text-primary)]">
+                  <input
+                    type="checkbox"
+                    checked={esAmpliacion}
+                    onChange={(e) => {
+                      setEsAmpliacion(e.target.checked);
+                      setObra(null);
+                    }}
+                  />
+                  Es una ampliación de una obra que ya existe
+                </label>
+                {esAmpliacion &&
+                  (obra ? (
+                    <div className="flex items-center gap-2 text-sm">
+                      <span className="font-medium text-[var(--color-text-primary)]">{obra.titulo}</span>
+                      <span className="text-[var(--color-text-muted)]">· {obra.subtitulo}</span>
+                      <button
+                        type="button"
+                        onClick={() => setObra(null)}
+                        aria-label="Cambiar la obra"
+                        className="ml-auto text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <Elegir
+                      buscar={buscarProyectos}
+                      etiqueta={(d) => `${d.titulo} · ${d.subtitulo ?? ""}`}
+                      excluir={[]}
+                      onElegir={setObra}
+                      placeholder="Buscar la obra original por cliente o código"
+                    />
+                  ))}
+                {esAmpliacion && (
+                  <p className="text-[10px] text-[var(--color-text-muted)]">
+                    Queda vinculada a la obra original y toma de ahí la ubicación y los datos de UTE.
+                  </p>
+                )}
+              </div>
               <div>
                 <label className={lbl}>Cliente *</label>
                 <input
@@ -151,27 +202,29 @@ export function LeadToProjectModal({ leadId, onClose }: { leadId: string; onClos
                   className={inp}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className={lbl}>Ciudad *</label>
-                  <input
-                    type="text"
-                    value={locationCity}
-                    onChange={(e) => setLocationCity(e.target.value)}
-                    placeholder="Ej: Montevideo"
-                    className={inp}
-                  />
+              {!esAmpliacion && (
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={lbl}>Ciudad *</label>
+                    <input
+                      type="text"
+                      value={locationCity}
+                      onChange={(e) => setLocationCity(e.target.value)}
+                      placeholder="Ej: Montevideo"
+                      className={inp}
+                    />
+                  </div>
+                  <div>
+                    <label className={lbl}>Provincia *</label>
+                    <input
+                      type="text"
+                      value={locationProvince}
+                      onChange={(e) => setLocationProvince(e.target.value)}
+                      className={inp}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className={lbl}>Provincia *</label>
-                  <input
-                    type="text"
-                    value={locationProvince}
-                    onChange={(e) => setLocationProvince(e.target.value)}
-                    className={inp}
-                  />
-                </div>
-              </div>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className={lbl}>Email cliente</label>
@@ -219,6 +272,11 @@ export function LeadToProjectModal({ leadId, onClose }: { leadId: string; onClos
               {fromProposal && (
                 <p className="text-[10px] text-[var(--color-text-muted)] -mt-1">
                   Potencia y presupuesto tomados de la propuesta comercial. Podés editarlos.
+                </p>
+              )}
+              {deCotizacion && (
+                <p className="text-[10px] text-[var(--color-text-muted)] -mt-1">
+                  Presupuesto tomado de la cotización a medida. Podés editarlo.
                 </p>
               )}
               <div>

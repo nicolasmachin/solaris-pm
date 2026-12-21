@@ -1,6 +1,6 @@
 # Manual de trabajo de Ventas
 
-**Voltia · Uruguay** · Versión 1.38 · del 17/12/26
+**Voltia · Uruguay** · Versión 1.39 · del 21/12/26
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Ventas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio y
@@ -1235,6 +1235,33 @@ moverlo cuando pasa, porque es lo que se ve en la lista. Si una enviada pasó la
 fecha de validez, la lista la muestra como **Vencida**: es un aviso para
 volver a hablar con el cliente, no cambia nada solo.
 
+**Cotizar una ampliación.** Cuando un cliente quiere agrandar una instalación que
+ya tiene, la ampliación tiene que quedar **vinculada a la obra original** y no
+como un proyecto suelto. El camino es este:
+
+1. Se abre el proyecto original y se toca **Crear ampliación** (o el botón
+   **Ampliación** de la ficha del cliente en Experiencia Solar). Sirve para
+   cualquier cliente, también los que se cargaron a mano como ya instalados.
+2. Si todavía no está vendida, se toca **Cotizar primero**: se abre una
+   cotización nueva con ese proyecto ya elegido y el título puesto. Se arma, se
+   guarda y se manda como cualquier otra.
+3. Cuando el cliente acepta, se abre la cotización y se pasa el estado a
+   **Aceptada**. Arriba aparece **Crear la ampliación**: se escribe la potencia
+   que se agrega, se revisan la fecha de inicio y el monto (viene el total de la
+   cotización, con IVA) y se toca **Crear ampliación**.
+
+Si la cotización es en pesos, el monto en dólares se escribe a mano. Cada
+cotización se pasa una sola vez; después, muestra el enlace a la ampliación. Lo
+mismo sirve para una cotización que ya estaba hecha, siempre que en **Para quién
+es** figure el proyecto.
+
+Si la ampliación ya está vendida y no hace falta cotizarla, en **Crear
+ampliación** se completan los datos y el proyecto se crea en el momento.
+
+Una ampliación creada desde el proyecto o desde la cotización **no pregunta qué
+se le factura ni registra la comisión del asesor**, porque no pasa por un lead
+ganado. Qué se le factura se carga después, en la ficha del proyecto.
+
 **Duplicar.** Para hacer una parecida (otro cliente con el mismo trabajo, o una
 versión con otro precio) se abre la que ya está y se toca **Duplicar**: queda
 una nueva, con otro número y en borrador, para cambiar lo que haga falta.
@@ -1273,6 +1300,13 @@ ventanas seguidas:
    la **Fecha estimada fin obra** son opcionales (si la fecha queda vacía,
    Voltia PM pone 90 días desde hoy, como referencia provisoria). Con **Crear
    proyecto** se crea el proyecto y se abre su ficha.
+
+   **Si lo vendido amplía una obra que ya existe**, se tilda **Es una ampliación
+   de una obra que ya existe** y se busca la obra original por el nombre del
+   cliente o el código. El proyecto queda vinculado a ella, y la ciudad y el
+   departamento no se piden porque salen de ahí. Si el lead no tiene propuesta
+   pero sí una cotización a medida en dólares, el presupuesto viene de esa
+   cotización.
 
    **¿Qué se le factura?** Lo contesta el asesor, porque es quien lo acordó con
    el cliente, y Finanzas emite la factura con eso:
@@ -1317,7 +1351,8 @@ el asesor puede pedirle que convierta en proyecto un lead ganado, por ejemplo
 normal"*. Claude pide lo mismo que la ventana: la ciudad, el departamento y qué
 se le factura. Antes de crear nada, muestra cómo va a quedar el proyecto y de
 dónde sale cada dato (la potencia y el monto, de la última propuesta publicada);
-lo crea recién cuando el asesor confirma. El proyecto queda igual que si se
+lo crea recién cuando el asesor confirma. Si es una ampliación, hay que decirle de
+qué obra, para que quede vinculada. El proyecto queda igual que si se
 hubiera creado desde la pantalla. Marcar el lead como ganado desde el chat **no**
 crea el proyecto solo: Claude avisa que falta convertirlo.
 
@@ -1522,6 +1557,7 @@ la Dirección, para resolverlo con el cliente y para que no se repita.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.39 | 21 de diciembre de 2026 | Se agrega cómo cotizar una ampliación desde el proyecto del cliente y pasar la cotización aceptada a un proyecto vinculado al original. Al convertir un lead, se puede indicar que es una ampliación de una obra que ya existe. |
 | 1.38 | 17 de diciembre de 2026 | El asistente de Instagram ya no manda a la persona a escribirle al asesor: le pide el celular, y el lead se crea solo a nombre del asesor, con la factura y la conversación. |
 | 1.37 | 16 de diciembre de 2026 | Desde el chat de Claude se puede elegir de qué asesor es un lead al cargarlo, y pasarlo a otro asesor. |
 | 1.36 | 16 de diciembre de 2026 | Se agrega «Prospección» a las respuestas de cómo nos conoció, para los clientes que Voltia sale a buscar. |

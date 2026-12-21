@@ -743,7 +743,7 @@ anterior. Cómo está armada:
   acceso al portal**. Usan los mismos modales que el listado
   (`CrearUsuarioModal`, `ReenviarAccesoModal`), que terminan con "Copiar
   mensaje". Crear y reenviar piden `EXPERIENCIA_CLIENTES:CREATE`, igual que en el
-  listado; ver como el cliente, solo entrar a la ficha. Crear y reenviar siguen
+  listado; ver como el cliente, solo entrar a la ficha. Con `OPERACIONES:VIEW` aparece **Ampliación**, que abre el `AmpliacionModal` de Proyectos (cap. 03, «Ampliaciones»). Crear y reenviar siguen
   estando también en el paso "Envío del acceso al portal" de la E1, donde además
   abren la plantilla con las credenciales recién generadas.
 - **Mitad izquierda**: el recorrido (`RecorridoPipeline`, mismo lenguaje visual

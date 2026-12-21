@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Copy, Download, FileText, Package, Plus, Save, Search, Trash2, UserPlus, X } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import {
@@ -9,8 +9,10 @@ import {
   borrarCotizacion,
   buscarDestinatarios,
   cambiarEstadoCotizacion,
+  crearAmpliacionDesdeCotizacion,
   crearArticuloVenta,
   crearCotizacion,
+  destinatarioDeProyecto,
   duplicarCotizacion,
   editarArticuloVenta,
   editarCotizacion,
@@ -130,6 +132,7 @@ export function VentasCotizaciones() {
       const n = new URLSearchParams(p);
       if (id) n.set("id", id);
       else n.delete("id");
+      n.delete("projectId");
       return n;
     });
 
@@ -201,7 +204,7 @@ export function VentasCotizaciones() {
           </table>
         </div>
       )}
-      {abierta && <Constructor key={abierta} id={abierta === "nueva" ? null : abierta} onAbrir={abrir} onClose={() => abrir(null)} />}
+      {abierta && <Constructor key={abierta} id={abierta === "nueva" ? null : abierta} projectId={params.get("projectId")} onAbrir={abrir} onClose={() => abrir(null)} />}
     </div>
   );
 }
@@ -432,7 +435,77 @@ function EditorItems({ items, moneda, onChange, soloLectura }: { items: Renglon[
 
 const FORMAS_TRABAJO = ["Servicios profesionales", "Suministro de materiales", "Suministro e instalación"];
 
-function Constructor({ id, onClose, onAbrir }: { id: string | null; onClose: () => void; onAbrir: (id: string) => void }) {
+/**
+ * De la cotización aceptada al proyecto de ampliación, colgado del proyecto
+ * para el que se cotizó. Mientras no está aceptada, solo explica el paso.
+ */
+function PasarAAmpliacion({ ficha, total, sucio }: { ficha: CotizacionFicha; total: number; sucio: boolean }) {
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const puede = usePermission("OPERACIONES", "VIEW");
+  const enDolares = ficha.moneda === "USD";
+  const [kwp, setKwp] = useState("");
+  const [inicio, setInicio] = useState(hoyIso());
+  const [monto, setMonto] = useState<string | null>(null);
+  const montoTxt = monto ?? (enDolares ? total.toFixed(2) : "");
+
+  const crear = useMutation({
+    mutationFn: () => crearAmpliacionDesdeCotizacion(ficha.id, { capacityKwp: num(kwp), startDate: inicio || undefined, budgetUsd: num(montoTxt) }),
+    onSuccess: (p) => {
+      toast.success(`Ampliación ${p.code} creada`);
+      qc.invalidateQueries({ queryKey: ["cotizaciones"] });
+      qc.invalidateQueries({ queryKey: ["cotizacion", ficha.id] });
+      qc.invalidateQueries({ queryKey: ["projects"] });
+      qc.invalidateQueries({ queryKey: ["project", ficha.projectId] });
+      navigate(`/projects/${p.id}`);
+    },
+    onError: (e) => toast.error(getApiErr(e) ?? "No se pudo crear la ampliación"),
+  });
+
+  if (!ficha.project) return null;
+  const caja = "mb-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-card)] px-3 py-2 text-[13px] text-[var(--color-text-secondary)]";
+  if (ficha.ampliacionCreada && !ficha.ampliacionCreada.deletedAt) {
+    return (
+      <p className={caja}>
+        Ya pasó a proyecto:{" "}
+        <Link to={`/projects/${ficha.ampliacionCreada.id}`} className="font-semibold text-[var(--color-accent)] hover:underline">
+          ampliación {ficha.ampliacionCreada.code}
+        </Link>
+      </p>
+    );
+  }
+  if (!puede || ficha.estado === "RECHAZADA") return null;
+  if (ficha.estado !== "ACEPTADA") {
+    return <p className={caja}>Si es una ampliación: cuando el cliente la acepte, pasala a «Aceptada» y desde acá se crea el proyecto, vinculado a {ficha.project.code}.</p>;
+  }
+  return (
+    <div className="mb-4 space-y-3 rounded-lg border border-[var(--color-accent)]/40 bg-[var(--color-bg-card)] p-3">
+      <div>
+        <p className="text-[13px] font-semibold text-[var(--color-text-primary)]">Crear la ampliación</p>
+        <p className="text-[12px] text-[var(--color-text-muted)]">
+          Queda vinculada a {ficha.project.clientName} ({ficha.project.code}), con sus datos, sus etapas y su propio trámite UTE.
+        </p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Campo label="Potencia (kWp) *">
+          <input className={INPUT} inputMode="decimal" value={kwp} onChange={(e) => setKwp(e.target.value)} />
+        </Campo>
+        <Campo label="Fecha de inicio">
+          <input type="date" className={INPUT} value={inicio} onChange={(e) => setInicio(e.target.value)} />
+        </Campo>
+        <Campo label="Monto en dólares, con IVA *">
+          <input className={INPUT} inputMode="decimal" value={montoTxt} onChange={(e) => setMonto(e.target.value)} />
+        </Campo>
+      </div>
+      {sucio && <p className="text-[12px] text-[var(--color-warning-text)]">Hay cambios sin guardar en la cotización: guardalos primero.</p>}
+      <Button onClick={() => crear.mutate()} disabled={sucio || crear.isPending || !(num(kwp) > 0) || !(num(montoTxt) > 0)}>
+        {crear.isPending ? "Creando…" : "Crear ampliación"}
+      </Button>
+    </div>
+  );
+}
+
+function Constructor({ id, projectId, onClose, onAbrir }: { id: string | null; projectId: string | null; onClose: () => void; onAbrir: (id: string) => void }) {
   const qc = useQueryClient();
   const yo = useAuthStore((s) => s.user);
   const puedeGuardar = usePermission("VENTAS", id ? "EDIT" : "CREATE");
@@ -472,6 +545,21 @@ function Constructor({ id, onClose, onAbrir }: { id: string | null; onClose: () 
       clienteEmail: d.cliente.email ?? "",
     });
   };
+
+  // Se llegó desde "Crear ampliación → Cotizar primero": el proyecto ya viene elegido.
+  const { data: delProyecto } = useQuery({
+    queryKey: ["cotizacion-proyecto", projectId],
+    queryFn: () => destinatarioDeProyecto(projectId!),
+    enabled: !id && !!projectId,
+  });
+  useEffect(() => {
+    if (id || !delProyecto) return;
+    elegirExistente(delProyecto);
+    cambiar({ alcanceTitulo: "Ampliación de la instalación fotovoltaica" });
+    // Una sola vez, al llegar el proyecto.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [delProyecto?.id]);
+
   const setNuevo = (patch: Partial<{ nombre: string; telefono: string; email: string }>) => {
     setPara((p) => {
       const base = p?.modo === "nuevo" ? p : { modo: "nuevo" as const, nombre: "", telefono: "", email: "" };
@@ -634,6 +722,8 @@ function Constructor({ id, onClose, onAbrir }: { id: string | null; onClose: () 
                 </select>
               )}
             </div>
+
+            {id && ficha.data && <PasarAAmpliacion ficha={ficha.data} total={Number(ficha.data.total)} sucio={sucio} />}
 
             <div className="space-y-4">
               {/* Para quién */}

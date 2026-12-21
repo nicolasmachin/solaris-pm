@@ -1,6 +1,6 @@
 # Manual de trabajo de Operaciones
 
-**Voltia · Uruguay** · Versión 1.27 · del 20/12/26
+**Voltia · Uruguay** · Versión 1.28 · del 21/12/26
 
 > Este manual explica **cómo trabaja Operaciones**: el procedimiento (qué se hace, quién lo hace, en qué orden y en qué plazo), los lineamientos (las reglas y el criterio para los casos que no son de manual) y las herramientas de Voltia PM que se usan y cómo se usan.
 >
@@ -341,7 +341,7 @@ Botones:
 
 - **Agendar instalación** (o **Ver en calendario** si ya está agendada).
 - **Ver ficha del cliente**: lleva a la ficha de Experiencia Solar.
-- **Crear ampliación**: cuando el cliente amplía una instalación que ya tiene. La ampliación es un proyecto propio, unido al original.
+- **Crear ampliación**: cuando el cliente amplía una instalación que ya tiene. La ampliación es un proyecto propio, unido al original, con sus etapas y su trámite de UTE. Si ya está vendida, se completan los datos y se crea en el momento. Si todavía no, con **Cotizar primero** se arma la cotización, y cuando el cliente la acepta la ampliación se crea desde la misma cotización.
 - **Cargar fotos de obra**: el botón amarillo, baja hasta las fotos.
 - La **fila de accesos** al mismo cliente en los otros módulos: Ventas, Ingeniería, Trámite UTE y Experiencia Solar.
 - A la derecha, la **cuenta regresiva** de la etapa en curso, en días hábiles (se pausa el fin de semana), el estado del proyecto y el **equipo instalador**.
@@ -1179,6 +1179,7 @@ No se manda a obra sin preguntar: se consulta con Ingeniería si sirve.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.28 | 21 de diciembre de 2026 | En «Crear ampliación» se puede cotizar primero: cuando el cliente acepta, la ampliación se crea desde la cotización y queda unida al proyecto original. |
 | 1.27 | 20 de diciembre de 2026 | Un ticket derivado a Operaciones se le puede asignar a una persona del área; le llega un aviso y lo ve en «Asignados a mí». |
 | 1.26 | 17 de diciembre de 2026 | Logística y Compras pueden leer desde el chat de Claude las facturas de los proveedores con su detalle (artículo, cantidad y precio), sin entrar a Finanzas. |
 | 1.25 | 17 de diciembre de 2026 | La mesa de Soporte avisa cuando el inversor perdió el medidor (genera casi nada y parejo): la visita revisa el medidor y el tablero de interconexión. |

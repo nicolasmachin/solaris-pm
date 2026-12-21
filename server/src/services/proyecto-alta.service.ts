@@ -28,6 +28,7 @@ import { copyLatestProposalToProject, getLatestPublishedQuote } from "./proposal
 import { copyLeadAttachmentsToProject, moveLeadMediaToProject } from "./sales/sales.service.js";
 import { crearSuministrosDesdePropuesta } from "./suministros.service.js";
 import { regenerateUteSubstages } from "./ute-sync.service.js";
+import { crearAmpliacion, resolveRootProject } from "./ampliacion.service.js";
 import { badRequest, conflict, notFound } from "../utils/errors.js";
 import { addDays, parseDateOnly, todayUtc } from "../utils/dates.js";
 import { decimalToNumber } from "../utils/serialization.js";
@@ -86,17 +87,25 @@ export async function datosConversion(leadId: string, body: ConvertirLeadInput) 
   const clientAddress = body.clientAddress ?? lead.address ?? null;
   const clientEmail = body.clientEmail ?? lead.clientEmail ?? null;
   const clientPhone = body.clientPhone ?? lead.clientPhone ?? null;
+  // Ampliación de una obra que ya existe (20-dic-2026): se cuelga de la raíz
+  // del árbol, como "Crear ampliación", y hereda de ella ubicación y datos.
+  const ampliacionDe = body.ampliacionDe ? await resolveRootProject(body.ampliacionDe) : null;
+  if (body.ampliacionDe && !ampliacionDe) throw notFound("PROJECT_NOT_FOUND", "No existe el proyecto del que sería ampliación");
+  const raiz = ampliacionDe
+    ? await prisma.project.findUniqueOrThrow({ where: { id: ampliacionDe.id }, select: { locationCity: true, locationProvince: true, clientName: true } })
+    : null;
+
   // Cotización y potencia: prioridad body (lo que el usuario editó en el modal)
-  // > última propuesta publicada > estimado grueso del lead.
-  const quote = await getLatestPublishedQuote(lead.id);
+  // > última propuesta publicada > cotización a medida > estimado grueso del lead.
+  const quote = (await getLatestPublishedQuote(lead.id)) ?? (await cotizacionMedidaDelLead(lead.id));
   const estKwp = lead.estimatedKwp ? decimalToNumber(lead.estimatedKwp) ?? 0 : 0;
   const estBudget = lead.estimatedBudgetUsd ? decimalToNumber(lead.estimatedBudgetUsd) ?? 0 : 0;
   const capacityKwp = body.capacityKwp ?? quote?.potenciaKwp ?? estKwp;
   const budgetUsd = body.budgetUsd ?? quote?.precioUsd ?? estBudget;
   const fuente = (pedido: unknown, dePropuesta: unknown): Fuente =>
     pedido != null ? "pedido" : dePropuesta != null ? "propuesta" : "estimado";
-  const locationCity = body.locationCity?.trim() ?? "";
-  const locationProvince = body.locationProvince?.trim() ?? "";
+  const locationCity = body.locationCity?.trim() || raiz?.locationCity || "";
+  const locationProvince = body.locationProvince?.trim() || raiz?.locationProvince || "";
 
   const missing: string[] = [];
   if (!clientName) missing.push("nombre del cliente");
@@ -118,7 +127,27 @@ export async function datosConversion(leadId: string, body: ConvertirLeadInput) 
     locationCity,
     locationProvince,
     missing,
+    /** La obra original, si es una ampliación. */
+    ampliacionDe: ampliacionDe ? { ...ampliacionDe, clientName: raiz!.clientName } : null,
   };
+}
+
+/**
+ * Monto de la cotización a medida del lead (ampliaciones, cargadores y otros
+ * trabajos que no salen del cotizador solar): la aceptada; si no hay, la última
+ * enviada. Solo en dólares (el presupuesto del proyecto es en dólares). Sin
+ * potencia: la carga quien convierte.
+ */
+export async function cotizacionMedidaDelLead(leadId: string): Promise<{ potenciaKwp: null; precioUsd: number | null } | null> {
+  for (const estado of ["ACEPTADA", "ENVIADA"] as const) {
+    const c = await prisma.cotizacion.findFirst({
+      where: { leadId, estado, deletedAt: null, moneda: "USD" },
+      orderBy: { fecha: "desc" },
+      select: { total: true },
+    });
+    if (c) return { potenciaKwp: null, precioUsd: Number(c.total) };
+  }
+  return null;
 }
 
 /** De dónde salió un dato de la conversión. */
@@ -137,6 +166,8 @@ export interface ConvertirLeadInput {
   startDate?: string;
   modalidadPago?: ModalidadPago | null;
   facturacion?: Facturacion;
+  /** Id de la obra original: el proyecto se crea como su ampliación (código -A1, vinculado). */
+  ampliacionDe?: string | null;
 }
 
 /**
@@ -175,47 +206,103 @@ export async function convertirLeadAProyecto(params: {
         return d;
       })();
   const estimatedMwhYear = capacityKwpFinal * 1.45;
-  const code = await generateProjectCode();
+  const delLead = {
+    // Lo que sale de la venta (pisa lo heredado en una ampliación).
+    capacityKwp: new Prisma.Decimal(capacityKwpFinal),
+    budgetUsd: new Prisma.Decimal(budgetUsdFinal),
+    saleDate: lead.closedAt ?? null,
+    modalidadPago: body.modalidadPago ?? null,
+    ...(body.facturacion ? datosFacturacion(body.facturacion) : {}),
+    salespersonId: lead.assignedToId ?? null,
+  };
 
-  const project = await prisma.project.create({
-    data: {
-      code,
-      clientName,
-      capacityKwp: new Prisma.Decimal(capacityKwpFinal),
-      locationCity,
-      locationProvince,
-      clientAddress,
-      // La ubicación GPS del lead pasa tal cual (mismo domicilio).
-      ubicacionLat: lead.ubicacionLat,
-      ubicacionLng: lead.ubicacionLng,
-      ubicacionEn: lead.ubicacionEn,
-      ubicacionOrigen: lead.ubicacionOrigen,
-      status: ProjectStatus.ACTIVE,
-      // Un cargador de auto no es una obra fotovoltaica: si se convierte en
-      // proyecto, queda afuera de las métricas (se puede cambiar a mano).
-      excludedFromMetrics: lead.lineaNegocio === LineaNegocio.MOVILIDAD_ELECTRICA,
-      startDate,
-      // Fecha de venta = momento en que se cerró el lead como ganado (Tanda 3).
-      saleDate: lead.closedAt ?? null,
-      plannedEndDate,
-      budgetUsd: new Prisma.Decimal(budgetUsdFinal),
-      executedUsd: new Prisma.Decimal(0),
-      estimatedMwhYear: new Prisma.Decimal(estimatedMwhYear.toFixed(2)),
-      co2TonsAvoided: new Prisma.Decimal((estimatedMwhYear * 0.5).toFixed(2)),
-      clientEmail: (body.clientEmail ?? clientEmail ?? "") || "",
-      clientPhone: (body.clientPhone ?? clientPhone ?? "") || "",
-      modalidadPago: body.modalidadPago ?? null,
-      ...(body.facturacion ? datosFacturacion(body.facturacion) : {}),
-      salespersonId: lead.assignedToId ?? null,
-      // CRM: el proyecto es del mismo contacto y empresa que el lead.
-      contactoId: lead.contactoId ?? null,
-      empresaId: lead.empresaId ?? null,
-      createdById: userId,
-    },
-  });
+  let project;
+  let code: string;
+  if (datos.ampliacionDe) {
+    // Ampliación: el proyecto hijo hereda los datos de la obra original
+    // (cliente, documentos UTE, portal) y queda vinculado a ella.
+    const { ampliacion, uteProcess } = await crearAmpliacion({
+      root: datos.ampliacionDe,
+      userId,
+      input: {
+        capacityKwp: capacityKwpFinal,
+        startDate,
+        plannedEndDate,
+        saleDate: lead.closedAt ?? todayUtc(),
+        budgetUsd: budgetUsdFinal,
+        estimatedMwhYear,
+      },
+    });
+    project = await prisma.project.update({
+      where: { id: ampliacion.id },
+      data: {
+        ...delLead,
+        // Lo que el lead no trae queda como en la obra original.
+        saleDate: lead.closedAt ?? ampliacion.saleDate,
+        modalidadPago: body.modalidadPago ?? ampliacion.modalidadPago,
+        salespersonId: lead.assignedToId ?? ampliacion.salespersonId,
+        contactoId: lead.contactoId ?? ampliacion.contactoId,
+        empresaId: lead.empresaId ?? ampliacion.empresaId,
+        ...(body.clientEmail ? { clientEmail: body.clientEmail } : {}),
+        ...(body.clientPhone ? { clientPhone: body.clientPhone } : {}),
+      },
+    });
+    code = project.code;
+    await createInitialPipeline(project.id, startDate, plannedEndDate, null);
+    await applyDeadlineRulesToProject(project.id);
+    await regenerateUteSubstages(prisma, uteProcess);
+    await createAuditEntry({
+      entityType: AuditEntityType.project,
+      entityId: datos.ampliacionDe.id,
+      projectId: datos.ampliacionDe.id,
+      userId,
+      action: AuditAction.updated,
+      description: `Se creó la ampliación ${code} desde el lead ${lead.code}`,
+      metadata: auditMetadata,
+    });
+  } else {
+    code = await generateProjectCode();
 
-  await createInitialPipeline(project.id, startDate, plannedEndDate, null);
-  await crearTramiteUte(project.id, userId);
+    project = await prisma.project.create({
+      data: {
+        code,
+        clientName,
+        capacityKwp: new Prisma.Decimal(capacityKwpFinal),
+        locationCity,
+        locationProvince,
+        clientAddress,
+        // La ubicación GPS del lead pasa tal cual (mismo domicilio).
+        ubicacionLat: lead.ubicacionLat,
+        ubicacionLng: lead.ubicacionLng,
+        ubicacionEn: lead.ubicacionEn,
+        ubicacionOrigen: lead.ubicacionOrigen,
+        status: ProjectStatus.ACTIVE,
+        // Un cargador de auto no es una obra fotovoltaica: si se convierte en
+        // proyecto, queda afuera de las métricas (se puede cambiar a mano).
+        excludedFromMetrics: lead.lineaNegocio === LineaNegocio.MOVILIDAD_ELECTRICA,
+        startDate,
+        // Fecha de venta = momento en que se cerró el lead como ganado (Tanda 3).
+        saleDate: lead.closedAt ?? null,
+        plannedEndDate,
+        budgetUsd: new Prisma.Decimal(budgetUsdFinal),
+        executedUsd: new Prisma.Decimal(0),
+        estimatedMwhYear: new Prisma.Decimal(estimatedMwhYear.toFixed(2)),
+        co2TonsAvoided: new Prisma.Decimal((estimatedMwhYear * 0.5).toFixed(2)),
+        clientEmail: (body.clientEmail ?? clientEmail ?? "") || "",
+        clientPhone: (body.clientPhone ?? clientPhone ?? "") || "",
+        modalidadPago: body.modalidadPago ?? null,
+        ...(body.facturacion ? datosFacturacion(body.facturacion) : {}),
+        salespersonId: lead.assignedToId ?? null,
+        // CRM: el proyecto es del mismo contacto y empresa que el lead.
+        contactoId: lead.contactoId ?? null,
+        empresaId: lead.empresaId ?? null,
+        createdById: userId,
+      },
+    });
+
+    await createInitialPipeline(project.id, startDate, plannedEndDate, null);
+    await crearTramiteUte(project.id, userId);
+  }
 
   // Propuesta con más de un inversor: un sistema por inversor, cada uno su
   // suministro con su trámite UTE. No falla la conversión si algo sale mal.
@@ -270,10 +357,14 @@ export async function convertirLeadAProyecto(params: {
     projectId: project.id,
     userId,
     action: AuditAction.created,
-    description: `Creó proyecto '${project.clientName}' desde lead ${lead.code}`,
+    description: datos.ampliacionDe
+      ? `Creó la ampliación ${code} de ${datos.ampliacionDe.code} desde lead ${lead.code}`
+      : `Creó proyecto '${project.clientName}' desde lead ${lead.code}`,
     metadata: auditMetadata,
   });
-  emitirHecho({ disparador: "proyecto.creado", projectId: project.id });
+  // Una ampliación es de alguien que ya es cliente: no dispara la bienvenida
+  // (tampoco lo hace "Crear ampliación" desde el proyecto).
+  if (!datos.ampliacionDe) emitirHecho({ disparador: "proyecto.creado", projectId: project.id });
   // El usuario del portal se crea solo con la venta, si el cliente tiene mail:
   // el aviso de acceso al portal lo necesita (y si no, lo crea al salir).
   {

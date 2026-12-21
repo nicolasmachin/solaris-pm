@@ -3,8 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, CalendarDays, Check, Mail, MapPin, MessageCircle, Phone, User, Wrench, Zap } from "lucide-react";
 
+import { getProject } from "../../../api/projects.api";
 import { getChecks, type ClienteRecorrido } from "../../../api/clientes.api";
 import { EnlacesModulos } from "../../../components/layout/EnlacesModulos";
+import { AmpliacionModal } from "../../../components/project/AmpliacionModal";
+import { Button } from "../../../components/ui/Button";
 import { Spinner } from "../../../components/ui/Spinner";
 import { usePermission } from "../../../hooks/usePermission";
 import { AccesoPortalAcciones } from "../components/AccesoPortalAcciones";
@@ -64,6 +67,15 @@ export function ClienteFichaPage() {
     queryKey: ["cliente-checks", projectId],
     queryFn: () => getChecks(projectId as string),
     enabled: Boolean(projectId),
+  });
+
+  // Ampliar la planta: el proyecto completo se pide recién al abrir el modal.
+  const puedeAmpliar = usePermission("OPERACIONES", "VIEW");
+  const [ampliando, setAmpliando] = useState(false);
+  const { data: proyecto, isFetching: cargandoProyecto } = useQuery({
+    queryKey: ["project", projectId],
+    queryFn: () => getProject(projectId as string),
+    enabled: ampliando && Boolean(projectId),
   });
 
   // Al abrir, se posa en la etapa donde está el cliente: es lo que se viene a
@@ -253,8 +265,14 @@ export function ClienteFichaPage() {
             className="justify-end"
           />
           <AccesoPortalAcciones ficha={ficha} />
+          {puedeAmpliar && (
+            <Button variant="secondary" onClick={() => setAmpliando(true)} disabled={ampliando && cargandoProyecto}>
+              Ampliación
+            </Button>
+          )}
         </div>
       </div>
+      {ampliando && proyecto && <AmpliacionModal project={proyecto} onClose={() => setAmpliando(false)} />}
 
       {/* Dos columnas a la par: a la izquierda lo que hay que hacer, a la derecha
           lo que pasó. Mitad y mitad — las dos son el trabajo, no una principal y

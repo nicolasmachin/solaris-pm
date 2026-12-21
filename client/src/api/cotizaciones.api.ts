@@ -54,6 +54,8 @@ type Vinculos = {
   empresa: { id: string; razonSocial: string } | null;
   project: { id: string; code: string; clientName: string } | null;
   vendedor: { id: string; name: string } | null;
+  /** El proyecto de ampliación que salió de esta cotización. */
+  ampliacionCreada: { id: string; code: string; deletedAt: string | null } | null;
 };
 
 export type CotizacionFila = Vinculos & {
@@ -108,6 +110,12 @@ export const getCotizaciones = (p: { q?: string; estado?: CotizacionEstado }) =>
 export const getCotizacion = (id: string) => apiClient.get<CotizacionFicha>(`/api/cotizaciones/${id}`).then((r) => r.data);
 export const buscarDestinatarios = (q: string) =>
   apiClient.get<Destinatario[]>("/api/cotizaciones/destinatarios", { params: { q } }).then((r) => r.data);
+/** El proyecto como destinatario, para abrir la cotización ya elegida desde su ficha. */
+export const destinatarioDeProyecto = (projectId: string) =>
+  apiClient.get<Destinatario[]>("/api/cotizaciones/destinatarios", { params: { projectId } }).then((r) => r.data[0] ?? null);
+/** Pasa una cotización aceptada a proyecto de ampliación. */
+export const crearAmpliacionDesdeCotizacion = (id: string, d: { capacityKwp: number; startDate?: string; budgetUsd?: number | null }) =>
+  apiClient.post<{ id: string; code: string }>(`/api/cotizaciones/${id}/ampliacion`, d).then((r) => r.data);
 export const crearCotizacion = (d: ContenidoCotizacion & DestinoCotizacion) =>
   apiClient.post<CotizacionFila>("/api/cotizaciones", d).then((r) => r.data);
 export const editarCotizacion = (id: string, d: ContenidoCotizacion & DestinoCotizacion) =>

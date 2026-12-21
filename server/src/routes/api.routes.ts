@@ -80,7 +80,7 @@ import { createAuditEntriesForChanges, createAuditEntry } from "../services/audi
 import { clearUmbralNotaBajaCache } from "../services/encuestas/encuestas.service.js";
 import { activarPorHecho, crearCheckReagenda } from "../services/clientes/recorrido.service.js";
 import { emitirHecho } from "../services/avisos/emitir.js";
-import { convertirLeadAProyecto, crearProyectoDesdeCero } from "../services/proyecto-alta.service.js";
+import { convertirLeadAProyecto, cotizacionMedidaDelLead, crearProyectoDesdeCero } from "../services/proyecto-alta.service.js";
 import { avisarFechaConfirmada } from "../services/avisos/cambios-de-fecha.js";
 import {
   completarPorEvidencia,
@@ -130,7 +130,7 @@ import {
   moverEtapaLead,
 } from "../services/sales/leads.service.js";
 import { listarLeadsSinTomar, tomarLead } from "../services/sales/leads-sin-tomar.service.js";
-import { crearAmpliacion, resolveRootProject } from "../services/ampliacion.service.js";
+import { crearAmpliacionCompleta } from "../services/ampliacion.service.js";
 import { calcularEstadoResultados, rangeForPeriod } from "../services/finance/resultados.service.js";
 import { listarCobrosPorProyecto } from "../services/finance/cobros.service.js";
 import { calcularVencimiento } from "../services/finance/cuentas-por-pagar.service.js";
@@ -204,7 +204,6 @@ import { tiemposPorEtapa } from "../services/metricas/tiempos-etapa.service.js";
 import { ejecutarReporteMensual } from "../services/reporteSemanal/reporte-mensual.job.js";
 import { recolectarDatos as recolectarReporteSemanal, ejecutarReporteSemanal, destinatario as destinatarioReporteSemanal } from "../services/reporteSemanal/reporte-semanal.job.js";
 import {
-  applyDeadlineRulesToProject,
   countProjectManualOverrides,
   recalculateProjectDeadlines,
   calculateSubstageDeadline,
@@ -1902,21 +1901,13 @@ export async function registerApiRoutes(app: FastifyInstance) {
       const params = z.object({ id: z.string() }).parse(request.params);
       const body = ampliacionCreateSchema.parse(request.body);
 
-      // Se cuelga de la RAÍZ, no del proyecto sobre el que se paró el usuario:
-      // el árbol de ampliaciones es plano.
-      const root = await resolveRootProject(params.id);
-      if (!root) throw notFound("PROJECT_NOT_FOUND", "Proyecto no encontrado");
-
-      const startDate = body.startDate ? parseDateOnly(body.startDate) : todayUtc();
-      const plannedEndDate = body.plannedEndDate ? parseDateOnly(body.plannedEndDate) : null;
-
-      const { ampliacion, uteProcess } = await crearAmpliacion({
-        root,
+      const creada = await crearAmpliacionCompleta({
+        projectId: params.id,
         userId: user.id,
         input: {
           capacityKwp: body.capacityKwp,
-          startDate,
-          plannedEndDate,
+          startDate: body.startDate ? parseDateOnly(body.startDate) : todayUtc(),
+          plannedEndDate: body.plannedEndDate ? parseDateOnly(body.plannedEndDate) : null,
           saleDate: body.saleDate ? parseDateOnly(body.saleDate) : todayUtc(),
           budgetUsd: body.budgetUsd ?? null,
           estimatedMwhYear: body.estimatedMwhYear ?? null,
@@ -1928,40 +1919,10 @@ export async function registerApiRoutes(app: FastifyInstance) {
             : undefined,
         },
       });
-
-      // Mismo armado que un proyecto nuevo: el pipeline es idéntico por ahora.
-      // Si el plannedEndDate no vino, se usa el mismo placeholder de 90 días que
-      // POST /projects para poder repartir las etapas.
-      await createInitialPipeline(
-        ampliacion.id,
-        startDate,
-        plannedEndDate ?? addDays(startDate, 90),
-        ampliacion.modalidadPago ?? null,
-      );
-      await applyDeadlineRulesToProject(ampliacion.id);
-      await regenerateUteSubstages(prisma, uteProcess);
-
-      // Se audita en los DOS proyectos. Que el historial del original registre
-      // que se le hizo una ampliación es la mitad del valor de la feature.
-      await createAuditEntry({
-        entityType: AuditEntityType.project,
-        entityId: ampliacion.id,
-        projectId: ampliacion.id,
-        userId: user.id,
-        action: AuditAction.created,
-        description: `Creó la ampliación ${ampliacion.code} sobre ${root.code}`,
-      });
-      await createAuditEntry({
-        entityType: AuditEntityType.project,
-        entityId: root.id,
-        projectId: root.id,
-        userId: user.id,
-        action: AuditAction.updated,
-        description: `Se creó la ampliación ${ampliacion.code}`,
-      });
+      if (!creada) throw notFound("PROJECT_NOT_FOUND", "Proyecto no encontrado");
 
       const conEtapas = await prisma.project.findUniqueOrThrow({
-        where: { id: ampliacion.id },
+        where: { id: creada.ampliacion.id },
         include: {
           stages: { orderBy: { order: "asc" } },
           solarSystems: { where: { deletedAt: null }, orderBy: { order: "asc" } },
@@ -7547,11 +7508,16 @@ export async function registerApiRoutes(app: FastifyInstance) {
     const estKwp = lead.estimatedKwp ? decimalToNumber(lead.estimatedKwp) : null;
     const estBudget = lead.estimatedBudgetUsd ? decimalToNumber(lead.estimatedBudgetUsd) : null;
 
+    // Sin propuesta del cotizador solar, el monto sale de la cotización a medida.
+    const medida = quote?.precioUsd == null ? await cotizacionMedidaDelLead(id) : null;
+
     const capacityKwp = quote?.potenciaKwp ?? estKwp ?? null;
-    const budgetUsd = quote?.precioUsd ?? estBudget ?? null;
-    const source: "proposal" | "lead" | null =
+    const budgetUsd = quote?.precioUsd ?? medida?.precioUsd ?? estBudget ?? null;
+    const source: "proposal" | "cotizacion" | "lead" | null =
       quote && (quote.potenciaKwp != null || quote.precioUsd != null)
         ? "proposal"
+        : medida?.precioUsd != null
+        ? "cotizacion"
         : capacityKwp != null || budgetUsd != null
           ? "lead"
           : null;
@@ -7635,6 +7601,8 @@ export async function registerApiRoutes(app: FastifyInstance) {
       modalidadPago: z.nativeEnum(ModalidadPago).nullable().optional(),
       // Qué se le factura al cliente: obligatorio al crear el proyecto.
       facturacion: facturacionSchema.optional(),
+      // La obra original, si lo que se vendió es una ampliación.
+      ampliacionDe: z.string().nullable().optional(),
     })
     .strict()
     .optional();

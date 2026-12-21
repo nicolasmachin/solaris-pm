@@ -829,6 +829,13 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
           .optional()
           .describe("Cómo paga. Con FINANCIACION_BANCARIA queda prevista la cuota única del banco."),
         nombre: z.string().optional().describe("Solo si el proyecto tiene que ir a otro nombre que el lead"),
+        ampliacion_de: z
+          .string()
+          .optional()
+          .describe(
+            "Solo si lo vendido amplía una obra ya hecha: id del proyecto original (de buscar_proyecto). " +
+              "El proyecto nace como su ampliación (código terminado en -A1), vinculado a él.",
+          ),
         direccion: z.string().optional(),
         email: z.string().email().optional(),
         telefono: z.string().optional(),
@@ -857,6 +864,7 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
         plannedEndDate: args.fecha_fin_prevista,
         modalidadPago: args.modalidad_pago,
         facturacion,
+        ampliacionDe: args.ampliacion_de,
       };
       const usdTexto = (n: number) => usd(n) ?? "—";
 
@@ -877,6 +885,7 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
                 ? `${usdTexto(d.budgetUsd)}${DE[d.fuenteMonto]}`
                 : "SIN MONTO: no hay propuesta publicada ni estimado; pasá monto_usd o queda en 0",
             ],
+            ["Ampliación de", d.ampliacionDe ? `${d.ampliacionDe.clientName} (${d.ampliacionDe.code})` : null],
             ["Ubicación", `${d.locationCity}, ${d.locationProvince}`],
             ["Dirección", d.clientAddress],
             ["Teléfono", d.clientPhone],

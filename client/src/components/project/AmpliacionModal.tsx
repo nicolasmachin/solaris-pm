@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 
+import { usePermission } from "../../hooks/usePermission";
 import { createAmpliacion } from "../../api/projects.api";
 import type { Project } from "../../types/api.types";
 import { todayLocalISO } from "../../utils/date";
@@ -26,6 +27,7 @@ import {
 export function AmpliacionModal({ project, onClose }: { project: Project; onClose: () => void }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const puedeCotizar = usePermission("VENTAS", "CREATE");
   const [solarForm, setSolarForm] = useState<SolarSystemFormValues>(EMPTY_SOLAR_SYSTEM_FORM);
   const [budgetUsd, setBudgetUsd] = useState("");
   const [startDate, setStartDate] = useState(todayLocalISO());
@@ -102,6 +104,25 @@ export function AmpliacionModal({ project, onClose }: { project: Project; onClos
         </div>
 
         <form onSubmit={handleSubmit} className="max-h-[80vh] space-y-5 overflow-y-auto px-6 py-5">
+          {puedeCotizar && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-accent)]/40 px-4 py-3">
+              <p className="min-w-0 flex-1 text-xs text-[var(--color-text-secondary)]">
+                <span className="font-semibold text-[var(--color-text-primary)]">¿Todavía no está vendida?</span>{" "}
+                Cotizala primero: cuando el cliente la acepte, el proyecto se crea desde la cotización.
+              </p>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  onClose();
+                  navigate(`/ventas/cotizaciones?id=nueva&projectId=${project.id}`);
+                }}
+              >
+                Cotizar primero
+              </Button>
+            </div>
+          )}
+
           <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-app)] px-4 py-3">
             <p className="mb-3 text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
               Se hereda de la obra original

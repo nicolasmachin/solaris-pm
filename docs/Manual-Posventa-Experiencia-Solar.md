@@ -1,6 +1,6 @@
 # Manual de Posventa — Experiencia Solar
 
-**Voltia · Uruguay** · Versión 1.59 · del 20/12/26
+**Voltia · Uruguay** · Versión 1.60 · del 21/12/26
 
 > Este manual es **el procedimiento y el manual de uso de Voltia PM, juntos**. Cada
 > paso dice qué hay que hacer, quién lo hace, en qué plazo, **y en qué pantalla de
@@ -1091,6 +1091,12 @@ mitad:
 **La fila de enlaces del encabezado** —Ventas · Proyecto · Ingeniería · Trámite
 UTE · Experiencia Solar— lleva al **mismo cliente** en el otro módulo. Está igual
 en todas las pantallas y sólo muestra los módulos que podés abrir.
+
+**El botón Ampliación**, también en el encabezado, sirve para que Ventas u
+Operaciones coticen o creen una ampliación de esa planta, vinculada al cliente.
+Funciona también con los clientes cargados a mano como ya instalados. Lo ven
+solo quienes tienen acceso a Operaciones; Experiencia Solar no cotiza: pasa el
+pedido a ventas (Anexo de respuestas, «Ampliación»).
 
 **Qué hacés acá, en orden:**
 
@@ -2237,6 +2243,7 @@ sacar y se suben, no se retocan a mano.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.60 | 21 de diciembre de 2026 | La ficha del cliente tiene un botón «Ampliación» para que Ventas u Operaciones coticen o creen la ampliación de esa planta. |
 | 1.59 | 20 de diciembre de 2026 | Los tickets tienen un área y, si se quiere, una persona a cargo dentro del área, con el filtro «Asignados a mí». Se pueden editar desde el chat de Claude. |
 | 1.58 | 19 de diciembre de 2026 | Las plantas Huawei también muestran en el portal la curva del día y el flujo de energía de ese momento, como las Growatt. |
 | 1.57 | 18 de diciembre de 2026 | Se agrega «Nuevo cliente»: cargar a mano un cliente ya instalado y habilitado, sin etapas ni trámite y fuera de las métricas, también desde el chat de Claude. |

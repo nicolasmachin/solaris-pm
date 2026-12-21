@@ -947,7 +947,7 @@ model Project {
   facturarSinIvaUsd               Decimal?                       @db.Decimal(14, 2)
   facturaEmitida                  Boolean                        @default(false)
   facturaEmitidaEn                DateTime?                      @db.Timestamptz(6)
-  cotizaciones                    Cotizacion[]
+  cotizaciones                    Cotizacion[]                   @relation("CotizacionProyecto")
   deletedAt                       DateTime?                      @db.Timestamptz(6)
   createdAt                       DateTime                       @default(now()) @db.Timestamptz(6)
   updatedAt                       DateTime                       @updatedAt @db.Timestamptz(6)
@@ -964,6 +964,7 @@ model Project {
   @@index([saleDate])
   @@index([deletedAt])
   @@map("projects")
+  cotizacionDeAmpliacion          Cotizacion?                    @relation("CotizacionAmpliacion")
 }
 
 // ─── Traspasos entre áreas ───────────────────────────────────────────────────
@@ -7322,7 +7323,11 @@ model Cotizacion {
   empresaId        String?
   empresa          Empresa?         @relation(fields: [empresaId], references: [id], onDelete: SetNull)
   projectId        String?
-  project          Project?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  project          Project?         @relation("CotizacionProyecto", fields: [projectId], references: [id], onDelete: SetNull)
+  /// La ampliación que se creó desde esta cotización aceptada (proyecto hijo
+  /// de `projectId`). Una sola: no se crea dos veces.
+  ampliacionCreadaId String?          @unique
+  ampliacionCreada   Project?         @relation("CotizacionAmpliacion", fields: [ampliacionCreadaId], references: [id], onDelete: SetNull)
   clienteNombre    String
   clienteDireccion String?
   clienteCiudad    String?

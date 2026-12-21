@@ -229,3 +229,54 @@ export async function crearAmpliacion(params: {
 
   return { ampliacion, uteProcess, clientesCopiados: clientesDelPadre.length };
 }
+
+/**
+ * La ampliación entera, como el botón "Crear ampliación": el proyecto hijo
+ * (`crearAmpliacion`), su pipeline, sus vencimientos, las subetapas del trámite
+ * UTE y la auditoría en los dos proyectos. La usan la ruta
+ * `POST /projects/:id/ampliaciones` y la cotización aceptada
+ * (`POST /cotizaciones/:id/ampliacion`).
+ */
+export async function crearAmpliacionCompleta(params: {
+  /** Cualquier proyecto del árbol: se cuelga de la raíz. */
+  projectId: string;
+  input: AmpliacionInput;
+  userId: string;
+  /** Para el historial: "desde la cotización 2026-012". */
+  origen?: string;
+}) {
+  const root = await resolveRootProject(params.projectId);
+  if (!root) return null;
+  const { createInitialPipeline } = await import("./project.service.js");
+  const { applyDeadlineRulesToProject } = await import("./deadline.service.js");
+  const { regenerateUteSubstages } = await import("./ute-sync.service.js");
+  const { createAuditEntry } = await import("./audit.service.js");
+  const { AuditAction, AuditEntityType } = await import("@prisma/client");
+
+  const { ampliacion, uteProcess } = await crearAmpliacion({ root, input: params.input, userId: params.userId });
+  // Mismo armado que un proyecto nuevo. Sin fin previsto, el placeholder de 90
+  // días que usa POST /projects para repartir las etapas.
+  const fin = params.input.plannedEndDate ?? new Date(params.input.startDate.getTime() + 90 * 86_400_000);
+  await createInitialPipeline(ampliacion.id, params.input.startDate, fin, ampliacion.modalidadPago ?? null);
+  await applyDeadlineRulesToProject(ampliacion.id);
+  await regenerateUteSubstages(prisma, uteProcess);
+
+  const desde = params.origen ? ` ${params.origen}` : "";
+  await createAuditEntry({
+    entityType: AuditEntityType.project,
+    entityId: ampliacion.id,
+    projectId: ampliacion.id,
+    userId: params.userId,
+    action: AuditAction.created,
+    description: `Creó la ampliación ${ampliacion.code} sobre ${root.code}${desde}`,
+  });
+  await createAuditEntry({
+    entityType: AuditEntityType.project,
+    entityId: root.id,
+    projectId: root.id,
+    userId: params.userId,
+    action: AuditAction.updated,
+    description: `Se creó la ampliación ${ampliacion.code}${desde}`,
+  });
+  return { ampliacion, root };
+}
