@@ -203,8 +203,8 @@ TEMAS_FAQ = [
       "nombres siempre:",
       "<strong>El portal de Voltia:</strong> lo primero que ve, una vez habilitado, es <strong>su planta</strong>: "
       "cuánto generan los paneles en ese momento, cuánto consume la casa y cuánto le vende o le compra a UTE, y su "
-      "generación y su consumo por hora, día, mes y año (en Huawei, por ahora, sin la curva del día). Además: el "
-      "trámite UTE, los reclamos, las encuestas, los reportes mensuales, los videos que se le mandaron, y donde "
+      "generación y su consumo por hora, día, mes y año, sea Growatt o Huawei. El consumo y lo que compra o "
+      "vende aparecen si la planta tiene medidor. Además: el trámite UTE, los reclamos, las encuestas, los reportes mensuales, los videos que se le mandaron, y donde "
       "carga su fecha de corte y su tarifa.",
       "<strong>La aplicación de tu inversor:</strong> es de la marca del inversor, no de Voltia. <strong>Desde el "
       "28 de octubre de 2026 ya no se le da al cliente</strong>: todo lo que mostraba está en el portal de Voltia. "
@@ -343,11 +343,17 @@ TEMAS_FAQ = [
       "Cómo <strong>abrir un reclamo desde el portal de Voltia</strong>, para la próxima."],
      "es raro que lo reporte el cliente primero: con falla, el inversor sigue conectado y la reporta, así que "
      "<strong>Voltia debería enterarse antes y contactarlo</strong>. Para eso está la <strong>mesa de "
-     "Soporte</strong> de Voltia PM (menú <strong>Soporte</strong>): cada media hora con sol revisa todas las "
-     "plantas y, si una lleva una hora sin generar o sin comunicar mientras las demás sí generan, abre un caso que "
-     "explica qué pasa (\"el inversor no ve la red: casi siempre es la llave\", \"dejó de mandar datos a las "
+     "Soporte</strong> de Voltia PM (menú <strong>Soporte</strong>): cada media hora, de 6 a 20:30, revisa "
+     "todas las plantas y abre un caso si una lleva una hora sin generar o sin comunicar mientras las demás sí "
+     "generan, si el inversor está en falla con luz en los paneles (en la primera revisión, sin esperar la hora) o "
+     "si lleva dos horas generando casi nada y parejo mientras las demás tienen buen sol (casi siempre, el inversor "
+     "perdió el medidor). Cada caso explica qué pasa (\"el inversor no ve la red: casi siempre es la llave\", \"dejó de mandar datos a las "
      "16:23\"). Desde el caso, <strong>Avisar al cliente</strong> le manda un mensaje listo para revisar, que le "
-     "llega a su portal y al celular; nunca le escribe el sistema solo. Si llama él primero, algo falló en el "
+     "llega a su portal y al celular. En dos casos Voltia PM le puede avisar solo, si ese aviso está activado: "
+     "cuando la planta lleva <strong>2 horas parada por la llave</strong> y cuando lleva <strong>24 horas sin "
+     "comunicar</strong>. Sale de 8 a 20, una vez por caso; mientras no está activado, Experiencia Solar recibe un "
+     "ensayo de lo que se habría avisado. Las fallas del inversor y la generación baja las avisa siempre una "
+     "persona. Si llama él primero, algo falló en el "
      "monitoreo. Se registra como caso técnico. Si el cliente no abre el ticket, lo abre Experiencia Solar, pero "
      "la meta es que lo haga solo.",
      "a Operaciones [A CONFIRMAR]"),
@@ -1061,6 +1067,33 @@ def construir():
                   "muestra los módulos que podés abrir.", margen=20, tamano=14),
         p))
 
+    nueva("ClienteInstalado.dc.html", "28b · Nuevo cliente y ampliación", lambda p: pagina(
+        "Nuevo cliente y ampliación",
+        kicker("CAPÍTULO 8 · HERRAMIENTA 3")
+        + titulo("Cargar un cliente ya instalado")
+        + bajada("Con el botón <strong>Nuevo cliente</strong>, arriba del listado, o pidiéndoselo al chat de "
+                 "Claude conectado a Voltia PM. Es para un cliente cuya planta ya está terminada y habilitada "
+                 "por UTE: por ejemplo, uno de antes de Voltia PM que no estaba en la planilla.")
+        + aviso("<strong>No es una venta nueva.</strong> No arma las etapas de la obra ni el trámite de UTE, no "
+                "aparece en Proyectos y no cuenta en las métricas ni en los indicadores. Entra directo a la "
+                "<strong>Post-Habilitación (E3)</strong>.", "ojo", margen=22)
+        + subtitulo("Qué se carga", margen=26)
+        + numerados(["El <strong>nombre</strong>, el <strong>departamento</strong> y la <strong>potencia</strong>.",
+                     "<strong>La fecha de habilitación de UTE</strong>, que es la más importante: de ahí salen los "
+                     "mantenimientos, las encuestas de aniversario, el plan de granizo y la vigilancia de Soporte. "
+                     "Si no se sabe el día exacto, se carga uno aproximado y se marca «es aproximada».",
+                     "Después, desde la ficha, <strong>la planta del inversor y los reportes mensuales</strong>, "
+                     "como con cualquier cliente."], margen=14)
+        + parrafo("Si ya hay un cliente con el mismo nombre o el mismo celular, Voltia PM avisa antes de crearlo.",
+                  margen=18)
+        + subtitulo("El botón Ampliación", margen=30)
+        + parrafo("Está en el encabezado de la ficha. Sirve para que Ventas u Operaciones coticen o creen una "
+                  "ampliación de esa planta, vinculada al cliente. Funciona también con los clientes cargados a "
+                  "mano como ya instalados.", margen=12)
+        + aviso("<strong>Experiencia Solar no cotiza: pasa el pedido a Ventas.</strong> El botón lo ven solo "
+                "quienes tienen acceso a Operaciones.", "clave", margen=18),
+        p))
+
     nueva("MensajesModelo.dc.html", "29 · Los mensajes modelo", lambda p: pagina(
         "Los mensajes modelo",
         kicker("CAPÍTULO 9")
@@ -1231,6 +1264,23 @@ def construir():
         + aviso("<strong>Derivar no es responder.</strong> Si un reclamo se deriva a Ingeniería, el cliente "
                 "igual tiene que recibir una respuesta ese día: \"ya lo estamos viendo con el equipo "
                 "técnico\".", "duro", margen=22),
+        p))
+
+    nueva("TicketsACargo.dc.html", "30b · Quién tiene cada ticket", lambda p: pagina(
+        "Quién tiene cada ticket",
+        kicker("CAPÍTULO 10")
+        + titulo("Quién tiene cada ticket: el área y la persona")
+        + bajada("Todo ticket está <strong>en un área</strong>, y dentro del área puede tener <strong>una persona "
+                 "a cargo</strong> o quedar para toda el área hasta que alguien lo tome.")
+        + tabla(["DATO", "CÓMO FUNCIONA"],
+                [["El área", "Experiencia Solar mientras no se deriva, o Ingeniería u Operaciones"],
+                 ["La persona", "Se cambia en el ticket, con <strong>Área</strong>, <strong>A cargo</strong> y "
+                  "<strong>Asignar</strong>. Si se elige a alguien de otra área, el ticket pasa solo a esa área"],
+                 ["El aviso", "A quien se lo asignan le llega un aviso"],
+                 ["Los de cada uno", "En la lista de tickets, <strong>Asignados a mí</strong>"]],
+                anchos=[150, None], margen=24)
+        + parrafo("También se puede pedir desde el chat de Claude: <em>\"pasale el ticket de tal cliente a tal "
+                  "persona, con prioridad alta\"</em>.", margen=22),
         p))
 
     nueva("Encuestas.dc.html", "31 · Encuestas de satisfacción", lambda p: pagina(

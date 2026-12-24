@@ -1165,7 +1165,8 @@ Arriba hay una franja fija con:
   (por ejemplo, baterías) con su precio, y la propuesta pasa a mostrar dos
   variantes.
 - **Financiación:** no se carga nada; las cuotas a 24, 36 y 60 meses salen
-  solas. En las propuestas a empresas no van.
+  solas. En las propuestas a empresas van solo si se marca la financiación del
+  BBVA.
 - **Notas del asesor:** opcionales.
 
 Algunos campos pueden aparecer bloqueados con la leyenda **Fijado por
