@@ -1,6 +1,6 @@
 # Manual de trabajo de Ventas
 
-**Voltia · Uruguay** · Versión 1.46 · del 24/12/26
+**Voltia · Uruguay** · Versión 1.47 · del 24/12/26
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Ventas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio y
@@ -116,7 +116,7 @@ factura de UTE y las fotos del techo, que es lo que lo convierte en lead.
 > Esto sirve para casas que gastan mucho en UTE, de $5.000 para arriba. Para que valga la pena.<br>
 > La instalación que hacemos es llave en mano; ponemos todos los equipos, los instalamos, lo dejamos andando y tramitamos todo frente a UTE.<br>
 > El precio depende del tamaño de la instalación, pero para una casa normal está entre 8.000 y 10.000 dólares.<br>
-> Con el ahorro que se da en la factura de UTE se recupera la inversión en 5-7 años. Después de eso la vida útil de la instalación es de 25 años por lo menos.<br>
+> Con el ahorro que se da en la factura de UTE se recupera la inversión en 7-9 años, según la tarifa que tengas. Después de eso la vida útil de la instalación es de 25 años por lo menos.<br>
 > Respecto a la forma de pago tenemos financiación por medio de BBVA hasta en 5 años, o también puede ser contado 50% antes y 50% al terminar.<br>
 > Para avanzar con más detalles y valores mas concretos nos podes pasar una factura de UTE y algunas fotos del lugar disponible en el techo de la casa.<br>
 > Además, te hago algunas consultas para ver la viabilidad de realizar la instalación:<br>
@@ -1657,6 +1657,7 @@ la Dirección, para resolverlo con el cliente y para que no se repita.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.47 | 24 de diciembre de 2026 | El primer mensaje al interesado dice que la inversión se recupera en 7 a 9 años, según la tarifa, para que coincida con las propuestas. |
 | 1.46 | 24 de diciembre de 2026 | El cotizador compara lo que genera el sistema con lo que consume el cliente en el año, para no pasarse del límite de venta a UTE. |
 | 1.45 | 24 de diciembre de 2026 | En las propuestas residenciales baja el ahorro estimado, sobre todo en Doble y Triple, y el retorno sale más largo. Se explica por qué. |
 | 1.44 | 24 de diciembre de 2026 | El retorno, el gráfico y las cuotas del BBVA de la propuesta se calculan siempre sobre el sistema base, sin los ítems adicionales. |
