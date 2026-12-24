@@ -20,6 +20,11 @@
 - Desde el chat de Claude ya se puede pedir todo lo que tiene el cotizador, en residencial y en empresa: se suman los ítems adicionales, la fecha, el nombre del cliente en la propuesta y la cotización del dólar.
 - Si administración fijó la cotización del dólar, el chat no la cambia y lo avisa.
 
+#### Arreglos
+
+- En las propuestas con ítems adicionales, el retorno, el gráfico de los 15 años y las cuotas del BBVA se calculan todos sobre el sistema base. Antes el gráfico y las cuotas sumaban los adicionales y el retorno no.
+- En el resumen de la propuesta a empresas, la inversión también es la del sistema base; los adicionales se aclaran aparte. Las propuestas ya publicadas no cambian sus números de retorno ni sus cuotas.
+
 ## v16.4
 
 ### 23 de diciembre de 2026

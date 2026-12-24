@@ -208,3 +208,16 @@ test("EMPRESA: en suscriptor no sale el plazo automático, pero se respeta el es
   assert.ok(con("4 a 5 semanas").includes("a coordinar según la autorización del MIEM"));
   assert.ok(con("20 a 24 semanas").includes("20 a 24 semanas"));
 });
+
+test("con ítems adicionales, el resumen de empresa muestra la inversión del sistema base", () => {
+  const itemsAdicionales = [{ id: "1", nombre: "Cargador", descripcion: "", precioSinIvaUsd: 5000 }];
+  const extra = { factura: facturaGc2, incluirFinanciacion: true };
+  const resumen = (t: string) => t.slice(t.indexOf("Inversión (sin IVA)"), t.indexOf("Generación anual"));
+  const base = textoDe("EMPRESA", extra);
+  const conItems = textoDe("EMPRESA", { ...extra, itemsAdicionales });
+  assert.ok(resumen(base).length > 0);
+  assert.equal(resumen(conItems), resumen(base));
+  assert.ok(conItems.includes("No incluye los ítems adicionales opcionales"));
+  assert.ok(conItems.includes("Las cuotas corresponden al sistema base"));
+  assert.ok(!base.includes("Las cuotas corresponden al sistema base"));
+});

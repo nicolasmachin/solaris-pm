@@ -404,7 +404,7 @@ export const calculatorLabels = {
   // ── Retorno de inversión ──
   retornoInversion16Anios: {
     label: "Retorno de inversión (año 0–15)",
-    descripcion: "Flujo acumulado por año: −inversión + ahorro anual acumulado.",
+    descripcion: "Flujo acumulado por año: −inversión (sin ítems adicionales) + ahorro anual acumulado.",
     unidad: "USD",
     orden: 700,
   },

@@ -1,6 +1,6 @@
 # Manual de trabajo de Gerencia
 
-**Voltia · Uruguay** · Versión 0.47 — 24 de diciembre de 2026 · *en armado*
+**Voltia · Uruguay** · Versión 0.48 — 24 de diciembre de 2026 · *en armado*
 
 > Este manual reúne **los criterios y las decisiones estratégicas** de Voltia: qué
 > se decidió, por qué, y cómo se aplica cuando aparece un caso nuevo. No es un
@@ -103,6 +103,10 @@ controles que frenen la venta.
 - **La financiación del BBVA es opcional**: la propuesta sale sin ella y el asesor
   la muestra si le sirve a esa empresa. La comisión del BBVA sigue dentro del
   costo, se muestre o no.
+
+- **Los ítems adicionales no entran en los cálculos**, tampoco en las propuestas
+  residenciales: el retorno, el gráfico y las cuotas son siempre los del sistema
+  base. Los adicionales se muestran aparte, con su precio.
 
 **Por qué.** Las tarifas residenciales no son las que paga una empresa, y el
 ahorro calculado con ellas no era real.
@@ -1387,6 +1391,7 @@ decisión vigente.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 0.48 | 24 de diciembre de 2026 | Los ítems adicionales de una propuesta no entran en el retorno, el gráfico ni las cuotas, en residencial y en empresa. |
 | 0.47 | 24 de diciembre de 2026 | En las empresas, el contrato, el plan de pagos y el aviso de cobro pasan a 5, 45, 30 y 20 %, y la financiación del BBVA queda opcional en la propuesta. |
 | 0.46 | 23 de diciembre de 2026 | Condiciones propias para las propuestas a empresas: régimen, tarifa real, ahorro por energía, precio sin IVA, pagos 5, 45, 30 y 20 % y sin BBVA. |
 | 0.45 | 18 de diciembre de 2026 | Un cliente que ya estaba instalado se carga en Experiencia Solar, sin etapas ni trámite y fuera de las métricas: no es una venta nueva. |

@@ -1,6 +1,6 @@
 # Manual de trabajo de Ventas
 
-**Voltia · Uruguay** · Versión 1.42 · del 24/12/26
+**Voltia · Uruguay** · Versión 1.44 · del 24/12/26
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Ventas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio y
@@ -1163,7 +1163,10 @@ Arriba hay una franja fija con:
   la distancia a la instalación y el plazo de entrega. De acá sale el precio.
 - **Ítems adicionales (Variante B):** con **Agregar ítem** se suma algo opcional
   (por ejemplo, baterías) con su precio, y la propuesta pasa a mostrar dos
-  variantes.
+  variantes. Los adicionales se ven solo ahí, en la cotización: el retorno, la
+  rentabilidad, el gráfico de los 15 años y las cuotas del BBVA se calculan
+  siempre sobre el sistema base. Si el cliente los quiere financiar, la cuota va a
+  ser más alta que la de la propuesta.
 - **Financiación:** no se carga nada; las cuotas a 24, 36 y 60 meses salen
   solas. En las propuestas a empresas van solo si se marca la financiación del
   BBVA.
@@ -1636,6 +1639,7 @@ la Dirección, para resolverlo con el cliente y para que no se repita.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.44 | 24 de diciembre de 2026 | El retorno, el gráfico y las cuotas del BBVA de la propuesta se calculan siempre sobre el sistema base, sin los ítems adicionales. |
 | 1.42 | 24 de diciembre de 2026 | Desde el chat de Claude se puede dictar todo lo que tiene el cotizador: se suman los ítems adicionales, la fecha, el nombre del cliente en la propuesta y la cotización del dólar. |
 | 1.41 | 24 de diciembre de 2026 | En las empresas, el contrato y el plan de pagos ya salen con 5, 45, 30 y 20 %, sin corregirlos a mano. La financiación del BBVA pasa a ser opcional en la propuesta de empresa. |
 | 1.40 | 23 de diciembre de 2026 | Las propuestas a empresas cambian: se elige entre microgeneración y suscriptor con generación, se usa la tarifa real de la empresa, el ahorro se calcula por la energía, el precio va sin IVA, los pagos son 5, 45, 30 y 20 % y no se ofrece el BBVA. |

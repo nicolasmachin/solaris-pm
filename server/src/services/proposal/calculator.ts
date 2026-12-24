@@ -299,7 +299,8 @@ export function calculate(
   // El monto a financiar se expresa en Unidades Indexadas, se le suma un % de
   // gastos administrativos sobre el capital, se calcula la cuota con PMT y se
   // aplica un factor por plazo; el resultado se vuelve a pesos con el valor UI.
-  const capitalLiquidoUI = (totalFinalConIva * dolar) / defaults.cotizacionUI;
+  // Igual que la TIR, el recupero y el gráfico: sin los ítems adicionales.
+  const capitalLiquidoUI = (totalConIva * dolar) / defaults.cotizacionUI;
   const cuotaBbvaPesos = (cuotas: number, gastosAdminCapital: number, tasaAnual: number, factorCuota: number) => {
     const capitalTotalUI = capitalLiquidoUI * (1 + gastosAdminCapital);
     const cuotaBaseUI = pmt(capitalTotalUI, tasaAnual / 12, cuotas);
@@ -335,7 +336,7 @@ export function calculate(
   );
   const retornoInversion16Anios: number[] = [];
   for (let anio = 0; anio <= 15; anio++) {
-    retornoInversion16Anios.push(Math.round(-totalFinalConIva + anio * ahorroAnualUsd));
+    retornoInversion16Anios.push(Math.round(-totalConIva + anio * ahorroAnualUsd));
   }
 
   // ── 10. Formateados ──

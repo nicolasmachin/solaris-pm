@@ -19,8 +19,8 @@
   <div class="b2b-kpis" style="margin-top:26px;">
     <div class="b2b-kpi">
       <div class="k">Inversión (sin IVA)</div>
-      <div class="v">{{currency b2b.totalSinIva}}</div>
-      <div class="d">{{number b2b.usdPorWattSinIva 2}} USD por watt sin IVA · con IVA: {{currency calculated.totalFinalConIva}}</div>
+      <div class="v">{{currency calculated.subtotalSinIva}}</div>
+      <div class="d">{{number b2b.usdPorWattSinIva 2}} USD por watt sin IVA · con IVA: {{currency calculated.totalConIva}}</div>
     </div>
     <div class="b2b-kpi">
       <div class="k">Ahorro mensual estimado</div>
@@ -68,18 +68,16 @@
         <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #eef1f6;">
           <span style="color:#5c6479;">Sistema llave en mano</span><strong>{{currency calculated.subtotalSinIva}}</strong>
         </div>
-        {{#if data.itemsAdicionales.length}}
         <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #eef1f6;">
-          <span style="color:#5c6479;">Ítems adicionales</span><strong>{{currency calculated.itemsAdicionalesTotalSinIva}}</strong>
-        </div>
-        {{/if}}
-        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #eef1f6;">
-          <span style="color:#5c6479;">IVA (22%)</span><strong>{{currency b2b.iva}}</strong>
+          <span style="color:#5c6479;">IVA (22%)</span><strong>{{currency calculated.iva}}</strong>
         </div>
         <div style="display:flex; justify-content:space-between; padding:9px 0 0; font-size:13.5px;">
           <span style="font-weight:700; color:#1c2333;">Total</span>
-          <strong style="color:#0b2c6b;">{{currency calculated.totalFinalConIva}}</strong>
+          <strong style="color:#0b2c6b;">{{currency calculated.totalConIva}}</strong>
         </div>
+        {{#if data.itemsAdicionales.length}}
+        <div style="margin-top:6px; font-size:10.5px; line-height:1.45; color:#5c6479;">No incluye los ítems adicionales opcionales ({{currency calculated.itemsAdicionalesTotalConIva}} con IVA), detallados en la cotización.</div>
+        {{/if}}
       </div>
     </div>
 

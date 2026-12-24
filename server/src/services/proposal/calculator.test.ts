@@ -253,3 +253,15 @@ test("invariante: la ganancia de la empresa sigue siendo el markup, sin importar
     approx(c.gananciaFinal, c.markupUsdSinIva, 0.01, `gananciaFinal ≡ markup (${variante} @${markup}%)`);
   }
 });
+
+test("los ítems adicionales no mueven recupero, TIR, gráfico ni cuotas", () => {
+  const conItems = calculate(
+    { ...input, itemsAdicionales: [{ id: "1", nombre: "Baterías", descripcion: "", precioSinIvaUsd: 5000 }] },
+    defaults,
+  );
+  approx(conItems.totalFinalConIva, r.totalConIva + 6100, 0.01, "total con ítems");
+  for (const k of ["totalConIva", "tir", "priMeses", "priAnios", "cuota24m", "cuota36m", "cuota60m"] as const)
+    assert.equal(conItems[k], r[k], k);
+  assert.deepEqual(conItems.retornoInversion16Anios, r.retornoInversion16Anios);
+  assert.equal(r.retornoInversion16Anios[0], Math.round(-r.totalConIva));
+});

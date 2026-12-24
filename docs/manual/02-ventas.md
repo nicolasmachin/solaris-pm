@@ -1075,8 +1075,16 @@ etapas se renombra desde Admin queda como esté.
 **Limitaciones conocidas.** El contrato no menciona la autorización del MIEM (caso
 suscriptor). La comisión del BBVA sigue en el costeo aunque no se muestre la
 financiación: es una decisión. El
-repago y la TIR usan la inversión base, pero el gráfico a 15 años arranca del
-total con ítems adicionales (también en residencial).
+contrato, la facturación y las métricas sí toman el total con ítems adicionales
+(`totalFinalConIva`).
+
+**Ítems adicionales: fuera de los cálculos** (residencial y empresa). El repago, la
+TIR, el gráfico a 15 años y las cuotas del BBVA salen de `totalConIva` en
+`calculator.ts`; en empresa, el resumen ejecutivo también muestra la inversión
+base. Los ítems aparecen como Variante B en la cotización, con una aclaración en
+el resumen ejecutivo y en la página de financiación. Las versiones publicadas
+hasta el 24-dic-2026 guardan su cálculo, así que conservan el gráfico y las cuotas con
+los ítems sumados.
 
 ### El documento
 

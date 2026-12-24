@@ -166,7 +166,7 @@ export interface ProposalCalculated {
   priMeses: number;
   priAnios: number;
 
-  // Financiación BBVA (sobre totalFinalConIva)
+  // Financiación BBVA (sobre totalConIva, sin ítems adicionales)
   cuota24m: number;
   cuota36m: number;
   cuota60m: number;

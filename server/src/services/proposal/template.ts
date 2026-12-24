@@ -236,8 +236,8 @@ function buildB2b(data: ProposalData, calculated: ProposalCalculated) {
     ahorro: calculated.ahorroEmpresa,
     cobertura: cobertura ? Math.round(cobertura * 100) : null,
     plazoEntrega: plazoEntrega(data.cotizacion.plazoEntrega ?? "", suscriptor),
+    // Solo para la Variante B de la cotización; el resto va sin los adicionales.
     totalSinIva: calculated.subtotalSinIva + (calculated.itemsAdicionalesTotalSinIva ?? 0),
-    iva: calculated.iva + (calculated.itemsAdicionalesIva ?? 0),
     usdPorWattSinIva: calculated.subtotalSinIva / (calculated.potenciaTotalKwp * 1000 || 1),
   };
 }
@@ -259,6 +259,11 @@ function render(templateFile: string, ctx: RenderContext): string {
     logoStackedWhite: readLogo(variante, "voltia-stacked-white.png"),
     genChart: buildGenChart(ctx.calculated.generacionMensualKwh),
     roi: buildRoiChart(ctx.calculated.retornoInversion16Anios),
+    // Las versiones publicadas hasta el 24-dic-2026 traen las cuotas con los adicionales
+    // sumados: el gráfico arranca de otro total y la aclaración no se muestra.
+    cuotasSinAdicionales:
+      ctx.data.itemsAdicionales?.length > 0 &&
+      ctx.calculated.retornoInversion16Anios[0] === Math.round(-ctx.calculated.totalConIva),
   });
 }
 
