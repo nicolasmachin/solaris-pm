@@ -122,7 +122,7 @@ export function buildInitialDraftData(
     variante,
     cliente: {
       nombre: lead.clientName,
-      dirigidoA: saludoDePropuesta(variante, lead.clientName, ""),
+      dirigidoA: saludoDePropuesta(variante, lead.clientName, "", lead.clientName),
       ciudad: "",
     },
     // En B2B la razón social arranca con el nombre del lead: casi siempre es
@@ -183,7 +183,12 @@ export function mergeDraftData(
   // El saludo se deriva siempre del nombre (en B2B, del contacto), incluso en
   // borradores que lo traen tipeado a mano: es dato calculado, no un campo más
   // del formulario.
-  cliente.dirigidoA = saludoDePropuesta(base.variante, cliente.nombre, empresa.contactoNombre);
+  cliente.dirigidoA = saludoDePropuesta(
+    base.variante,
+    cliente.nombre,
+    empresa.contactoNombre,
+    empresa.razonSocial,
+  );
 
   return {
     // La variante la manda la fila, no el contenido guardado: si no, un
@@ -201,5 +206,12 @@ export function mergeDraftData(
     fecha: fechaVigente(s.fecha ?? base.fecha),
     notas: s.notas ?? base.notas,
     itemsAdicionales: s.itemsAdicionales ?? base.itemsAdicionales,
+    // Opcionales: se copian solo si están. Olvidarse uno acá lo borra del
+    // borrador cada vez que se carga por el conector.
+    ...(s.costos && { costos: s.costos }),
+    ...(s.regimen && { regimen: s.regimen }),
+    ...(s.autoconsumoPorcentaje !== undefined && { autoconsumoPorcentaje: s.autoconsumoPorcentaje }),
+    ...(s.precioInyeccionPesos !== undefined && { precioInyeccionPesos: s.precioInyeccionPesos }),
+    ...(s.incluirBess !== undefined && { incluirBess: s.incluirBess }),
   };
 }

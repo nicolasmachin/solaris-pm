@@ -24,7 +24,7 @@ export interface CalcLabelMeta {
 // Claves de ProposalCalculated que NO se muestran en el debug (strings formateados).
 // `inversoresDetalle` es una lista de objetos (solo en modo inversores
 // distintos), no un intermedio numérico.
-type ExcludedKeys = "fechaTextoLargo" | "mesYAnio" | "inversoresDetalle";
+type ExcludedKeys = "fechaTextoLargo" | "mesYAnio" | "inversoresDetalle" | "ahorroEmpresa";
 type CalcKey = Exclude<keyof ProposalCalculated, ExcludedKeys>;
 
 export const calculatorLabels = {

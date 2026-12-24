@@ -124,6 +124,8 @@ const DEFAULT_DATA: Record<string, Flagged | Record<string, Flagged>> = {
     markupReferenciaPorcentaje: { value: 20, asesorCanOverride: false },
     comisionBasePorcentaje: { value: 0.04, asesorCanOverride: false },
     comisionExcedentePorcentaje: { value: 0.3, asesorCanOverride: false },
+    autoconsumoPorcentaje: { value: 85, asesorCanOverride: true }, // % de lo generado
+    precioInyeccionSpotPesos: { value: 1.5, asesorCanOverride: true }, // suscriptor, sin IVA
   },
 
   // ── Plazos de entrega (días + textos) ──

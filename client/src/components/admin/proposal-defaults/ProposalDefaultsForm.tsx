@@ -65,6 +65,8 @@ const LABELS: Record<string, string> = {
   "b2b.markupPorcentajeDefault": "Markup con el que arranca el cotizador B2B (%)",
   "b2b.markupReferenciaPorcentaje": "Markup de referencia — desde acá se comparte el excedente (%)",
   "b2b.comisionBasePorcentaje": "Comisión base del asesor (fracción: 0,04 = 4%)",
+  "b2b.autoconsumoPorcentaje": "Autoconsumo estimado — % de lo generado que se consume en el momento",
+  "b2b.precioInyeccionSpotPesos": "Precio de lo inyectado como suscriptor ($/kWh sin IVA)",
   "b2b.comisionExcedentePorcentaje": "Tajada del excedente para el asesor (fracción: 0,3 = 30%)",
   // plazos (nested)
   diasPagoInicial: "Días pago inicial",
@@ -172,6 +174,18 @@ function labelFor(key: string, group?: string): string {
   return LABELS[key] ?? key;
 }
 
+// Parámetros sumados después de cargar los defaults: se muestran con el valor
+// que usa la calculadora cuando faltan, así se pueden editar sin re-seed.
+const NESTED_FALTANTES: Record<string, NestedFlagged> = {
+  b2b: {
+    autoconsumoPorcentaje: { value: 85, asesorCanOverride: true },
+    precioInyeccionSpotPesos: { value: 1.5, asesorCanOverride: true },
+  },
+};
+function nestedConFaltantes(data: ProposalDefaultsData, group: string): NestedFlagged {
+  return { ...NESTED_FALTANTES[group], ...((data[group] ?? {}) as NestedFlagged) };
+}
+
 // Sufijo / rango visual por variable (solo donde aporta claridad).
 const FIELD_META: Record<string, { suffix?: string; min?: number; max?: number }> = {
   markupPorcentajeDefault: { suffix: "%", min: 0, max: 100 },
@@ -207,7 +221,7 @@ export function ProposalDefaultsForm({
           </summary>
           <div className="mt-2 divide-y divide-[var(--color-border)]/60">
             {section.nested
-              ? Object.entries((data[section.nested] ?? {}) as NestedFlagged).map(([childKey, entry]) => (
+              ? Object.entries(nestedConFaltantes(data, section.nested)).map(([childKey, entry]) => (
                   <VariableInput
                     key={childKey}
                     label={labelFor(childKey, section.nested)}

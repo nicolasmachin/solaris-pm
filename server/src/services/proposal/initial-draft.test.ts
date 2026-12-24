@@ -8,7 +8,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 
-import { fechaVigente, todayIso } from "./initial-draft.js";
+import { buildInitialDraftData, fechaVigente, mergeDraftData, todayIso } from "./initial-draft.js";
 
 function sumarDias(iso: string, dias: number): string {
   const d = new Date(`${iso}T12:00:00Z`);
@@ -50,4 +50,26 @@ test("todayIso da la fecha de Uruguay, no la UTC", () => {
   }).format(new Date());
   assert.equal(todayIso(), esperado);
   assert.match(todayIso(), /^\d{4}-\d{2}-\d{2}$/);
+});
+
+// El borrador se rearma con mergeDraftData cada vez que se abre o se toca por el
+// conector: un campo opcional que no se copie ahí se borra solo.
+test("mergeDraftData conserva los campos opcionales y saluda al directorio", () => {
+  const base = buildInitialDraftData({}, { clientName: "Vindeluz S.A." } as never, "EMPRESA");
+  const opcionales = {
+    costos: { panelPrecioUnitario: 70 },
+    regimen: "SUSCRIPTOR" as const,
+    autoconsumoPorcentaje: 0,
+    precioInyeccionPesos: 0,
+    incluirBess: false,
+  };
+  const r = mergeDraftData(base, {
+    ...opcionales,
+    factura: { tarifaUte: "GC2", tensionKv: 6.4, consumoAnualKwh: 2_180_000 },
+  });
+  for (const [k, v] of Object.entries(opcionales)) assert.deepEqual(r[k as keyof typeof r], v, k);
+  assert.equal(r.factura.tarifaUte, "GC2");
+  assert.equal(r.factura.tensionKv, 6.4);
+  assert.equal(r.factura.consumoAnualKwh, 2_180_000);
+  assert.equal(r.cliente.dirigidoA, "Estimado Directorio de Vindeluz S.A.,");
 });

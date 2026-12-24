@@ -103,8 +103,8 @@ export function saludoPara(nombreCompleto: string): string {
 
 /**
  * Saludo de la carta según la variante. En el cotizador B2B la carta va a la
- * persona de contacto si se cargó ("Estimada Rossina,"); sin contacto, a la
- * empresa en general ("Estimados,"). El nombre del cliente en B2B suele ser el
+ * persona de contacto si se cargó ("Estimada Rossina,"); sin contacto, al
+ * directorio ("Estimado Directorio de Vidriería Sur S.A.,"). El nombre del cliente en B2B suele ser el
  * del local o la obra ("Estación Axion Ruta 11"), y saludar con su primera
  * palabra daba "Estimado/a Estación,".
  */
@@ -112,10 +112,13 @@ export function saludoDePropuesta(
   variante: string | null | undefined,
   nombreCliente: string,
   contactoNombre?: string | null,
+  razonSocial?: string | null,
 ): string {
   if (variante === "EMPRESA") {
     const contacto = (contactoNombre ?? "").trim();
-    return contacto ? saludoPara(contacto) : "Estimados,";
+    if (contacto) return saludoPara(contacto);
+    const empresa = (razonSocial ?? "").trim();
+    return empresa ? `Estimado Directorio de ${empresa},` : "Estimados,";
   }
   return saludoPara(nombreCliente);
 }

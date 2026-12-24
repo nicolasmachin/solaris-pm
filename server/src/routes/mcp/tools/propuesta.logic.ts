@@ -53,7 +53,12 @@ export function aplicarEmpresa(data: DraftDataPublish, d: DatosEmpresa): DraftDa
     ...(empresa && { empresa }),
     cliente: {
       ...data.cliente,
-      dirigidoA: saludoDePropuesta(data.variante, data.cliente.nombre, empresa?.contactoNombre),
+      dirigidoA: saludoDePropuesta(
+        data.variante,
+        data.cliente.nombre,
+        empresa?.contactoNombre,
+        empresa?.razonSocial,
+      ),
     },
   };
 }

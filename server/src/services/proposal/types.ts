@@ -4,6 +4,8 @@
 // Mirror de draftDataPublishSchema (schemas/draft.schema.ts) — mantener en
 // sincronía. dirigidoA opcional; tipoMontaje/plazoEntrega/notas se agregaron en
 // Fase F.
+import type { RegimenConexion, TarifaUteEmpresa } from "./tarifas-ute.js";
+
 export type ProposalVariante = "RESIDENCIAL" | "EMPRESA";
 
 export interface ProposalData {
@@ -25,6 +27,10 @@ export interface ProposalData {
     tarifa: "Simple" | "Doble" | "Triple";
     suministro: "monofásico" | "trifásico";
     potenciaContratadaKw: number;
+    /** Solo empresas: tarifa real del pliego. Con ella cambia el ahorro. */
+    tarifaUte?: TarifaUteEmpresa;
+    tensionKv?: number;
+    consumoAnualKwh?: number;
   };
   techo: { descripcion: string; tamanoM2: number };
   cotizacion: {
@@ -56,6 +62,11 @@ export interface ProposalData {
   // publicados antes de esta funcionalidad no lo traen. Ver CostosOverride en
   // schemas/draft.schema.ts para el porqué de cada clave opcional.
   costos?: ProposalCostosOverride;
+  // Solo empresas (todos opcionales: ver draft.schema.ts).
+  regimen?: RegimenConexion;
+  autoconsumoPorcentaje?: number;
+  precioInyeccionPesos?: number;
+  incluirBess?: boolean;
 }
 
 /** Cada clave ausente = "usar el costo que sale de los defaults". */
@@ -182,6 +193,22 @@ export interface ProposalCalculated {
   // propuestas clásicas). Precios "de fábrica": no reflejan los ajustes
   // manuales del costeo, que pisan la línea entera.
   inversoresDetalle?: ProposalInversorDetalle[];
+
+  // Cómo se armó el ahorro de una empresa con tarifa real. Ausente en las
+  // residenciales y en las de empresa anteriores a este cálculo.
+  ahorroEmpresa?: ProposalAhorroEmpresa;
+}
+
+export interface ProposalAhorroEmpresa {
+  regimen: RegimenConexion;
+  autoconsumoPorcentaje: number;
+  autoconsumoKwh: number;
+  inyeccionKwh: number;
+  /** Pesos/kWh sin IVA. */
+  precioAutoconsumoPesos: number;
+  precioInyeccionPesos: number;
+  /** Generación anual sobre consumo anual (fracción); ausente sin el consumo. */
+  cobertura?: number;
 }
 
 export interface ProposalInversorDetalle {
@@ -253,6 +280,10 @@ export interface ProposalDefaultsResolved {
   b2bMarkupReferenciaPorcentaje: number;
   b2bComisionBasePorcentaje: number;
   b2bComisionExcedentePorcentaje: number;
+  // Ahorro de las empresas: % de lo generado que se consume en el momento y
+  // precio (pesos/kWh sin IVA) de lo inyectado como suscriptor.
+  b2bAutoconsumoPorcentaje: number;
+  b2bPrecioInyeccionSpot: number;
 
   // Factor de ahorro por tarifa (potenciaTotalW × factor = ahorro mensual $)
   factorAhorroSimple: number;

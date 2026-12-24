@@ -105,10 +105,13 @@ export function saludoDePropuesta(
   variante: string | null | undefined,
   nombreCliente: string,
   contactoNombre?: string | null,
+  razonSocial?: string | null,
 ): string {
   if (variante === "EMPRESA") {
     const contacto = (contactoNombre ?? "").trim();
-    return contacto ? saludoPara(contacto) : "Estimados,";
+    if (contacto) return saludoPara(contacto);
+    const empresa = (razonSocial ?? "").trim();
+    return empresa ? `Estimado Directorio de ${empresa},` : "Estimados,";
   }
   return saludoPara(nombreCliente);
 }

@@ -50,6 +50,8 @@ export const singletonLabels = {
   "b2b.markupReferenciaPorcentaje": { label: "B2B · Markup de referencia", unidad: "%" },
   "b2b.comisionBasePorcentaje": { label: "B2B · Comisión base (fracción)", unidad: "" },
   "b2b.comisionExcedentePorcentaje": { label: "B2B · Tajada del excedente (fracción)", unidad: "" },
+  "b2b.autoconsumoPorcentaje": { label: "B2B · Autoconsumo estimado", unidad: "%" },
+  "b2b.precioInyeccionSpotPesos": { label: "B2B · Precio de inyección spot (por kWh)", unidad: "pesos" },
   comisionBbvaPorcentaje: { label: "Comisión BBVA (fracción)", unidad: "" },
   // Ahorro por tarifa (multiplicadores)
   factorAhorroSimple: { label: "Factor ahorro Simple", unidad: "" },

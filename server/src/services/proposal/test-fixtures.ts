@@ -55,4 +55,6 @@ export const defaultsFixture: ProposalDefaultsResolved = {
   b2bMarkupReferenciaPorcentaje: 20,
   b2bComisionBasePorcentaje: 0.04,
   b2bComisionExcedentePorcentaje: 0.3,
+  b2bAutoconsumoPorcentaje: 85,
+  b2bPrecioInyeccionSpot: 1.5,
 };

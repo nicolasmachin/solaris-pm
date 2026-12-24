@@ -218,6 +218,10 @@ export function draftQualityIssues(rawData: unknown): string[] {
   // Inversores distintos: cada uno necesita su potencia (el schema ya lo exige
   // al publicar, pero acá se pregunta junto con el resto).
   const lista = listaInversoresDistintos(d.sistema as Parameters<typeof listaInversoresDistintos>[0]);
+  // Empresas: sin la tarifa real, el ahorro saldría del cálculo residencial.
+  if ((rawData as { variante?: string }).variante === "EMPRESA" && !d.factura?.tarifaUte) {
+    issues.push("factura.tarifaUte");
+  }
   if (lista?.some((i) => !(i.potenciaKw > 0) || !i.marca.trim())) issues.push("sistema.inversores");
 
   return issues;
@@ -226,6 +230,9 @@ export function draftQualityIssues(rawData: unknown): string[] {
 /** Los números comerciales del borrador: lo que se le puede mostrar al cliente. */
 export interface ResumenComercial {
   precioFinalConIva: number;
+  precioFinalSinIva: number;
+  /** Cómo salió el ahorro; ausente fuera de empresas con tarifa real. */
+  ahorroEmpresa?: ProposalCalculated["ahorroEmpresa"];
   potenciaKwp: number;
   cantidadPaneles: number;
   potenciaPanelW: number;
@@ -289,6 +296,8 @@ export async function computeDraftResumenComercial(
 
   return {
     precioFinalConIva: calc.totalFinalConIva,
+    precioFinalSinIva: calc.subtotalSinIva + calc.itemsAdicionalesTotalSinIva,
+    ...(calc.ahorroEmpresa && { ahorroEmpresa: calc.ahorroEmpresa }),
     potenciaKwp: calc.potenciaTotalKwp,
     cantidadPaneles: parsed.data.sistema.cantidadPaneles,
     potenciaPanelW: parsed.data.sistema.potenciaPanelW,

@@ -15,6 +15,8 @@
 
 import { z } from "zod";
 
+import { REGIMENES, TARIFAS_UTE_EMPRESA } from "../tarifas-ute.js";
+
 import { listaInversoresDistintos, panelesInversoresDescuadre } from "../inversores.js";
 
 const itemAdicionalSchema = z
@@ -89,6 +91,23 @@ const inversorItemLenientSchema = z
 // superRefine de abajo en este objeto — `.superRefine()` devuelve un ZodEffects
 // y ZodEffects no tiene `.deepPartial()`, así que el autosave dejaría de
 // compilar (y de aceptar borradores a medio llenar).
+// Campos propios de las propuestas a empresas. Todos opcionales y sin exigirlos
+// acá: los snapshots publicados antes no los traen y tienen que seguir siendo
+// regenerables. Que falte la tarifa real se avisa en draftQualityIssues().
+const facturaEmpresaShape = {
+  tarifaUte: z.enum(TARIFAS_UTE_EMPRESA).optional(),
+  tensionKv: z.number().gt(0).optional(),
+  consumoAnualKwh: z.number().min(0).optional(),
+};
+const empresaOpcionalShape = {
+  /** Ausente = se deduce de la tarifa y la potencia (regimenEfectivo). */
+  regimen: z.enum(REGIMENES).optional(),
+  autoconsumoPorcentaje: z.number().min(0).max(100).optional(),
+  /** Pesos/kWh sin IVA al que se cobra lo inyectado. Ausente = según régimen. */
+  precioInyeccionPesos: z.number().min(0).optional(),
+  incluirBess: z.boolean().optional(),
+};
+
 const draftDataBaseSchema = z
   .object({
     // Variante del documento. Con default a propósito: los snapshots publicados
@@ -119,6 +138,7 @@ const draftDataBaseSchema = z
         tarifa: z.enum(["Simple", "Doble", "Triple"]),
         suministro: z.enum(["monofásico", "trifásico"]),
         potenciaContratadaKw: z.number().min(0),
+        ...facturaEmpresaShape,
       })
       .strict(),
     techo: z
@@ -165,6 +185,7 @@ const draftDataBaseSchema = z
     notas: z.string().optional(),
     itemsAdicionales: z.array(itemAdicionalSchema),
     costos: costosOverrideSchema.optional(),
+    ...empresaOpcionalShape,
   })
   .strict();
 
@@ -258,6 +279,7 @@ export const draftDataStorageSchema = z
         tarifa: z.enum(["Simple", "Doble", "Triple"]),
         suministro: z.enum(["monofásico", "trifásico"]),
         potenciaContratadaKw: z.number().min(0),
+        ...facturaEmpresaShape,
       })
       .strict()
       .deepPartial(),
@@ -294,6 +316,7 @@ export const draftDataStorageSchema = z
     notas: z.string(),
     itemsAdicionales: z.array(itemAdicionalLenientSchema),
     costos: costosOverrideSchema,
+    ...empresaOpcionalShape,
   })
   .strict()
   .partial();

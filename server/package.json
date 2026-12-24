@@ -32,6 +32,7 @@
     "test:fv-matching": "node --import tsx --test scripts/reportes-fv/lib/matching.test.ts",
     "test:justificacion-potencia": "node --import tsx --test src/services/justificacionPotencia/calculo.test.ts",
     "test:proposal": "node --import tsx --test src/services/proposal/calculator.test.ts",
+    "test:proposal-empresa": "node --import tsx --test src/services/proposal/calculator-empresa.test.ts",
     "test:costeo": "node --import tsx --test src/services/proposal/calculator-costos.test.ts",
     "test:inversores": "node --import tsx --test src/services/proposal/calculator-inversores.test.ts",
     "test:proposal-template": "node --import tsx --test src/services/proposal/template.test.ts",

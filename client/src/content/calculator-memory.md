@@ -145,6 +145,18 @@ tarifa: Simple {{singleton:factorAhorroSimple}}, Doble {{singleton:factorAhorroD
 Triple {{singleton:factorAhorroTriple}}. Gonzalez (Simple): 6.490 × 1,05 =
 **$6.815/mes**. El ahorro anual es eso × 12.
 
+**Empresas.** Con la tarifa real de UTE cargada, el ahorro sale de la energía:
+
+```
+ahorro mensual = (energía autoconsumida × precio de llano + energía inyectada × precio de inyección) / 12 × 1,22
+```
+
+Se estima que se consume en el momento el {{singleton:b2b.autoconsumoPorcentaje}}
+de lo generado (nunca más que el consumo anual cargado). Lo inyectado se valora
+al precio de energía de la tarifa en microgeneración y a
+{{singleton:b2b.precioInyeccionSpotPesos}} por kWh como suscriptor. No cuenta
+baja de cargos de potencia.
+
 > El factor de la tarifa **Triple** hoy usa el mismo valor que Doble (0,88) como
 > **placeholder**: el valor real está pendiente de definirse con datos históricos
 > de UTE. Cuando se defina, se cambia desde *Defaults* sin tocar código.

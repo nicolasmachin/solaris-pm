@@ -98,6 +98,8 @@ export function resolveDefaults(rawDefaults: unknown): ProposalDefaultsResolved 
     b2bMarkupReferenciaPorcentaje: numIn("b2b", "markupReferenciaPorcentaje", 20),
     b2bComisionBasePorcentaje: numIn("b2b", "comisionBasePorcentaje", 0.04),
     b2bComisionExcedentePorcentaje: numIn("b2b", "comisionExcedentePorcentaje", 0.3),
+    b2bAutoconsumoPorcentaje: numIn("b2b", "autoconsumoPorcentaje", 85),
+    b2bPrecioInyeccionSpot: numIn("b2b", "precioInyeccionSpotPesos", 1.5),
   };
 
   // Variable dentro de un subobjeto del singleton (como `plazos` o `b2b`).

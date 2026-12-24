@@ -1,6 +1,8 @@
 import { obtenerPrecioInversor } from "./inversorPricing.js";
 import { listaInversoresDistintos, resolverPanelesInversores } from "./inversores.js";
+import { TARIFAS_UTE, precioEnergiaEvitada, regimenEfectivo } from "./tarifas-ute.js";
 import type {
+  ProposalAhorroEmpresa,
   ProposalCalculated,
   ProposalData,
   ProposalDefaultsResolved,
@@ -276,7 +278,15 @@ export function calculate(
     Triple: defaults.factorAhorroTriple,
   };
   const factorAhorro = factoresPorTarifa[data.factura.tarifa];
-  const ahorroMensualPesos = potenciaTotalW * factorAhorro;
+  // Empresas con tarifa real: el ahorro sale de la energía (lo que se deja de
+  // comprar + lo que se inyecta), no del factor residencial por watt.
+  const ahorroEmpresa = esEmpresa ? calcularAhorroEmpresa(data, defaults, energiaAnualKwh) : null;
+  const ahorroMensualPesos = ahorroEmpresa
+    ? ((ahorroEmpresa.autoconsumoKwh * ahorroEmpresa.precioAutoconsumoPesos +
+        ahorroEmpresa.inyeccionKwh * ahorroEmpresa.precioInyeccionPesos) /
+        12) *
+      (1 + IVA)
+    : potenciaTotalW * factorAhorro;
   const ahorroMensualUsd = ahorroMensualPesos / dolar;
   const ahorroAnualUsd = ahorroMensualUsd * 12;
   const pagaNuevoUtePesos = data.factura.pagaMensualPesos - ahorroMensualPesos;
@@ -408,5 +418,46 @@ export function calculate(
     // `undefined`) para que el resultado de una propuesta clásica sea
     // exactamente el mismo objeto que antes.
     ...(inversoresDetalle && { inversoresDetalle }),
+    ...(ahorroEmpresa && { ahorroEmpresa }),
+  };
+}
+
+/**
+ * Reparto de la energía y precios con que se calcula el ahorro de una empresa.
+ * Null sin tarifa real cargada: ahí sigue el cálculo de siempre.
+ *
+ * Deliberadamente no cuenta baja de cargos de potencia: la generación solar no
+ * garantiza bajar el máximo de demanda.
+ */
+function calcularAhorroEmpresa(
+  data: ProposalData,
+  defaults: ProposalDefaultsResolved,
+  energiaAnualKwh: number,
+): ProposalAhorroEmpresa | null {
+  const { tarifaUte, consumoAnualKwh } = data.factura;
+  if (!tarifaUte) return null;
+
+  const regimen = regimenEfectivo(data);
+  const pct = data.autoconsumoPorcentaje ?? defaults.b2bAutoconsumoPorcentaje;
+  const previsto = energiaAnualKwh * (pct / 100);
+  // No se puede autoconsumir más de lo que la empresa consume.
+  const autoconsumoKwh = consumoAnualKwh ? Math.min(previsto, consumoAnualKwh) : previsto;
+
+  return {
+    regimen,
+    autoconsumoPorcentaje: energiaAnualKwh > 0 ? (autoconsumoKwh / energiaAnualKwh) * 100 : pct,
+    autoconsumoKwh,
+    inyeccionKwh: energiaAnualKwh - autoconsumoKwh,
+    precioAutoconsumoPesos: precioEnergiaEvitada(
+      tarifaUte,
+      autoconsumoKwh / 12,
+      consumoAnualKwh ? consumoAnualKwh / 12 : null,
+    ),
+    // Microgeneración: UTE compra al precio del cargo de energía de la tarifa.
+    // Suscriptor: precio spot.
+    precioInyeccionPesos:
+      data.precioInyeccionPesos ??
+      (regimen === "SUSCRIPTOR" ? defaults.b2bPrecioInyeccionSpot : TARIFAS_UTE[tarifaUte].precioLlano),
+    ...(consumoAnualKwh ? { cobertura: energiaAnualKwh / consumoAnualKwh } : {}),
   };
 }
