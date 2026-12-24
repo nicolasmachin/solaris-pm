@@ -67,6 +67,7 @@ export interface ProposalData {
   autoconsumoPorcentaje?: number;
   precioInyeccionPesos?: number;
   incluirBess?: boolean;
+  incluirFinanciacion?: boolean;
 }
 
 /** Cada clave ausente = "usar el costo que sale de los defaults". */

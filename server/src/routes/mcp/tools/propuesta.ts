@@ -116,6 +116,7 @@ function bloqueResumen(
   r: NonNullable<Awaited<ReturnType<typeof computeDraftResumenComercial>>>,
   verInterno: boolean,
   esEmpresa: boolean,
+  mostrarFinanciacion: boolean,
 ) {
   const sistema = campos([
     ...(esEmpresa ? ([["Precio final sin IVA", usd(r.precioFinalSinIva)]] as [string, string | null][]) : []),
@@ -152,8 +153,8 @@ function bloqueResumen(
     : "";
 
   return (
-    // La propuesta de empresa no ofrece financiación: se paga 5/45/30/20.
-    [sistema, `AHORRO Y RETORNO\n${ahorro}`, ...(esEmpresa ? [] : [`FINANCIACIÓN BBVA\n${cuotas}`])].join("\n\n") + interno
+    // La propuesta de empresa se paga 5/45/30/20; las cuotas van solo si se eligió mostrarlas.
+    [sistema, `AHORRO Y RETORNO\n${ahorro}`, ...(!mostrarFinanciacion ? [] : [`FINANCIACIÓN BBVA\n${cuotas}`])].join("\n\n") + interno
   );
 }
 
@@ -251,6 +252,7 @@ function bloqueCargado(d: DraftDataPublish): string {
                 : "el que corresponde al régimen",
             ],
             ["Página de baterías", d.incluirBess ? "sí" : "no"],
+            ["Financiación BBVA", d.incluirFinanciacion ? "se muestra" : "no se muestra"],
           ] as [string, string][])
         : ([["Tarifa", d.factura?.tarifa || "—"]] as [string, string][])),
       ["Factura mensual", d.factura?.pagaMensualPesos ? pesos(d.factura.pagaMensualPesos) : "—"],
@@ -362,6 +364,10 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
           .boolean()
           .optional()
           .describe("Solo empresa: si la propuesta lleva la página de baterías (BESS). No cambia el precio."),
+        mostrar_financiacion_bbva: z
+          .boolean()
+          .optional()
+          .describe("Solo empresa: si la propuesta muestra las cuotas del BBVA. Por defecto no. No cambia el precio."),
         ciudad: z.string().optional().describe("Ciudad donde se instala"),
         paga_ute_mensual_pesos: z
           .number()
@@ -616,7 +622,7 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
         ...avisos,
         bloqueCargado(nuevo),
         ...bloqueAjustes(nuevo),
-        bloqueResumen(resumen, verInterno, esEmpresa),
+        bloqueResumen(resumen, verInterno, esEmpresa, !esEmpresa || nuevo.incluirFinanciacion === true),
         ...(comision ? [bloqueComisionB2B(comision)] : []),
         ...(args.ver_costeo || tocoCosteo || nuevo.costos ? [await bloqueCosteo(lead.id, VARIANTE)] : []),
         "Si está bien, decime que la emita y genero el PDF.",

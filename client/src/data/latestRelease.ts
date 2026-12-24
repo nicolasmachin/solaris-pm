@@ -130,7 +130,7 @@ const RELEASE_16_2: Release = {
   ],
 };
 
-export const LATEST_RELEASE: Release = {
+const RELEASE_16_4: Release = {
   version: "16.4",
   date: "23 de diciembre de 2026",
   sections: [
@@ -164,6 +164,28 @@ export const LATEST_RELEASE: Release = {
       items: [
         "Los costos ajustados a mano en una propuesta ya no se pierden al corregir otro dato.",
         "Desde el chat de Claude, corregir una propuesta ya no vuelve a uno la cantidad de inversores.",
+      ],
+    },
+  ],
+};
+
+export const LATEST_RELEASE: Release = {
+  version: "16.5",
+  date: "24 de diciembre de 2026",
+  sections: [
+    {
+      title: "Empresas: contrato y cobros con las condiciones de la propuesta",
+      items: [
+        "El contrato de una empresa ya sale con 5 % al firmar, 45 % un mes antes de la obra, 30 % al terminarla y 20 % con la habilitación de UTE. En el formulario del contrato se puede cambiar, en «Condiciones de pago».",
+        "El plan de pagos de una empresa ya viene sugerido con esos porcentajes, sin corregirlo a mano.",
+        "La cuota del 45 % aparece como lista para cobrar 40 días antes de la obra y vence un mes antes.",
+        "Los contratos ya emitidos no cambian.",
+      ],
+    },
+    {
+      title: "Propuestas a empresas: financiación del BBVA opcional",
+      items: [
+        "En el Cotizador B2B se elige si la propuesta muestra o no la financiación del BBVA en 24, 36 y 60 cuotas. Viene sin mostrar. También se puede pedir desde el chat de Claude.",
       ],
     },
   ],
@@ -1698,6 +1720,11 @@ export type OldRelease = {
 };
 
 export const OLDER_RELEASES: OldRelease[] = [
+  {
+    version: "16.4",
+    shortDate: "23 dic",
+    highlights: RELEASE_16_4.sections.map((sec) => sec.title),
+  },
   {
     version: "16.3",
     shortDate: "21 dic",

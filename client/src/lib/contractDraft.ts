@@ -47,6 +47,7 @@ export function buildInitialContractData(context: ContractContext | undefined): 
     },
     comercial: {
       precioTotalUsd: co.precioTotalUsd ?? 0,
+      condicionesPago: co.condicionesPago ?? "RESIDENCIAL",
     },
     contrato: {
       lugar: "Montevideo",

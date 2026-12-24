@@ -81,6 +81,7 @@ export type SuministroEmpresaPedido = {
   autoconsumo_porcentaje?: number | null;
   precio_inyeccion_pesos?: number | null;
   pagina_baterias?: boolean;
+  mostrar_financiacion_bbva?: boolean;
 };
 
 export function vinoAlgoDeSuministroEmpresa(d: SuministroEmpresaPedido): boolean {
@@ -92,6 +93,7 @@ export function vinoAlgoDeSuministroEmpresa(d: SuministroEmpresaPedido): boolean
     d.autoconsumo_porcentaje,
     d.precio_inyeccion_pesos,
     d.pagina_baterias,
+    d.mostrar_financiacion_bbva,
   ].some((v) => v !== undefined);
 }
 
@@ -130,6 +132,7 @@ export function aplicarSuministroEmpresa(
       ...(d.consumo_anual_kwh !== undefined && { consumoAnualKwh: d.consumo_anual_kwh }),
     },
     ...(d.pagina_baterias !== undefined && { incluirBess: d.pagina_baterias }),
+    ...(d.mostrar_financiacion_bbva !== undefined && { incluirFinanciacion: d.mostrar_financiacion_bbva }),
   } as DraftDataPublish;
 
   // "automatico" y null borran el campo: ausente = lo resuelve el cotizador.

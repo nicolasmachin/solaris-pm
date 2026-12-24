@@ -24,6 +24,8 @@ export type GetPlanResponse = {
   presupuestoUsd: number | null;
   totalCobrado: number;
   saldoPendiente: number;
+  /** Condiciones de empresa: 5/45/30/20. */
+  esEmpresa: boolean;
   cuotas: PlanCuota[];
 };
 

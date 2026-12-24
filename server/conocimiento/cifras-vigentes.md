@@ -39,7 +39,7 @@ volvió a chequear.
 |---|---|---|---|
 | Markup de arranque (interno) | 25 % (20 % en empresas); hasta 15 % lo baja el asesor, por debajo autoriza la Dirección | 27-oct-2026 | Nicolás; Manual de Gerencia |
 | De la compra a la obra | 4 a 6 semanas | 27-oct-2026 | Nicolás |
-| Seña | USD 500 | Desde 11-oct-2026 | Contrato tipo; Manual de Gerencia |
+| Seña | USD 500 (empresas: 5 % del total) | Desde 11-oct-2026 | Contrato tipo; Manual de Gerencia |
 | Pago directo | 50 % antes de la obra · 30 % al terminar · 20 % al habilitar | — | Contrato tipo |
 | Mantenimiento desde el 3.er año | USD 100 estándar; USD 150–200 en instalaciones grandes | oct-2026 | Manual de Posventa, Anexo E; enciclopedia técnica |
 | Plan de Protección contra Granizo | USD 12 por panel por año, IVA incluido | 2026 | Manual de Posventa; Manual de Ventas |

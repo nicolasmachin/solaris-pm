@@ -425,6 +425,7 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
             pagaMensualPesos?: number;
           };
           cotizacion?: { plazoEntrega?: string; markupPorcentaje?: number };
+          incluirFinanciacion?: boolean;
         };
         calc?: Record<string, number> & { ahorroEmpresa?: ProposalCalculated["ahorroEmpresa"] };
       };
@@ -538,7 +539,7 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
         configuracion ? `CONFIGURACIÓN\n${configuracion}` : null,
         interno ? `INTERNO — no mostrar al cliente\n${interno}` : null,
         retorno ? `AHORRO Y RETORNO\n${retorno}` : null,
-        financiacion && !ahorroEmpresa ? `FINANCIACIÓN BBVA\n${financiacion}` : null,
+        financiacion && (!ahorroEmpresa || snap.data?.incluirFinanciacion) ? `FINANCIACIÓN BBVA\n${financiacion}` : null,
         `PDF (el enlace vence en 15 minutos):\n${enlace}`,
       );
     },

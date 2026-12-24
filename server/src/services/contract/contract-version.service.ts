@@ -8,6 +8,7 @@ import { AuditAction, AuditEntityType, ContractVersionStatus, Prisma } from "@pr
 
 import { prisma } from "../../lib/prisma.js";
 import { AppError, badRequest, notFound } from "../../utils/errors.js";
+import { condicionesPropuestas } from "../condiciones-pago.service.js";
 import { createAuditEntry } from "../audit.service.js";
 import { sincronizarDocumentoGeneradoSeguro, TOOL_SOURCE_CONTRATO } from "../documentos-generados.service.js";
 import {
@@ -16,7 +17,7 @@ import {
   writeContractPdf,
 } from "./contract-storage.js";
 import { generateContractPdf } from "./pdfGenerator.js";
-import { contractDataPublishSchema } from "./schemas/contract.schema.js";
+import { contractDataPublishSchema, type ContractDataPublish } from "./schemas/contract.schema.js";
 import {
   CONTRACT_SNAPSHOT_VERSION,
   CONTRACT_TEMPLATE_VERSION,
@@ -26,6 +27,14 @@ import {
 
 const PUBLISH_MAX_RETRIES = 3;
 
+// Un borrador guardado antes de que existieran las condiciones de empresa no las
+// trae: se completan con las de la propuesta, igual que hace el formulario.
+async function datosDelBorrador(projectId: string, raw: unknown): Promise<ContractDataPublish> {
+  const data = contractDataPublishSchema.parse(raw);
+  data.comercial.condicionesPago ??= await condicionesPropuestas(projectId);
+  return data;
+}
+
 // ─── Preview del borrador (al vuelo, sin persistir) ──────────────────────────
 
 // Genera el PDF del borrador actual con el mismo pipeline que la publicación.
@@ -33,7 +42,7 @@ const PUBLISH_MAX_RETRIES = 3;
 export async function generateDraftPreviewPdf(projectId: string): Promise<Buffer> {
   const draft = await prisma.contractDraft.findUnique({ where: { projectId } });
   if (!draft) throw notFound("CONTRACT_DRAFT_NOT_FOUND", "El proyecto no tiene borrador de contrato.");
-  const data = contractDataPublishSchema.parse(draft.data);
+  const data = await datosDelBorrador(projectId, draft.data);
   return generateContractPdf(data);
 }
 
@@ -44,7 +53,7 @@ export async function publishVersion(projectId: string, userId: string) {
   if (!draft) {
     throw badRequest("CONTRACT_DRAFT_NOT_FOUND", "El proyecto no tiene borrador de contrato para publicar.");
   }
-  const data = contractDataPublishSchema.parse(draft.data);
+  const data = await datosDelBorrador(projectId, draft.data);
 
   const snapshot: ContractSnapshot = contractSnapshotSchema.parse({
     version: CONTRACT_SNAPSHOT_VERSION,

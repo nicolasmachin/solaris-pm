@@ -47,6 +47,9 @@ export const contractDataPublishSchema = z
     comercial: z
       .object({
         precioTotalUsd: z.number().min(0),
+        // Calendario de la cláusula 5. Opcional: los contratos guardados antes
+        // no lo traen y son los residenciales (seña de USD 500 y 50/30/20).
+        condicionesPago: z.enum(["RESIDENCIAL", "EMPRESA"]).optional(),
       })
       .strict(),
     contrato: z

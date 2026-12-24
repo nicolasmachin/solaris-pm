@@ -1,5 +1,20 @@
 # Novedades
 
+## v16.5
+
+### 24 de diciembre de 2026
+
+#### Empresas: contrato y cobros con las condiciones de la propuesta
+
+- El contrato de una empresa ya sale con 5 % al firmar, 45 % un mes antes de la obra, 30 % al terminarla y 20 % con la habilitación de UTE. En el formulario del contrato se puede cambiar, en «Condiciones de pago».
+- El plan de pagos de una empresa ya viene sugerido con esos porcentajes, sin corregirlo a mano.
+- La cuota del 45 % aparece como lista para cobrar 40 días antes de la obra y vence un mes antes.
+- Los contratos ya emitidos no cambian.
+
+#### Propuestas a empresas: financiación del BBVA opcional
+
+- En el Cotizador B2B se elige si la propuesta muestra o no la financiación del BBVA en 24, 36 y 60 cuotas. Viene sin mostrar. También se puede pedir desde el chat de Claude.
+
 ## v16.4
 
 ### 23 de diciembre de 2026

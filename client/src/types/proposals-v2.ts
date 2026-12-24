@@ -120,6 +120,8 @@ export interface ProposalDraftData {
   autoconsumoPorcentaje?: number;
   precioInyeccionPesos?: number;
   incluirBess?: boolean;
+  /** Mostrar las cuotas del BBVA. Ausente = no se muestran. */
+  incluirFinanciacion?: boolean;
 }
 
 export interface ProposalInversor {

@@ -25,6 +25,8 @@ export interface ContractData {
   };
   comercial: {
     precioTotalUsd: number;
+    /** Calendario de la cláusula 5: seña USD 500 y 50/30/20, o 5/45/30/20 de empresa. */
+    condicionesPago: "RESIDENCIAL" | "EMPRESA";
   };
   contrato: {
     lugar: string;

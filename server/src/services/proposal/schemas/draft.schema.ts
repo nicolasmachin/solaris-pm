@@ -106,6 +106,8 @@ const empresaOpcionalShape = {
   /** Pesos/kWh sin IVA al que se cobra lo inyectado. Ausente = según régimen. */
   precioInyeccionPesos: z.number().min(0).optional(),
   incluirBess: z.boolean().optional(),
+  /** Mostrar las cuotas del BBVA. Ausente = no: la empresa paga por avance. */
+  incluirFinanciacion: z.boolean().optional(),
 };
 
 const draftDataBaseSchema = z

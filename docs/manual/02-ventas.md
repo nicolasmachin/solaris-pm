@@ -984,7 +984,8 @@ En el cotizador B2B aparecen, además de lo habitual:
 - La sección **"Datos de la empresa"** (razón social, RUT, contacto y cargo).
   Razón social y RUT son obligatorios para publicar; el resto es opcional.
 - **Régimen de conexión** (microgeneración / suscriptor con generación) y la
-  casilla de la página opcional de baterías (`RegimenField`).
+  casillas de lo opcional: página de baterías (`incluirBess`) y financiación del
+  BBVA (`incluirFinanciacion`, apagada si falta). Las dos en `RegimenField`.
 - **Tarifa de UTE** real, tensión y consumo anual (`TarifaEmpresaFields`), y los
   **supuestos del ahorro**: autoconsumo y precio de lo inyectado
   (`SupuestosAhorroFields`). Los tres viven en `EmpresaSuministroFields.tsx`. La
@@ -1059,10 +1060,21 @@ Todo sale de `server/src/services/proposal/tarifas-ute.ts`:
 - En la General Simple, el precio depende del tramo. Sin consumo anual se usa el
   tramo barato, para no prometer de más.
 
-**Limitaciones conocidas.** El contrato (`contract/template.ts`), la subetapa
-"Cobro de seña (USD 500)", `buildDefaultPlan()` y `DIAS_ANTES_OBRA` siguen con
-las condiciones residenciales: en empresa no coinciden con el 5/45/30/20 de la
-propuesta. La comisión del BBVA sigue en el costeo aunque no se ofrezca. El
+**Condiciones de pago (5/45/30/20).** `condiciones-pago.service.ts` decide si un
+proyecto va con las de empresa. `condicionesPropuestas()` mira la variante de la
+última propuesta publicada del lead y, si no hay, el tipo de cliente: con eso se
+precarga `comercial.condicionesPago` del contrato (`ContractForm.tsx`, editable) y
+se completan los borradores viejos (`datosDelBorrador()`).
+`proyectosConCondicionesEmpresa()` le da prioridad al contrato publicado (sin el
+dato = residencial) y la usan el plan de pagos y el aviso de cobro (cap. 08). El
+texto está en `contract/template.ts` (`seniaConfirmacion()`, `calendarioPagos()`).
+Al convertir el lead, la subetapa "Cobro de seña (USD 500)" pasa a llamarse
+"Cobro de seña (5 %)"; se busca por ese nombre exacto, así que si la plantilla de
+etapas se renombra desde Admin queda como esté.
+
+**Limitaciones conocidas.** El contrato no menciona la autorización del MIEM (caso
+suscriptor). La comisión del BBVA sigue en el costeo aunque no se muestre la
+financiación: es una decisión. El
 repago y la TIR usan la inversión base, pero el gráfico a 15 años arranca del
 total con ítems adicionales (también en residencial).
 
@@ -1071,7 +1083,8 @@ total con ítems adicionales (también en residencial).
 `server/src/templates/proposal-v2-empresa/` contiene **solo lo que
 cambia**: su propio layout (`full.hbs`) y estilos, y los partials `carta`,
 `como-funciona`, `resumen`, `resumen-ejecutivo`, `cotizacion`, `plazo-entrega` y
-`bess` (baterías, opcional). El resto se hereda de la carpeta residencial por
+`bess` (baterías, opcional). La página `financiacion` es la residencial, sin el
+Plan de Granizo, y sale solo con `b2b.financiacion`. El resto se hereda de la carpeta residencial por
 fallback. Las frases sueltas se resuelven con el helper
 `{{t "tu inversión" "la inversión"}}`, y lo que depende del régimen con
 `b2b.suscriptor`.

@@ -6,21 +6,26 @@
 //
 //   SENIA            → desde que se crea el plan
 //   PREVIO_OBRA      → DIAS_ANTES_OBRA antes del primer día de obra agendado
+//                      (en empresa, DIAS_ANTES_OBRA_EMPRESA)
 //   OBRA_FINALIZADA  → cuando se completa la etapa de ejecución de obra
 //   HABILITACION     → cuando se finaliza la habilitación de UTE (el mismo
 //                      momento en que se avisa al cliente que puede encender)
 //
 // Una cuota lista vence DIAS_PARA_VENCER después (para la cuota 1, justo el
-// primer día de obra). Para proyectar (flujo de fondos, posición) se usa una
+// primer día de obra; en empresa, un mes antes, como dice su contrato). Para proyectar (flujo de fondos, posición) se usa una
 // fecha estimada mientras no está lista; sin obra agendada no hay estimación.
 
 import { HitoCobro, ProjectStatus, StageStatus, StageType } from "@prisma/client";
 
 import { prisma } from "../../lib/prisma.js";
 import { todayUtc } from "../../utils/dates.js";
+import { proyectosConCondicionesEmpresa } from "../condiciones-pago.service.js";
 
 export const DIAS_ANTES_OBRA = 10;
 export const DIAS_PARA_VENCER = 10;
+// La empresa paga el 45% un mes antes de la obra: aparece lista 10 días antes de
+// ese plazo, para que venza justo a los 30.
+export const DIAS_ANTES_OBRA_EMPRESA = 30 + DIAS_PARA_VENCER;
 // Estimación de la habilitación de UTE para proyectar: un mes después de la obra.
 const DIAS_OBRA_A_HABILITACION = 30;
 
@@ -36,6 +41,8 @@ export type HitosProyecto = {
   ultimoDiaObra: Date | null;
   obraTerminadaEn: Date | null;
   habilitadoEn: Date | null;
+  /** Se cobra con las condiciones de empresa. */
+  esEmpresa: boolean;
 };
 
 export type InfoCuota = {
@@ -61,7 +68,7 @@ export async function hitosDeProyectos(projectIds: string[]): Promise<Map<string
   const ids = [...new Set(projectIds)];
   const res = new Map<string, HitosProyecto>();
   if (!ids.length) return res;
-  const [proyectos, agendas, etapas] = await Promise.all([
+  const [proyectos, agendas, etapas, empresas] = await Promise.all([
     prisma.project.findMany({ where: { id: { in: ids } }, select: { id: true, postHabilitacionInicioEn: true } }),
     prisma.installationSchedule.findMany({
       where: { projectId: { in: ids }, deletedAt: null },
@@ -71,9 +78,16 @@ export async function hitosDeProyectos(projectIds: string[]): Promise<Map<string
       where: { projectId: { in: ids }, name: StageType.EJECUCION_OBRA, status: StageStatus.COMPLETED },
       select: { projectId: true, actualEndDate: true, updatedAt: true },
     }),
+    proyectosConCondicionesEmpresa(ids),
   ]);
   for (const p of proyectos) {
-    res.set(p.id, { primerDiaObra: null, ultimoDiaObra: null, obraTerminadaEn: null, habilitadoEn: p.postHabilitacionInicioEn });
+    res.set(p.id, {
+      primerDiaObra: null,
+      ultimoDiaObra: null,
+      obraTerminadaEn: null,
+      habilitadoEn: p.postHabilitacionInicioEn,
+      esEmpresa: empresas.has(p.id),
+    });
   }
   for (const a of agendas) {
     const h = res.get(a.projectId);
@@ -91,7 +105,7 @@ export async function hitosDeProyectos(projectIds: string[]): Promise<Map<string
 /** Estado de una cuota atada a un momento. Null si es una cuota con fecha fija. */
 export function infoCuota(c: CuotaMin, hitos: HitosProyecto | undefined, hoy = todayUtc()): InfoCuota | null {
   if (!c.hitoCobro) return null;
-  const h = hitos ?? { primerDiaObra: null, ultimoDiaObra: null, obraTerminadaEn: null, habilitadoEn: null };
+  const h = hitos ?? { primerDiaObra: null, ultimoDiaObra: null, obraTerminadaEn: null, habilitadoEn: null, esEmpresa: false };
   let listoDesde: Date | null = null;
   let estimada: Date | null = null;
   switch (c.hitoCobro) {
@@ -99,7 +113,7 @@ export function infoCuota(c: CuotaMin, hitos: HitosProyecto | undefined, hoy = t
       listoDesde = c.createdAt;
       break;
     case HitoCobro.PREVIO_OBRA:
-      listoDesde = h.primerDiaObra ? sumarDias(h.primerDiaObra, -DIAS_ANTES_OBRA) : null;
+      listoDesde = h.primerDiaObra ? sumarDias(h.primerDiaObra, -(h.esEmpresa ? DIAS_ANTES_OBRA_EMPRESA : DIAS_ANTES_OBRA)) : null;
       break;
     case HitoCobro.OBRA_FINALIZADA:
       listoDesde = h.obraTerminadaEn;

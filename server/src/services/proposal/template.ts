@@ -225,6 +225,7 @@ function buildB2b(data: ProposalData, calculated: ProposalCalculated) {
   return {
     suscriptor,
     bess,
+    financiacion: data.incluirFinanciacion === true,
     // En suscriptor el recuadro solo remite a la página de baterías.
     recuadroExcedente: !suscriptor || bess,
     motivoSuscriptor:

@@ -56,6 +56,8 @@ export type GetPlanResult = {
   presupuestoUsd: number | null;
   totalCobrado: number;
   saldoPendiente: number;
+  /** Se sugiere y se cobra con las condiciones de empresa (5/45/30/20). */
+  esEmpresa: boolean;
   cuotas: PlanCuotaOutput[];
 };
 
@@ -147,6 +149,7 @@ export async function getPlanPagos(projectId: string): Promise<GetPlanResult> {
     presupuestoUsd,
     totalCobrado,
     saldoPendiente,
+    esEmpresa: hitos?.esEmpresa ?? false,
     cuotas: ordenadas.map((m) => toCuotaOutput(m, serializarInfo(infoCuota(m, hitos, hoy)))),
   };
 }

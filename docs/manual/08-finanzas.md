@@ -252,7 +252,9 @@ calendario.
 - Sugerencia por defecto (`buildDefaultPlan` en `PlanPagosModal.tsx`): **50/30/20**
   con **seña fija USD 500** sobre el saldo pendiente: "Seña", "Cuota 1 · previo a
   la obra", "Cuota 2 · obra finalizada" y "Cuota 3 · habilitación finalizada",
-  cada una atada a su momento y sin fecha.
+  cada una atada a su momento y sin fecha. En **empresa** (`esEmpresa` en la
+  respuesta de `getPlanPagos()`) la seña es el 5 % y la cuota 1 completa el 50 %.
+  Qué proyecto es de empresa lo decide `proyectosConCondicionesEmpresa()` (cap. 02).
 - **Cuotas atadas a un momento** (`FinanceMovement.hitoCobro`, enum `HitoCobro`;
   null = cuota con fecha fija). Se guardan con `dueDate` null; `fecha`, que es
   obligatoria en la tabla, queda la del día de creación y no significa nada
@@ -266,6 +268,7 @@ calendario.
   - `PREVIO_OBRA`: `DIAS_ANTES_OBRA` (10) antes del primer día de obra agendado
     (el `startDate` más chico de los `InstallationSegment` de la agenda no
     borrada). Si la obra se reagenda, se corre sola. Sin agenda, no tiene fecha.
+    En empresa son `DIAS_ANTES_OBRA_EMPRESA` (40).
   - `OBRA_FINALIZADA`: cuando la etapa `EJECUCION_OBRA` está COMPLETED
     (`actualEndDate`, o `updatedAt` si falta). No se usa
     `InstallationSchedule.actualWorkEnd`: nada lo escribe.
@@ -273,7 +276,8 @@ calendario.
     `marcarHabilitacionEnProyecto()` al finalizar todos los trámites UTE (el
     mismo momento del aviso "puede encender").
   - **Vence** `DIAS_PARA_VENCER` (10) días después de quedar lista; para la
-    cuota 1 coincide con el primer día de obra.
+    cuota 1 coincide con el primer día de obra (en empresa, 30 días antes: el
+    plazo del contrato).
 - **Fecha para proyectar** (`fechaDeCobro()`): la de siempre para las de fecha
   fija; para las de un momento, el vencimiento si ya está lista, y si no una
   estimación (cuota 2 = último día de obra agendado; cuota 3 = último día + 30;

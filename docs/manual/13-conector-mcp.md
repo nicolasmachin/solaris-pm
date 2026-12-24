@@ -173,10 +173,10 @@ con el mismo permiso que el panel (`VENTAS:EDIT`).
 
 También en empresa: `regimen` (`microgeneracion` | `suscriptor` | `automatico`),
 `tarifa_ute` (obligatoria para emitir), `tension_kv`, `consumo_anual_kwh`,
-`autoconsumo_porcentaje`, `precio_inyeccion_pesos` y `pagina_baterias`
-(`aplicarSuministroEmpresa()`). En los supuestos, `null` vuelve al valor de
+`autoconsumo_porcentaje`, `precio_inyeccion_pesos`, `pagina_baterias` y
+`mostrar_financiacion_bbva` (`aplicarSuministroEmpresa()`). En los supuestos, `null` vuelve al valor de
 fábrica. El resumen y `ver_propuesta` muestran el precio sin IVA y el detalle del
-ahorro (`detalleAhorroEmpresa()`), sin financiación del BBVA. Los costos fijados
+ahorro (`detalleAhorroEmpresa()`), y las cuotas del BBVA solo si se pidió mostrarlas. Los costos fijados
 a mano salen en un bloque propio, separado de las notas.
 
  Si en una residencial se

@@ -175,6 +175,16 @@ test("EMPRESA: pagos 5/45/30/20, precio sin IVA y sin BBVA, en los dos regímene
   }
 });
 
+test("EMPRESA: la financiación BBVA sale solo si se eligió mostrarla, y sin el plan de granizo", () => {
+  for (const render of [renderProposalFull, renderProposalSummary]) {
+    const con = textoDe("EMPRESA", { incluirFinanciacion: true }, render);
+    assert.ok(con.includes("BBVA") && con.includes("60 cuotas"));
+    assert.ok(con.includes("45%"), "los pagos por avance siguen estando");
+    assert.ok(!con.includes("Plan de Protección contra Granizo"));
+    assert.ok(!textoDe("EMPRESA", { incluirFinanciacion: false }, render).includes("BBVA"));
+  }
+});
+
 test("EMPRESA: la página de baterías solo sale si se pidió, y si no está nadie remite a ella", () => {
   assert.ok(textoDe("EMPRESA", { incluirBess: true }).includes("Sistema de baterías (BESS)"));
   for (const regimen of ["MICRO", "SUSCRIPTOR"]) {

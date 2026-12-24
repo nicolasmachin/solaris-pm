@@ -1,6 +1,6 @@
 # Manual de trabajo de Ventas
 
-**Voltia · Uruguay** · Versión 1.40 · del 23/12/26
+**Voltia · Uruguay** · Versión 1.41 · del 24/12/26
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Ventas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio y
@@ -612,13 +612,24 @@ supuestos, y el cliente los puede discutir.
 | 30 % | Al terminar la obra |
 | 20 % | Con la habilitación de UTE |
 
-**A una empresa no se le ofrece la financiación del BBVA.**
+**La financiación del BBVA es opcional.** La propuesta de empresa sale sin ella.
+Si la empresa la quiere ver, el asesor marca en el cotizador **Mostrar la
+financiación del BBVA (24, 36 y 60 cuotas)**: el documento suma una página con
+las tres cuotas y el resumen de una hoja, un renglón. Las cuotas se calculan
+sobre el total con IVA.
 
-**Dos cosas que hay que cuidar a mano al ganar la venta.** El contrato que arma
-Voltia PM y el plan de pagos que sugiere todavía traen las condiciones de una
-casa (seña de USD 500 y 50 % antes de la obra). El plan de pagos se corrige al
-cargarlo. El contrato se revisa antes de mandarlo a firmar, para que diga lo
-mismo que la propuesta.
+**El contrato y el plan de pagos ya salen con esas condiciones.** Voltia PM se
+fija en la última propuesta publicada: si es de empresa, usa 5, 45, 30 y 20 %; si
+es de casa, las de siempre. Si no hay propuesta publicada, mira el tipo de cliente
+del lead. En el formulario del contrato está el campo **Condiciones de pago**, por
+si hay que cambiarlo. Una vez emitido el contrato, el plan de pagos sigue lo que
+dice el contrato.
+
+El contrato de empresa pide el 45 % con **30 días corridos** de anticipación a la
+fecha de instalación, el 30 % dentro de los 5 días de terminada la obra y el 20 %
+con la habilitación. Todavía **no menciona la autorización del MIEM**: en una
+venta como suscriptor, el asesor lo consulta con la Dirección antes de mandarlo a
+firmar.
 
 **La comisión del asesor** es escalonada: además de
 la comisión base (4 % del precio sin IVA), el asesor se lleva el **30 % de lo que
@@ -1234,8 +1245,8 @@ le muestra al cliente.
 
 Las comisiones se cambian sobre todo para **sacarlas**, poniéndolas en cero: la
 del vendedor, en una venta que no lleva asesor; la del BBVA, cuando el cliente
-no va a pagar con financiación del banco. En las empresas, a las que no se les
-ofrece el BBVA, esa comisión igual viene cargada y hay que sacarla a mano. El precio al cliente baja en lo mismo
+no va a pagar con financiación del banco. En las empresas viene cargada igual, se muestre o no
+la financiación en la propuesta. El precio al cliente baja en lo mismo
 y la ganancia de Voltia no cambia. Si la venta se gana con la comisión del
 vendedor en cero, el asesor no cobra comisión por esa venta.
 
@@ -1484,8 +1495,8 @@ subetapa no se completa. Según cuál se elija, aparece:
   presupuesto del proyecto, lo cobrado y lo pendiente, y propone el plan de
   siempre, sin fechas: **Seña** (USD 500), **Cuota 1 · previo a la obra**
   (completa el 50 %), **Cuota 2 · obra finalizada** (30 %) y **Cuota 3 ·
-  habilitación finalizada** (20 %). En una **empresa** esa sugerencia se corrige a
-  mano: 5 %, 45 %, 30 % y 20 %. La columna **Cuándo se cobra** dice el
+  habilitación finalizada** (20 %). En una **empresa** la sugerencia ya viene con
+  5 %, 45 %, 30 % y 20 %. La columna **Cuándo se cobra** dice el
   momento de cada cuota (**Al firmar**, **Previo a la obra**, **Obra
   finalizada**, **Habilitación finalizada**); para algo pactado distinto se
   elige **En una fecha fija** y se pone la fecha. El asesor ajusta los montos a
@@ -1621,6 +1632,7 @@ la Dirección, para resolverlo con el cliente y para que no se repita.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.41 | 24 de diciembre de 2026 | En las empresas, el contrato y el plan de pagos ya salen con 5, 45, 30 y 20 %, sin corregirlos a mano. La financiación del BBVA pasa a ser opcional en la propuesta de empresa. |
 | 1.40 | 23 de diciembre de 2026 | Las propuestas a empresas cambian: se elige entre microgeneración y suscriptor con generación, se usa la tarifa real de la empresa, el ahorro se calcula por la energía, el precio va sin IVA, los pagos son 5, 45, 30 y 20 % y no se ofrece el BBVA. |
 | 1.39 | 21 de diciembre de 2026 | Se agrega cómo cotizar una ampliación desde el proyecto del cliente y pasar la cotización aceptada a un proyecto vinculado al original. Al convertir un lead, se puede indicar que es una ampliación de una obra que ya existe. |
 | 1.38 | 17 de diciembre de 2026 | El asistente de Instagram ya no manda a la persona a escribirle al asesor: le pide el celular, y el lead se crea solo a nombre del asesor, con la factura y la conversación. |

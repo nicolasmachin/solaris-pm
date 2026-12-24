@@ -99,6 +99,46 @@ const STYLES = `
   .muted { color: #666; }
 `;
 
+// Cláusula 5.1 y 5.3 según a quién se le vende. Las condiciones de empresa son
+// las mismas que promete la propuesta B2B: 5% al firmar, 45% un mes antes de la
+// obra, 30% al terminarla y 20% con la habilitación.
+function esEmpresa(data: ContractDataPublish): boolean {
+  return data.comercial.condicionesPago === "EMPRESA";
+}
+
+function seniaConfirmacion(data: ContractDataPublish): string {
+  const monto = esEmpresa(data)
+    ? `una seña equivalente al 5% (cinco por ciento) del precio total del sistema, es decir USD ${fmtUsd(data.comercial.precioTotalUsd * 0.05)}`
+    : "una seña mínima de USD 500 (quinientos dólares estadounidenses)";
+  const momento = esEmpresa(data) ? "Al momento de la firma del presente contrato" : "Al momento de confirmar la contratación";
+  return `<p><strong>5.1 Seña de confirmación.</strong> ${momento}, el Cliente deberá abonar
+  ${monto}. Dicha seña tiene como finalidad reservar la
+  fecha de instalación y aplica tanto a pagos directos como a operaciones con financiamiento. Si el Cliente
+  desiste de la contratación por decisión propia, la seña no será reintegrada, en compensación por el trabajo de
+  ingeniería realizado y la reserva de la fecha de instalación. La seña será reintegrada, sin penalidad alguna,
+  si el crédito bancario no es aprobado (cláusula 5.2) o si UTE no aprueba la instalación.</p>`;
+}
+
+function calendarioPagos(data: ContractDataPublish): string {
+  if (!esEmpresa(data)) {
+    return `<p><strong>5.3 Modalidad de pago directo.</strong> Si el Cliente opta por pago directo, deberá abonar según el
+  siguiente calendario de pagos:</p>
+  <ul>
+    <li>50% del valor total del servicio con una anticipación mínima de 15 días corridos respecto a la fecha confirmada de instalación.</li>
+    <li>30% del valor total del servicio dentro de un plazo máximo de 5 (cinco) días corridos posteriores a la finalización de la obra.</li>
+    <li>20% del valor total del servicio (saldo restante) al finalizar la habilitación por parte de UTE.</li>
+  </ul>`;
+  }
+  return `<p><strong>5.3 Modalidad de pago directo.</strong> Si el Cliente opta por pago directo, deberá abonar según el
+  siguiente calendario de pagos:</p>
+  <ul>
+    <li>5% del valor total del servicio a la firma del contrato, en concepto de seña (cláusula 5.1).</li>
+    <li>45% del valor total del servicio, con el que se completa el 50%, con una anticipación mínima de 30 días corridos respecto a la fecha confirmada de instalación.</li>
+    <li>30% del valor total del servicio dentro de un plazo máximo de 5 (cinco) días corridos posteriores a la finalización de la obra.</li>
+    <li>20% del valor total del servicio (saldo restante) al finalizar la habilitación por parte de UTE.</li>
+  </ul>`;
+}
+
 export function renderContractHtml(data: ContractDataPublish): string {
   const c = data.cliente;
   const inst = data.instalacion;
@@ -186,22 +226,11 @@ export function renderContractHtml(data: ContractDataPublish): string {
   <table class="tec">
     <tr><td class="k">Precio total del sistema</td><td>USD ${fmtUsd(data.comercial.precioTotalUsd)} IVA inc.</td></tr>
   </table>
-  <p><strong>5.1 Seña de confirmación.</strong> Al momento de confirmar la contratación, el Cliente deberá abonar
-  una seña mínima de USD 500 (quinientos dólares estadounidenses). Dicha seña tiene como finalidad reservar la
-  fecha de instalación y aplica tanto a pagos directos como a operaciones con financiamiento. Si el Cliente
-  desiste de la contratación por decisión propia, la seña no será reintegrada, en compensación por el trabajo de
-  ingeniería realizado y la reserva de la fecha de instalación. La seña será reintegrada, sin penalidad alguna,
-  si el crédito bancario no es aprobado (cláusula 5.2) o si UTE no aprueba la instalación.</p>
+  ${seniaConfirmacion(data)}
   <p><strong>5.2 Modalidad con financiamiento bancario.</strong> En caso de que el Cliente opte por financiamiento
   bancario, el monto a solicitar al banco será el total del valor acordado menos la seña abonada. En caso de que
   el crédito no sea aprobado por la entidad financiera, la seña abonada será reintegrada al Cliente, sin penalidad alguna.</p>
-  <p><strong>5.3 Modalidad de pago directo.</strong> Si el Cliente opta por pago directo, deberá abonar según el
-  siguiente calendario de pagos:</p>
-  <ul>
-    <li>50% del valor total del servicio con una anticipación mínima de 15 días corridos respecto a la fecha confirmada de instalación.</li>
-    <li>30% del valor total del servicio dentro de un plazo máximo de 5 (cinco) días corridos posteriores a la finalización de la obra.</li>
-    <li>20% del valor total del servicio (saldo restante) al finalizar la habilitación por parte de UTE.</li>
-  </ul>
+  ${calendarioPagos(data)}
   <p>El cumplimiento de este plazo es condición necesaria para garantizar la logística, la adquisición de
   materiales y la ejecución del servicio.</p>
 

@@ -10,6 +10,7 @@ import { Sheet } from "../ui/Sheet";
 // backend (SUM_TOLERANCE_USD). Si difiere por arriba, mostramos rojo.
 const SUM_TOLERANCE_USD = 1;
 const DEFAULT_SENIA_USD = 500;
+const SENIA_EMPRESA = 0.05;
 
 // Cada cuota se cobra en un momento de la obra (queda lista para cobrar sola
 // cuando llega, sin fecha) o en una fecha fija, para otros acuerdos.
@@ -44,12 +45,15 @@ function fmtUsd(n: number): string {
   return `USD ${n.toLocaleString("es-UY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-/** Genera el plan por default 50/30/20 con seña fija USD 500 sobre el saldo
- *  pendiente (presupuesto - ya cobrado). Si saldoPendiente ≤ 0 retorna vacío. */
-function buildDefaultPlan(saldoPendiente: number): RowDraft[] {
+/** Genera el plan por default 50/30/20 con seña fija USD 500 (en empresa, seña
+ *  del 5% y el 45% un mes antes de la obra) sobre el saldo pendiente
+ *  (presupuesto - ya cobrado). Si saldoPendiente ≤ 0 retorna vacío. */
+function buildDefaultPlan(saldoPendiente: number, esEmpresa: boolean): RowDraft[] {
   if (saldoPendiente <= 0) return [];
   const today = todayLocalISO();
-  const senia = Math.max(0, Math.min(DEFAULT_SENIA_USD, saldoPendiente * 0.5));
+  const senia = esEmpresa
+    ? saldoPendiente * SENIA_EMPRESA
+    : Math.max(0, Math.min(DEFAULT_SENIA_USD, saldoPendiente * 0.5));
   // Cuota 1 completa hasta el 50% incluyendo la seña.
   let cuota1 = saldoPendiente * 0.5 - senia;
   let cuota2 = saldoPendiente * 0.3;
@@ -64,7 +68,7 @@ function buildDefaultPlan(saldoPendiente: number): RowDraft[] {
   cuota3 = r(cuota3);
   return [
     { descripcion: "Seña", monto: r(senia), cuando: "SENIA", fechaPrevista: today },
-    { descripcion: "Cuota 1 · previo a la obra", monto: cuota1, cuando: "PREVIO_OBRA", fechaPrevista: today },
+    { descripcion: esEmpresa ? "Cuota 1 · un mes antes de la obra" : "Cuota 1 · previo a la obra", monto: cuota1, cuando: "PREVIO_OBRA", fechaPrevista: today },
     { descripcion: "Cuota 2 · obra finalizada", monto: cuota2, cuando: "OBRA_FINALIZADA", fechaPrevista: today },
     { descripcion: "Cuota 3 · habilitación finalizada", monto: cuota3, cuando: "HABILITACION", fechaPrevista: today },
   ];
@@ -103,7 +107,7 @@ export function PlanPagosModal({
     if (planQ.data.cuotas.length > 0) {
       setRows(planFromCuotas(planQ.data.cuotas));
     } else if (saldo > 0) {
-      setRows(buildDefaultPlan(saldo));
+      setRows(buildDefaultPlan(saldo, planQ.data.esEmpresa));
     }
     setInitialized(true);
   }, [planQ.data, initialized]);
@@ -371,7 +375,7 @@ export function PlanPagosModal({
 
               <p className="mt-2 text-[11px] text-[var(--color-text-muted)]">
                 Las cuotas de un momento de la obra no llevan fecha: quedan listas para cobrar solas cuando llega ese momento
-                (la de antes de la obra, 10 días antes del primer día agendado) y la fecha se completa al cobrarlas.
+                (la de antes de la obra, {planQ.data?.esEmpresa ? "40 días antes del primer día agendado, y vence un mes antes" : "10 días antes del primer día agendado"}) y la fecha se completa al cobrarlas.
               </p>
 
               <div className="flex items-center justify-between mt-3">

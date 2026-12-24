@@ -8,8 +8,8 @@
 {{!-- Documento completo · variante EMPRESA (sin tapa: se concatena aparte).
      Difiere del residencial en el orden: arranca con el resumen ejecutivo, que
      es la hoja que circula en un comité de compras, y recién después va la
-     carta. Sin financiación BBVA (es solo para
-     residencial) y con la página opcional de baterías. --}}
+     carta. Las páginas de baterías y de
+     financiación BBVA son opcionales: las elige el asesor en el formulario. --}}
 {{> (p "resumen-ejecutivo")}}
 {{> (p "carta")}}
 {{> (p "como-funciona")}}
@@ -19,6 +19,7 @@
 {{> (p "plazo-entrega")}}
 {{> (p "generacion")}}
 {{> (p "cotizacion")}}
+{{#if b2b.financiacion}}{{> (p "financiacion")}}{{/if}}
 {{> (p "analisis-economico")}}
 {{> (p "tu-retorno")}}
 {{> (p "contratapa")}}

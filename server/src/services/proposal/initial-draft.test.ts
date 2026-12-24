@@ -62,6 +62,7 @@ test("mergeDraftData conserva los campos opcionales y saluda al directorio", () 
     autoconsumoPorcentaje: 0,
     precioInyeccionPesos: 0,
     incluirBess: false,
+    incluirFinanciacion: true,
   };
   const r = mergeDraftData(base, {
     ...opcionales,

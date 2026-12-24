@@ -214,6 +214,7 @@ export function mergeDraftData(
     ...(s.regimen && { regimen: s.regimen }),
     ...(s.autoconsumoPorcentaje !== undefined && { autoconsumoPorcentaje: s.autoconsumoPorcentaje }),
     ...(s.precioInyeccionPesos !== undefined && { precioInyeccionPesos: s.precioInyeccionPesos }),
+    ...(s.incluirFinanciacion !== undefined && { incluirFinanciacion: s.incluirFinanciacion }),
     ...((s.incluirBess ?? base.incluirBess) !== undefined && {
       incluirBess: s.incluirBess ?? base.incluirBess,
     }),

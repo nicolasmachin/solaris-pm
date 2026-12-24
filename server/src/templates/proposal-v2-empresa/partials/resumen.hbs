@@ -1,5 +1,5 @@
 {{!-- Resumen de una hoja, variante EMPRESA: precio sin IVA destacado, plan de
-     pagos 5/45/30/20 y sin financiación BBVA. --}}
+     pagos 5/45/30/20 y financiación BBVA opcional. --}}
 <div class="pg" style="width:794px; height:1123px; background:#fff; position:relative; overflow:hidden; padding:42px 50px; display:flex; flex-direction:column;">
   <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:16px; border-bottom:2px solid #1836B2;">
     <div>
@@ -60,6 +60,9 @@
     <div style="border:1px solid #e6e8f2; border-radius:12px; padding:13px 16px;"><div style="font-size:18px; font-weight:700; color:#1836B2;">30%</div><div style="font-size:10.5px; line-height:1.4; color:#6b7188; margin-top:5px;">Al terminar la obra</div></div>
     <div style="border:1px solid #e6e8f2; border-radius:12px; padding:13px 16px;"><div style="font-size:18px; font-weight:700; color:#1836B2;">20%</div><div style="font-size:10.5px; line-height:1.4; color:#6b7188; margin-top:5px;">Con la habilitación de UTE</div></div>
   </div>
+  {{#if b2b.financiacion}}
+  <p style="margin:11px 0 0; font-size:11px; line-height:1.5; color:#6b7188;"><strong style="color:#10131f;">Financiación BBVA (opcional):</strong> 24 cuotas de {{pesos calculated.cuota24m}}, 36 cuotas de {{pesos calculated.cuota36m}} o 60 cuotas de {{pesos calculated.cuota60m}}. Valores orientativos sobre el total con IVA, sujetos a la aprobación del banco.</p>
+  {{/if}}
 
   <div style="margin-top:auto; padding-top:14px; border-top:1px solid #eef0f6; display:flex; align-items:center; justify-content:space-between;">
     <img src="{{logoMarkBlue}}" alt="Voltia" style="height:38px; width:38px; object-fit:contain; display:block;">

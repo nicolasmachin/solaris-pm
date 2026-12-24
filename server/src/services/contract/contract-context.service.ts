@@ -4,6 +4,7 @@
 
 import { prisma } from "../../lib/prisma.js";
 import { notFound } from "../../utils/errors.js";
+import { condicionesPropuestas, type CondicionesPago } from "../condiciones-pago.service.js";
 import { resumirSistemasVarios } from "../suministros.service.js";
 import {
   describirInversores,
@@ -28,7 +29,7 @@ export interface ContractContext {
     tipoTecho?: string;
     generacionAnualKwh?: number;
   };
-  comercial?: { precioTotalUsd?: number };
+  comercial?: { precioTotalUsd?: number; condicionesPago?: CondicionesPago };
 }
 
 function num(v: unknown): number | undefined {
@@ -144,6 +145,7 @@ export async function buildContractContext(projectId: string): Promise<ContractC
   const precio = num(snapCalc.totalFinalConIva) ?? num(snapCalc.totalConIva) ?? num(project.budgetUsd);
   const comercial: ContractContext["comercial"] = {
     precioTotalUsd: precio != null ? Math.round(precio) : undefined,
+    condicionesPago: await condicionesPropuestas(projectId),
   };
 
   return { cliente, instalacion, sistema, comercial };

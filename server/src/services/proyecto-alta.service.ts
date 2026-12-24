@@ -19,6 +19,7 @@ import {
 import { prisma } from "../lib/prisma.js";
 import { createAuditEntry } from "./audit.service.js";
 import { emitirHecho } from "./avisos/emitir.js";
+import { condicionesPropuestas } from "./condiciones-pago.service.js";
 import { resolverVinculo } from "./crm/contactos.service.js";
 import { applyDeadlineRulesToProject } from "./deadline.service.js";
 import { datosFacturacion, type Facturacion } from "./finance/a-facturar.service.js";
@@ -329,6 +330,14 @@ export async function convertirLeadAProyecto(params: {
       convertedAt: new Date(),
     },
   });
+
+  // La plantilla de etapas nombra la seña residencial; en empresa es el 5 %.
+  if ((await condicionesPropuestas(project.id)) === "EMPRESA") {
+    await prisma.substage.updateMany({
+      where: { projectId: project.id, name: "Cobro de seña (USD 500)" },
+      data: { name: "Cobro de seña (5 %)" },
+    });
+  }
 
   await prisma.salesActivity.create({
     data: {

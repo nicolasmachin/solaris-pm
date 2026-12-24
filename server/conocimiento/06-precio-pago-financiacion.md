@@ -47,6 +47,11 @@ Fuente: contrato tipo, cláusula 5.1; Manual de Gerencia (rige desde el
 - **Las cuotas se cobran por momento de la obra, no por fecha.**
 - **Sin el 50 % pago no se da fecha de obra.**
 
+**En las empresas (propuesta B2B)** los pagos son otros: **5 %** de seña al firmar,
+**45 %** un mes antes de la obra, **30 %** al terminarla y **20 %** con la
+habilitación de UTE. La financiación del BBVA se muestra solo si el asesor la
+activa en la propuesta. Fuente: Manual de Gerencia (desde la versión 16.5).
+
 ## Financiación bancaria
 
 - El cliente pide al banco **el total menos la seña**.

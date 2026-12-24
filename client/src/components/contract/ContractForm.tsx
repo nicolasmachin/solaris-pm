@@ -101,6 +101,17 @@ export function ContractForm({
         <h2 className={H2}>Precio y datos del contrato</h2>
         <div className={GRID}>
           <NumberField label="Precio total (USD c/IVA)" value={data.comercial.precioTotalUsd} onChange={(v) => setComercial({ precioTotalUsd: v })} min={0} />
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-[var(--color-text-secondary)]">Condiciones de pago</span>
+            <select
+              className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-bg-app)] px-3 py-2 text-sm text-[var(--color-text-primary)] outline-none focus:border-[var(--color-accent)]"
+              value={data.comercial.condicionesPago}
+              onChange={(e) => setComercial({ condicionesPago: e.target.value as ContractData["comercial"]["condicionesPago"] })}
+            >
+              <option value="RESIDENCIAL">Residencial: seña USD 500 y 50 / 30 / 20</option>
+              <option value="EMPRESA">Empresa: 5 / 45 / 30 / 20</option>
+            </select>
+          </label>
           <TextField label="Lugar de firma" value={data.contrato.lugar} onChange={(v) => setContrato({ lugar: v })} error={errors["contrato.lugar"]} />
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-[var(--color-text-secondary)]">Fecha del contrato</span>

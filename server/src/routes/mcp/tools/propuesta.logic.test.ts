@@ -174,6 +174,7 @@ describe("aplicarSuministroEmpresa", () => {
       autoconsumo_porcentaje: 80,
       precio_inyeccion_pesos: 1.2,
       pagina_baterias: false,
+      mostrar_financiacion_bbva: true,
     });
     assert.equal(aviso, null);
     assert.equal(data.regimen, "SUSCRIPTOR");
@@ -181,6 +182,7 @@ describe("aplicarSuministroEmpresa", () => {
     assert.equal(data.factura.tensionKv, 6.4);
     assert.equal(data.factura.consumoAnualKwh, 3000000);
     assert.deepEqual([data.autoconsumoPorcentaje, data.precioInyeccionPesos, data.incluirBess], [80, 1.2, false]);
+    assert.equal(data.incluirFinanciacion, true);
   });
   it("automatico y null vuelven a lo que resuelve el cotizador", () => {
     const { data } = aplicarSuministroEmpresa(

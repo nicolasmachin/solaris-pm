@@ -119,6 +119,14 @@ export function RegimenField({ data, onChange }: { data: ProposalDraftData; onCh
         />
         Incluir la página opcional de baterías (BESS)
       </label>
+      <label className="mt-2 flex items-center gap-2 text-sm text-[var(--color-text-primary)]">
+        <input
+          type="checkbox"
+          checked={data.incluirFinanciacion ?? false}
+          onChange={(e) => onChange({ ...data, incluirFinanciacion: e.target.checked })}
+        />
+        Mostrar la financiación del BBVA (24, 36 y 60 cuotas)
+      </label>
     </>
   );
 }
