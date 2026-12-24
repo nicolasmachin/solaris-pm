@@ -1,5 +1,33 @@
 # Novedades
 
+## v16.4
+
+### 23 de diciembre de 2026
+
+#### Propuestas a empresas: microgeneración o suscriptor con generación
+
+- En el Cotizador B2B se elige el régimen de conexión: microgeneración o suscriptor con generación. Viene sugerido por la tarifa y la potencia, y se puede cambiar.
+- Con suscriptor, la propuesta explica la autorización ante el MIEM y el convenio con UTE, y el plazo de entrega queda a coordinar según esa autorización.
+- El régimen, la tarifa y los demás datos nuevos también se pueden cargar desde el chat de Claude.
+
+#### Propuestas a empresas: ahorro con la tarifa real
+
+- Se elige la tarifa de UTE que tiene la empresa (General, Medianos o Grandes Consumidores) en lugar de las residenciales. Hace falta para publicar.
+- El ahorro se calcula por la energía que genera el sistema: la que la empresa usa en el momento vale el precio de su tarifa, y la que sobra, el precio al que se inyecta a la red. La propuesta muestra esos supuestos.
+- Si se carga el consumo anual, la propuesta dice qué parte cubre el sistema.
+
+#### Propuestas a empresas: precio, pagos y presentación
+
+- El precio se destaca sin IVA.
+- Los pagos pasan a ser 5 % al firmar, 45 % un mes antes de la obra, 30 % al terminarla y 20 % con la habilitación de UTE. Ya no se ofrece la financiación del BBVA.
+- Se puede sumar una página opcional de baterías.
+- Sin un contacto cargado, la carta saluda al directorio de la empresa.
+
+#### Arreglos
+
+- Los costos ajustados a mano en una propuesta ya no se pierden al corregir otro dato.
+- Desde el chat de Claude, corregir una propuesta ya no vuelve a uno la cantidad de inversores.
+
 ## v16.3
 
 ### 21 de diciembre de 2026

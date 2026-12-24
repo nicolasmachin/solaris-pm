@@ -36,10 +36,10 @@ de abrir la siguiente.
 - [x] Commit
 
 ## Cierre
-- [ ] Cobros/onboarding: ¿el plan 5/45/30/20 aplica a B2B? (revisar)
-- [ ] CHANGELOG, manual técnico, manuales del equipo
-- [ ] Encargo marcado como hecho en el índice
-- [ ] Sin deploy: queda para cuando Nicolás lo pida
+- [x] Cobros/onboarding: revisado. El plan se corrige a mano; contrato, sugerencia del plan y aviso previo a la obra siguen residenciales (a decidir por Nicolás)
+- [x] CHANGELOG, manual técnico, manuales del equipo
+- [x] Encargo marcado como hecho en el índice
+- [x] Sin deploy: queda para cuando Nicolás lo pida
 
 ## Notas
 - El tope de 150 kW mira el menor entre paneles e inversores (criterio de Nicolás del 7-nov).

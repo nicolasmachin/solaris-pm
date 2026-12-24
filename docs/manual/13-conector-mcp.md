@@ -169,7 +169,17 @@ contacto arma el saludo de la carta (`aplicarEmpresa()` →
 `saludoDePropuesta()`). El resumen suma el bloque **"Comisión del asesor"**
 (`computeDraftComision()`, lo mismo que el panel del cotizador: base, excedente
 sobre el markup de referencia, total y cuánto sería al markup de referencia),
-con el mismo permiso que el panel (`VENTAS:EDIT`). Si en una residencial se
+con el mismo permiso que el panel (`VENTAS:EDIT`).
+
+También en empresa: `regimen` (`microgeneracion` | `suscriptor` | `automatico`),
+`tarifa_ute` (obligatoria para emitir), `tension_kv`, `consumo_anual_kwh`,
+`autoconsumo_porcentaje`, `precio_inyeccion_pesos` y `pagina_baterias`
+(`aplicarSuministroEmpresa()`). En los supuestos, `null` vuelve al valor de
+fábrica. El resumen y `ver_propuesta` muestran el precio sin IVA y el detalle del
+ahorro (`detalleAhorroEmpresa()`), sin financiación del BBVA. Los costos fijados
+a mano salen en un bloque propio, separado de las notas.
+
+ Si en una residencial se
 mandan datos de empresa, se ignoran y la respuesta lo avisa. `ver_propuesta`
 dice si la versión es residencial o de empresa y, en empresa, la razón social,
 el RUT y el contacto.
@@ -194,8 +204,9 @@ inversores en una misma propuesta"):
 - **Distintos**: `inversores`, una lista de `{ marca, potencia_kw, paneles? }`.
   Con dos o más, la propuesta pasa a inversores distintos: cada uno se cotiza por
   separado y, si no se pasan `paneles`, se reparten solos por potencia. Una
-  lista vacía o de uno vuelve a inversores iguales (con los datos del primero,
-  si vino).
+  lista de uno vuelve a inversores iguales con sus datos y cantidad 1, salvo que
+  venga `cantidad_inversores`. Una lista vacía no toca nada si ya eran iguales; si
+  eran distintos, parte del primero y conserva la cantidad (`aplicarInversores()`).
 - Si el borrador está en modo distintos y llegan `potencia_inversor_kw`,
   `cantidad_inversores` o `marca_inversor` **sin** `inversores`, se sale del
   modo distintos: esos argumentos describen inversores todos iguales, y

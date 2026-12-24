@@ -1,6 +1,6 @@
 # Manual de trabajo de Ventas
 
-**Voltia · Uruguay** · Versión 1.39 · del 21/12/26
+**Voltia · Uruguay** · Versión 1.40 · del 23/12/26
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Ventas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio y
@@ -190,7 +190,9 @@ versión nueva** de la propuesta. Las versiones anteriores quedan guardadas en e
 lead.
 
 **Residencial o empresa.** En el lead hay dos botones: **Armar propuesta**, para
-las casas, y **Cotizador B2B**, para los clientes empresa.
+las casas, y **Cotizador B2B**, para los clientes empresa. En el de empresas se
+elige además el régimen de conexión y la tarifa de UTE de la empresa (ver «Las
+empresas (B2B)»).
 
 ### La visita de venta
 
@@ -240,7 +242,8 @@ visita **arma la propuesta nueva ahí mismo, junto con el resumen de la visita**
 con Voltia PM conectado al chat de Claude. Desde el chat se pueden armar las dos
 clases de propuesta, la residencial y la de empresa; para la de empresa hay que
 tener a mano la razón social y el RUT, y conviene dar el nombre del contacto,
-que es a quien saluda la carta. El asesor se entera por cuatro lados:
+que es a quien saluda la carta. También se dictan la tarifa de UTE de la empresa
+y, si hace falta cambiarlo, el régimen de conexión. El asesor se entera por cuatro lados:
 
 - el resumen de la visita le llega a él al mismo tiempo que al cliente;
 - la versión nueva queda adjunta en el lead;
@@ -311,7 +314,8 @@ general):
 
 **El plazo:** 3 días hábiles para completar el onboarding.
 
-**La seña: USD 500, y sin seña no se avanza.** El onboarding arranca cuando el
+**La seña: USD 500, y sin seña no se avanza.** (En las empresas es el 5 %: ver
+«Las empresas (B2B)».) El onboarding arranca cuando el
 cliente paga la seña. La única excepción es cuando el cliente paga con
 **financiación bancaria**: ahí el asesor puede no cobrarla, a su criterio, como
 argumento de venta. Lo ideal igual es cobrarla, y mandar la proforma al banco
@@ -390,7 +394,8 @@ falte.
 
 #### Si paga directo con nosotros
 
-El asesor arma el **calendario de pagos**: la seña más tres cuotas.
+El asesor arma el **calendario de pagos**: la seña más tres cuotas. Este es el de
+una casa; el de una empresa está en «Las empresas (B2B)».
 
 | Cuota | Cuándo |
 |---|---|
@@ -566,8 +571,56 @@ Igual, ninguna consulta nueva espera más de 24 horas (regla 1): conviene reserv
 
 ### Las empresas (B2B)
 
-Las propuestas a empresas se arman con el **Cotizador B2B** y siguen las mismas
-reglas. Lo que cambia es **la comisión del asesor**, que es escalonada: además de
+Las propuestas a empresas se arman con el **Cotizador B2B**. El recorrido es el
+mismo que en una casa, pero cambian la propuesta, los pagos y la comisión.
+
+**El régimen de conexión.** Es la forma en que la planta queda autorizada a
+funcionar conectada a la red. Hay dos, y se elige en el cotizador:
+
+- **Microgeneración:** el trámite habitual ante UTE, para plantas de hasta 150 kW
+  conectadas en baja tensión.
+- **Suscriptor con generación:** para las empresas con tarifa de media tensión o
+  más, o con plantas de más de 150 kW. Lleva una autorización del MIEM (el
+  Ministerio de Industria, Energía y Minería) y un convenio con UTE.
+
+Voltia PM sugiere uno por la tarifa y la potencia. El asesor lo puede cambiar, y
+si no coincide con los datos aparece un aviso. Con suscriptor, el plazo de
+entrega sale «a coordinar según la autorización del MIEM»: no se le promete una
+fecha al cliente.
+
+**La tarifa y el ahorro.** El asesor elige la tarifa que figura en la factura de
+UTE de la empresa. El ahorro se calcula sobre la energía que genera la planta:
+
+- la que la empresa **usa en el momento** (el autoconsumo) vale lo que cuesta en
+  su tarifa, sin IVA;
+- la que **sobra y se inyecta a la red** vale, en microgeneración, el precio de
+  la energía de esa tarifa; en suscriptor, un precio más bajo, el del mercado.
+
+El autoconsumo viene en 85 % y el precio de lo inyectado como suscriptor en 1,5
+pesos por kWh. Si el asesor conoce el consumo de la empresa (por ejemplo, si no
+trabaja los fines de semana), los ajusta: la propuesta los muestra como
+supuestos, y el cliente los puede discutir.
+
+**El precio** se destaca **sin IVA**.
+
+**Los pagos:**
+
+| Pago | Cuándo |
+|---|---|
+| 5 % | Seña, al firmar el contrato |
+| 45 % | Un mes antes del inicio de la obra |
+| 30 % | Al terminar la obra |
+| 20 % | Con la habilitación de UTE |
+
+**A una empresa no se le ofrece la financiación del BBVA.**
+
+**Dos cosas que hay que cuidar a mano al ganar la venta.** El contrato que arma
+Voltia PM y el plan de pagos que sugiere todavía traen las condiciones de una
+casa (seña de USD 500 y 50 % antes de la obra). El plan de pagos se corrige al
+cargarlo. El contrato se revisa antes de mandarlo a firmar, para que diga lo
+mismo que la propuesta.
+
+**La comisión del asesor** es escalonada: además de
 la comisión base (4 % del precio sin IVA), el asesor se lleva el **30 % de lo que
 consiga de markup por encima del 20 %**. Así, en una venta a una empresa, negociar
 un mejor precio también le conviene al asesor. El markup de las empresas arranca
@@ -1066,7 +1119,8 @@ Arriba hay una franja fija con:
 - los números de la propuesta, que se recalculan con cada cambio: **Ahorro**
   (en %), **Espacio** (los m² que ocupan los paneles contra los que tiene el
   techo, con una marca verde, amarilla o roja), **Potencia** (kWp),
-  **Retorno** (en años), el precio por kW y el **Precio final** con IVA;
+  **Retorno** (en años), el precio por kW y el **Precio final** con IVA (en la
+  propuesta de una empresa, el que se destaca es el precio sin IVA);
 - el **ícono de calculadora**, que abre el costeo (ver «El cotizador», más
   abajo);
 - el botón **Publicar V1** (o V2, V3…).
@@ -1075,10 +1129,18 @@ Arriba hay una franja fija con:
 
 - **Cliente:** el nombre, la ciudad y la fecha de la propuesta. El saludo de la
   carta ("Estimado…") se arma solo con el nombre. En el Cotizador B2B se arma con
-  el **contacto** de la empresa; si no se cargó contacto, la carta empieza con
-  «Estimados,». Por eso conviene cargar siempre el contacto.
+  el **contacto** de la empresa; si no se cargó contacto, la carta saluda al
+  directorio de la empresa. Por eso conviene cargar siempre el contacto.
 - **Datos de la empresa** (solo en el Cotizador B2B): la razón social y el RUT,
   que hacen falta para publicar, y el contacto y su cargo, que son opcionales.
+- **Régimen de conexión** (solo en el Cotizador B2B): microgeneración o
+  suscriptor con generación. Ahí mismo se marca **Incluir la página opcional de
+  baterías (BESS)**.
+- **Tarifa y supuestos del ahorro** (solo en el Cotizador B2B): la **Tarifa de
+  UTE**, que hace falta para publicar, la **Tensión** y el **Consumo anual**, que
+  es opcional: con ese dato la propuesta dice qué parte del consumo cubre el
+  sistema. El **Autoconsumo** y el **Precio de lo inyectado** se dejan vacíos para
+  usar los valores de Voltia, o se escriben si se conoce el caso.
 - **Datos técnicos del sistema:** lo que paga por mes (en pesos), la tarifa, el
   suministro, la potencia contratada, la cantidad de paneles, su potencia y su
   marca, la marca y la potencia del inversor, el tipo de montaje y el techo (de
@@ -1089,7 +1151,7 @@ Arriba hay una franja fija con:
   (por ejemplo, baterías) con su precio, y la propuesta pasa a mostrar dos
   variantes.
 - **Financiación:** no se carga nada; las cuotas a 24, 36 y 60 meses salen
-  solas.
+  solas. En las propuestas a empresas no van.
 - **Notas del asesor:** opcionales.
 
 Algunos campos pueden aparecer bloqueados con la leyenda **Fijado por
@@ -1172,7 +1234,8 @@ le muestra al cliente.
 
 Las comisiones se cambian sobre todo para **sacarlas**, poniéndolas en cero: la
 del vendedor, en una venta que no lleva asesor; la del BBVA, cuando el cliente
-no va a pagar con financiación del banco. El precio al cliente baja en lo mismo
+no va a pagar con financiación del banco. En las empresas, a las que no se les
+ofrece el BBVA, esa comisión igual viene cargada y hay que sacarla a mano. El precio al cliente baja en lo mismo
 y la ganancia de Voltia no cambia. Si la venta se gana con la comisión del
 vendedor en cero, el asesor no cobra comisión por esa venta.
 
@@ -1421,7 +1484,8 @@ subetapa no se completa. Según cuál se elija, aparece:
   presupuesto del proyecto, lo cobrado y lo pendiente, y propone el plan de
   siempre, sin fechas: **Seña** (USD 500), **Cuota 1 · previo a la obra**
   (completa el 50 %), **Cuota 2 · obra finalizada** (30 %) y **Cuota 3 ·
-  habilitación finalizada** (20 %). La columna **Cuándo se cobra** dice el
+  habilitación finalizada** (20 %). En una **empresa** esa sugerencia se corrige a
+  mano: 5 %, 45 %, 30 % y 20 %. La columna **Cuándo se cobra** dice el
   momento de cada cuota (**Al firmar**, **Previo a la obra**, **Obra
   finalizada**, **Habilitación finalizada**); para algo pactado distinto se
   elige **En una fecha fija** y se pone la fecha. El asesor ajusta los montos a
@@ -1557,6 +1621,7 @@ la Dirección, para resolverlo con el cliente y para que no se repita.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.40 | 23 de diciembre de 2026 | Las propuestas a empresas cambian: se elige entre microgeneración y suscriptor con generación, se usa la tarifa real de la empresa, el ahorro se calcula por la energía, el precio va sin IVA, los pagos son 5, 45, 30 y 20 % y no se ofrece el BBVA. |
 | 1.39 | 21 de diciembre de 2026 | Se agrega cómo cotizar una ampliación desde el proyecto del cliente y pasar la cotización aceptada a un proyecto vinculado al original. Al convertir un lead, se puede indicar que es una ampliación de una obra que ya existe. |
 | 1.38 | 17 de diciembre de 2026 | El asistente de Instagram ya no manda a la persona a escribirle al asesor: le pide el celular, y el lead se crea solo a nombre del asesor, con la factura y la conversación. |
 | 1.37 | 16 de diciembre de 2026 | Desde el chat de Claude se puede elegir de qué asesor es un lead al cargarlo, y pasarlo a otro asesor. |

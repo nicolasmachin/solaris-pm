@@ -1,6 +1,6 @@
 # Manual de trabajo de Gerencia
 
-**Voltia · Uruguay** · Versión 0.45 — 18 de diciembre de 2026 · *en armado*
+**Voltia · Uruguay** · Versión 0.46 — 23 de diciembre de 2026 · *en armado*
 
 > Este manual reúne **los criterios y las decisiones estratégicas** de Voltia: qué
 > se decidió, por qué, y cómo se aplica cuando aparece un caso nuevo. No es un
@@ -67,8 +67,8 @@ principio.
   bajar hasta el 15 % por su cuenta; por debajo, autoriza la Dirección. Voltia PM
   no lo controla: el markup promedio de las ventas cerradas se revisa una vez por
   mes en la coordinación con Ventas.
-- **La seña** es de USD 500 y sin ella no se avanza, salvo con financiación
-  bancaria, a criterio del asesor.
+- **La seña** es de USD 500 (en las empresas, el 5 %) y sin ella no se avanza,
+  salvo con financiación bancaria, a criterio del asesor.
   **No se devuelve si el cliente desiste por decisión propia**: compensa el
   trabajo de ingeniería y la reserva de fecha. Se devuelve solo si pasa algo que
   no depende de ninguna de las partes: el banco no aprueba el crédito o UTE no
@@ -84,6 +84,29 @@ controles que frenen la venta.
 **Desde cuándo rige.** 11 de octubre de 2026.
 
 **A qué manuales afecta.** Al de Ventas.
+
+### Las propuestas a empresas tienen sus propias condiciones
+
+**Qué se decidió.**
+
+- **Un solo cotizador de empresas**, donde se elige entre microgeneración y
+  suscriptor con generación (la planta que necesita autorización del MIEM y
+  convenio con UTE).
+- **El ahorro se calcula con la tarifa real de la empresa**, por energía. De
+  fábrica se supone que la empresa usa en el momento el 85 % de lo que genera. Lo
+  que sobra vale 1,5 pesos por kWh como suscriptor y el precio de la energía de su
+  tarifa en microgeneración.
+- **El precio se destaca sin IVA.**
+- **Los pagos** son 5 % al firmar, 45 % un mes antes de la obra, 30 % al terminarla
+  y 20 % con la habilitación de UTE.
+- **No se ofrece la financiación del BBVA.**
+
+**Por qué.** Las tarifas residenciales no son las que paga una empresa, y el
+ahorro calculado con ellas no era real.
+
+**Desde cuándo rige.** Desde que se publique la versión 16.4 de Voltia PM.
+
+**A qué manuales afecta.** A los de Ventas y Finanzas.
 
 ### Operaciones es el área más crítica: los plazos de las demás áreas se cumplen
 
@@ -439,6 +462,9 @@ Cada una se cobra cuando llega su momento de la obra, como dice el contrato:
 | 50 % (previo a la obra) | 10 días antes del primer día de obra agendado | El primer día de obra |
 | 30 % (obra finalizada) | Que se da por terminada la obra en Voltia PM | 10 días después |
 | 20 % (habilitación finalizada) | Que se finaliza la habilitación de UTE | 10 días después |
+
+Es el plan de una casa. El de las empresas está en «Las propuestas a empresas
+tienen sus propias condiciones».
 
 Voltia PM avisa sola a Finanzas cuando un cliente está **listo para cobrar** y
 cuando una cuota **venció**. La fecha se completa cuando se cobra. Un acuerdo
@@ -1355,6 +1381,7 @@ decisión vigente.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 0.46 | 23 de diciembre de 2026 | Condiciones propias para las propuestas a empresas: régimen, tarifa real, ahorro por energía, precio sin IVA, pagos 5, 45, 30 y 20 % y sin BBVA. |
 | 0.45 | 18 de diciembre de 2026 | Un cliente que ya estaba instalado se carga en Experiencia Solar, sin etapas ni trámite y fuera de las métricas: no es una venta nueva. |
 | 0.44 | 17 de diciembre de 2026 | En Instagram no se manda a la persona a escribirle al asesor: se le pide el celular y el lead se crea solo a su nombre. |
 | 0.43 | 16 de diciembre de 2026 | La planta parada por la llave y la planta sin comunicar se le avisan solas al cliente, con sus reglas; lo demás lo sigue avisando una persona. |

@@ -394,7 +394,7 @@ tres valores vienen precargados.
 El **saludo de la carta** no se escribe: se arma solo con el nombre del cliente y
 se muestra en el formulario como texto de solo lectura, debajo del nombre. En el
 **cotizador B2B** se arma con el **contacto** de la empresa ("Estimada Rossina,");
-si no hay contacto, queda **"Estimados,"**. El nombre del cliente en B2B suele ser
+si no hay contacto, saluda al directorio ("Estimado Directorio de {razón social},"). El nombre del cliente en B2B suele ser
 el del local o la obra, y saludar con él daba cosas como "Estimado/a Estación,".
 
 ## Cómo funciona
@@ -408,9 +408,9 @@ el del local o la obra, y saludar con él daba cosas como "Estimado/a Estación,
   faltan y no pisa lo que ya se editó desde Admin. **Al agregar una variable nueva
   hay que correrlo de nuevo en cada ambiente**, porque el formulario de Admin solo
   renderiza las claves que existen en el JSON `data`.
-- El saludo lo calcula `saludoDePropuesta(variante, nombre, contacto)`, que en
+- El saludo lo calcula `saludoDePropuesta()`, que en
   residencial delega en `saludoPara(nombre)` y en B2B usa el contacto o
-  "Estimados,". Está igual en `client/src/lib/salutation.ts` y en
+  el directorio de la razón social ("Estimados," si no hay ninguna de las dos). Está igual en `client/src/lib/salutation.ts` y en
   `server/src/services/proposal/salutation.ts` (con tests en `salutation.test.ts`),
   y se escribe en `cliente.dirigidoA` del borrador en tres momentos: al armar el
   borrador inicial (`buildInitialDraftData`), al mergear uno guardado
@@ -983,6 +983,12 @@ En el cotizador B2B aparecen, además de lo habitual:
 - Un chip **B2B** en el encabezado.
 - La sección **"Datos de la empresa"** (razón social, RUT, contacto y cargo).
   Razón social y RUT son obligatorios para publicar; el resto es opcional.
+- **Régimen de conexión** (microgeneración / suscriptor con generación) y la
+  casilla de la página opcional de baterías (`RegimenField`).
+- **Tarifa de UTE** real, tensión y consumo anual (`TarifaEmpresaFields`), y los
+  **supuestos del ahorro**: autoconsumo y precio de lo inyectado
+  (`SupuestosAhorroFields`). Los tres viven en `EmpresaSuministroFields.tsx`. La
+  tarifa es obligatoria para publicar.
 - El markup arranca en el valor propio de B2B, no en el residencial.
 - Un panel plegable **"Tu comisión"** debajo del markup, con el desglose en vivo.
 
@@ -1036,13 +1042,39 @@ El cálculo emite cuatro campos nuevos —`markupExcedenteUsdSinIva`,
 tiene que ver cualquiera que pueda mirar Ventas) y el congelamiento de la
 comisión al ganar el lead.
 
+### Régimen, tarifa y ahorro en empresa
+
+Todo sale de `server/src/services/proposal/tarifas-ute.ts`:
+
+- `TARIFAS_UTE`: precio de llano por tarifa, del pliego 2026, **escrito en el
+  código**. Cuando UTE cambia el pliego hay que actualizarlo ahí y en el client.
+- `regimenDeducido()`: tarifa de media tensión, o más de 150 kW (`MICRO_MAX_KW`),
+  da suscriptor. Mira **el menor** entre la potencia de paneles y la de
+  inversores. `regimenEfectivo()` respeta el elegido a mano.
+- El ahorro (`calculator.ts`) es por energía y sin IVA: autoconsumo × precio de
+  la tarifa (`precioEnergiaEvitada()`) + el resto × precio de inyección. En
+  microgeneración lo inyectado vale el precio de la tarifa; en suscriptor,
+  `precioInyeccionSpotPesos`. Los valores de fábrica (85 % y 1,5 pesos) están en
+  los defaults B2B y se cambian desde Admin.
+- En la General Simple, el precio depende del tramo. Sin consumo anual se usa el
+  tramo barato, para no prometer de más.
+
+**Limitaciones conocidas.** El contrato (`contract/template.ts`), la subetapa
+"Cobro de seña (USD 500)", `buildDefaultPlan()` y `DIAS_ANTES_OBRA` siguen con
+las condiciones residenciales: en empresa no coinciden con el 5/45/30/20 de la
+propuesta. La comisión del BBVA sigue en el costeo aunque no se ofrezca. El
+repago y la TIR usan la inversión base, pero el gráfico a 15 años arranca del
+total con ítems adicionales (también en residencial).
+
 ### El documento
 
-`server/src/templates/proposal-v2-empresa/` contiene **solo los partials que
-cambian de fondo** (`carta.hbs` y `como-funciona.hbs`); el resto se hereda de la
-carpeta residencial por fallback. Las frases sueltas se resuelven con el helper
-`{{t "tu inversión" "la inversión"}}`, y el layout (`full.hbs`) es **uno solo**
-para las dos variantes gracias al partial dinámico `{{> (p "carta")}}`.
+`server/src/templates/proposal-v2-empresa/` contiene **solo lo que
+cambia**: su propio layout (`full.hbs`) y estilos, y los partials `carta`,
+`como-funciona`, `resumen`, `resumen-ejecutivo`, `cotizacion`, `plazo-entrega` y
+`bess` (baterías, opcional). El resto se hereda de la carpeta residencial por
+fallback. Las frases sueltas se resuelven con el helper
+`{{t "tu inversión" "la inversión"}}`, y lo que depende del régimen con
+`b2b.suscriptor`.
 
 Los partials se registran namespaceados (`EMPRESA/carta`) porque **el registro de
 Handlebars es global al proceso**: con nombres planos, dos `carta.hbs`
@@ -1090,19 +1122,13 @@ Quien puede cotizar, puede cotizar B2B.
 - **La lógica de comisión no se duplica en el front.** El panel del cotizador
   pide el desglose al servidor; si cambian los parámetros, el panel los refleja
   sin tocar código.
-- **El rediseño gráfico del documento B2B es una etapa aparte**, todavía
-  pendiente. Esta fase corrigió lo que estaba *mal* (tratamiento, IRPF, datos
-  fiscales) manteniendo la identidad visual actual; la carpeta propia de
-  plantillas está lista para rediseñarse sin tocar la residencial.
 
 ## Casos borde
 
 - **Una versión publicada antes de julio no se puede regenerar**
   (`VERSION_SNAPSHOT_OUTDATED`), pero no por la variante: a esos snapshots les
   faltan `plazoEntrega` y `tipoMontaje`, obligatorios desde antes. Deuda previa.
-- **El saludo de la carta** en B2B sale "Estimados," cuando la razón social trae
-  un sufijo societario (S.A., SRL, cooperativa…), por la misma función que
-  resuelve el saludo residencial.
+- **El saludo de la carta** en B2B sin contacto va al directorio de la razón social.
 - **Cambiar los parámetros B2B no afecta a las propuestas ya publicadas**: cada
   una congeló su comisión y su porcentaje efectivo en el snapshot.
 - Al abrir el constructor sobre una versión publicada **antes** de este cambio,

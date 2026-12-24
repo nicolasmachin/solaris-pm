@@ -1,6 +1,6 @@
 # Manual de trabajo de Administración y Finanzas
 
-**Voltia · Uruguay** · Versión 0.30 · del 17/12/26 · *borrador en revisión*
+**Voltia · Uruguay** · Versión 0.31 · del 23/12/26 · *borrador en revisión*
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Finanzas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio,
@@ -256,7 +256,9 @@ En los primeros días del mes se deja en orden el mes que terminó y se lo
    la proforma; con **otro**, la explicación. Sin eso el proyecto no avanza.
 3. **Se cobra la seña** y, con pago directo, **el 50 % entre 10 y 15 días antes
    de la obra**. Esa cuota queda **lista para cobrar** sola 10 días antes del
-   primer día de obra agendado en el calendario. **Sin el 50 % pago no se da fecha de obra.** Con financiación
+   primer día de obra agendado en el calendario. **Sin el 50 % pago no se da fecha de obra.** A las
+   **empresas** se les cobra distinto: 5 % de seña al firmar, 45 % un mes antes
+   de la obra, 30 % al terminarla y 20 % con la habilitación de UTE. Con financiación
    bancaria, la condición es el crédito aprobado. La gestión con el banco la sigue
    el asesor hasta que termina.
 4. **Logística compra**; Finanzas aprueba lo que pasa los topes. Las facturas de
@@ -722,7 +724,8 @@ aparece el aviso con **«Crear plan de pagos →»**. La ventana viene con una
 sugerencia sobre lo que falta cobrar, **sin fechas**: una **«Seña»** de USD 500
 (al firmar) y tres cuotas, **«Cuota 1 · previo a la obra»** (completa el 50 %),
 **«Cuota 2 · obra finalizada»** (30 %) y **«Cuota 3 · habilitación
-finalizada»** (20 %). La columna **«Cuándo se cobra»** dice el momento de cada
+finalizada»** (20 %). Para una **empresa** hay que corregir los montos a mano (5,
+45, 30 y 20 %), porque la sugerencia es la de una casa. La columna **«Cuándo se cobra»** dice el momento de cada
 una: **Al firmar**, **Previo a la obra**, **Obra finalizada**, **Habilitación
 finalizada** o **En una fecha fija**, que pide la fecha (para lo que se acordó
 distinto con el cliente).
@@ -746,7 +749,7 @@ como «con plan» aunque no le queden previstos.
 | Cuota | Queda lista para cobrar | Vence |
 |---|---|---|
 | Seña | Desde que se crea el plan | 10 días después |
-| Previo a la obra | 10 días antes del primer día de obra agendado en el calendario; si la obra se reagenda, se corre sola | El primer día de obra |
+| Previo a la obra | 10 días antes del primer día de obra agendado en el calendario; si la obra se reagenda, se corre sola. A una empresa se le prometió pagar un mes antes, y Voltia PM no avisa con esa anticipación: Finanzas lo sigue a mano | El primer día de obra |
 | Obra finalizada | Cuando se da por terminada la etapa de ejecución de obra | 10 días después |
 | Habilitación finalizada | Cuando se finaliza la habilitación de UTE | 10 días después |
 | En una fecha fija | No se marca «lista»: vence en su fecha, como siempre | Su fecha |
@@ -2045,6 +2048,7 @@ una vez por mes.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 0.31 | 23 de diciembre de 2026 | Las empresas pagan 5 % al firmar, 45 % un mes antes de la obra, 30 % al terminarla y 20 % con la habilitación de UTE. El plan de pagos se corrige a mano y el aviso del 45 % se sigue a mano. |
 | 0.30 | 17 de diciembre de 2026 | Cuando el pago a un instalador tercerizado nace en cero, Finanzas y el gerente de Operaciones reciben un aviso para cargar el monto, que va con IVA. |
 | 0.29 | 17 de diciembre de 2026 | Las facturas de los proveedores traen su detalle (artículo, cantidad y precio), que se lee desde el chat de Claude; Compras y Logística también lo pueden leer, sin acceso al resto de Finanzas. |
 | 0.28 | 23 de noviembre de 2026 | En Facturación aparecen también los proyectos vendidos desde el 23 de noviembre de 2026 que no tienen marcado que requieren factura, porque se pueden facturar igual. Van después de los que sí la requieren y dicen «Sin pedido de factura». |
