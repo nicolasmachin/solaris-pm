@@ -23,11 +23,11 @@ de abrir la siguiente.
 - [x] Commit
 
 ## Parte 3 — Plantilla (`server/src/templates/proposal-v2-empresa`)
-- [ ] Textos por régimen · tarifa real · nota de supuestos
-- [ ] Precio sin IVA destacado · pagos 5/45/30/20 · sin BBVA · página BESS
-- [ ] Texto justificado · carta que no se pase de la hoja
-- [ ] Render de los dos regímenes, revisado hoja por hoja
-- [ ] Commit
+- [x] Textos por régimen · tarifa real · nota de supuestos
+- [x] Precio sin IVA destacado · pagos 5/45/30/20 · sin BBVA · página BESS
+- [x] Texto justificado · carta que no se pase de la hoja
+- [x] Render de los dos regímenes, revisado hoja por hoja
+- [x] Commit
 
 ## Parte 4 — Conector (`preparar_propuesta`)
 - [ ] Campos nuevos en el conector
@@ -46,3 +46,5 @@ de abrir la siguiente.
 - En microgeneración lo inyectado se valora al precio de energía de la tarifa; en suscriptor, al spot (1,5).
 - El costeo que se borraba (punto 9) era `mergeDraftData`, que no copiaba `costos`: afectaba también a la pantalla. Arreglado en la parte 1, con test.
 - `tsc` en el server: correr UNO solo a la vez (usa 2 GB; dos juntos agotan la memoria de la VPS).
+- El retorno: el repago y la TIR usan la inversión base, pero el gráfico a 15 años arranca del total con ítems adicionales. Es así en todas las propuestas (también residenciales), viene de antes y no se tocó: contárselo a Nicolás.
+- El precio B2B sigue incluyendo la comisión BBVA aunque la propuesta ya no ofrece BBVA. No se tocó porque cambia precios: contárselo a Nicolás.

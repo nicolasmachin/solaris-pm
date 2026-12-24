@@ -7,7 +7,7 @@
   <h2 style="margin:10px 0 0; font-size:30px; font-weight:700; letter-spacing:-.02em; color:#10131f;">El sistema on-grid</h2>
 
   <!-- diagrama -->
-  <div style="margin-top:22px; background:linear-gradient(180deg,#fbfcfe,#f2f6fc); border:1px solid #e7ecf6; border-radius:18px; padding:20px 24px 22px;">
+  <div style="margin-top:14px; background:linear-gradient(180deg,#fbfcfe,#f2f6fc); border:1px solid #e7ecf6; border-radius:18px; padding:20px 24px 22px;">
     <div style="position:relative; width:612px; height:440px; margin:0 auto;">
       <svg width="612" height="440" viewBox="0 0 612 440" fill="none" style="position:absolute; inset:0; z-index:0;">
         <defs>
@@ -37,25 +37,31 @@
       <div style="position:absolute; left:348px; top:256px; transform:translateY(-50%); z-index:2;"><div style="font-size:12px; font-weight:700; color:#10131f;">Medidor bidireccional</div><div style="font-size:10px; color:#6b7188; margin-top:2px;">Mide lo que entra y lo que se inyecta</div></div>
 
       <div style="position:absolute; left:306px; top:356px; transform:translate(-50%,-50%); width:78px; height:78px; border-radius:50%; background:#eef1fb; border:1.5px solid #d9e0f5; display:flex; align-items:center; justify-content:center; color:#1836B2; z-index:1;"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg></div>
-      <div style="position:absolute; left:306px; top:408px; transform:translateX(-50%); width:200px; text-align:center; z-index:1;"><div style="font-size:13px; font-weight:700; color:#10131f;">Red UTE</div><div style="font-size:10.5px; color:#6b7188; margin-top:3px;">Compra de excedentes y consumo de energía complementaria</div></div>
+      <div style="position:absolute; left:306px; top:408px; transform:translateX(-50%); width:200px; text-align:center; z-index:1;"><div style="font-size:13px; font-weight:700; color:#10131f;">Red UTE</div><div style="font-size:10.5px; color:#6b7188; margin-top:3px;">{{#if b2b.suscriptor}}Intercambio de energía con la planta{{else}}Compra de excedentes y consumo de energía complementaria{{/if}}</div></div>
     </div>
   </div>
 
   <!-- explicación -->
-  <div style="margin-top:16px; display:flex; flex-direction:column; gap:9px; font-size:12.5px; line-height:1.6; color:#3a3e50;">
+  <div style="margin-top:14px; display:flex; flex-direction:column; gap:9px; font-size:12.5px; line-height:1.6; color:#3a3e50;">
     <p style="margin:0;">En un sistema <strong style="color:#1836B2;">on-grid</strong>, los paneles convierten la luz del sol en corriente continua (DC) y el inversor la transforma en corriente alterna (AC) apta para el consumo de la instalación.</p>
+    {{#if b2b.suscriptor}}
+    <p style="margin:0;">La energía generada se consume primero en la propia planta (autoconsumo). El sistema base <strong style="color:#1836B2;">no incluye baterías</strong>: funciona en intercambio con la red de UTE. Cuando los paneles generan más de lo que la planta consume en ese momento, el <strong style="color:#1836B2;">excedente</strong> se inyecta a la red según las condiciones del régimen de Suscriptor con Generación.</p>
+    {{else}}
     <p style="margin:0;">La energía generada se consume primero en la propia instalación —autoconsumo, invisible para UTE—. Solo el <strong style="color:#1836B2;">excedente</strong>, cuando los paneles generan más de lo que se consume, sale por el medidor bidireccional de UTE hacia la red y se vende al mismo precio al que UTE vende la energía, con los descuentos impositivos que correspondan según la situación fiscal de la empresa.</p>
+    {{/if}}
     <p style="margin:0;">Cuando los paneles generan menos de lo necesario, la energía faltante entra desde la red de UTE pasando también por el medidor. Por eso es bidireccional: registra solo lo que entra y sale de la instalación hacia la red, nunca el autoconsumo.</p>
   </div>
+  {{#if b2b.recuadroExcedente}}
   <div style="margin-top:10px; display:flex; gap:13px; align-items:flex-start; background:#fff7ed; border:1px solid #f3e2c9; border-radius:12px; padding:13px 18px;">
     <div style="color:#b9842a; flex:none; margin-top:1px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8h.01M11 12h1v4h1"></path></svg></div>
-    <p style="margin:0; font-size:12px; line-height:1.55; color:#5a4a2a;">Por la carga impositiva sobre la energía vendida, recomendamos revisar los hábitos de consumo de la operación para aprovechar localmente la mayor parte de la energía generada y no perder valor sobre los excedentes.</p>
+    <p style="margin:0; font-size:12px; line-height:1.55; color:#5a4a2a;">{{#if b2b.suscriptor}}Como opción, el sistema puede complementarse con almacenamiento en baterías (BESS), que permite guardar el excedente en lugar de inyectarlo y reducir los picos de potencia de la planta. Lo describimos en la página siguiente.{{else}}Por la carga impositiva sobre la energía vendida, recomendamos revisar los hábitos de consumo de la operación para aprovechar localmente la mayor parte de la energía generada y no perder valor sobre los excedentes.{{/if}}</p>
   </div>
+  {{/if}}
   <div style="margin-top:10px; display:flex; gap:13px; align-items:flex-start; background:#fff7ed; border:1px solid #f3e2c9; border-radius:12px; padding:13px 18px;">
     <div style="color:#b9842a; flex:none; margin-top:1px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 21h20L12 2z"></path><path d="M12 9v5M12 17h.01"></path></svg></div>
     <div>
       <div style="font-size:12.5px; font-weight:700; color:#5a4a2a;">Importante — durante un corte de UTE</div>
-      <p style="margin:5px 0 0; font-size:12px; line-height:1.55; color:#5a4a2a;">El sistema on-grid base no dispone de respaldo ante cortes de la red eléctrica. Por seguridad, el inversor se desconecta automáticamente cuando UTE queda fuera de servicio. Si se requiere continuidad de energía durante cortes, podemos incorporar baterías de respaldo como ítem adicional{{#if data.itemsAdicionales.length}} (ver Variante B en la cotización){{/if}}.</p>
+      <p style="margin:5px 0 0; font-size:12px; line-height:1.55; color:#5a4a2a;">El sistema on-grid base no dispone de respaldo ante cortes de la red eléctrica. Por seguridad, el inversor se desconecta automáticamente cuando UTE queda fuera de servicio. {{#if b2b.bess}}Si se requiere continuidad de energía para cargas críticas durante cortes, el sistema de baterías (BESS, en la página siguiente) puede diseñarse también para dar ese respaldo.{{else}}Si se requiere continuidad de energía durante cortes, podemos incorporar baterías de respaldo como ítem adicional{{#if data.itemsAdicionales.length}} (ver Variante B en la cotización){{/if}}.{{/if}}</p>
     </div>
   </div>
 

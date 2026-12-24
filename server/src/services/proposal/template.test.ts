@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import Handlebars from "handlebars";
 
 import "./template.js"; // side-effect: registra los helpers (tarifaLabel, etc.)
-import { renderProposalFull } from "./template.js";
+import { renderProposalFull, renderProposalSummary } from "./template.js";
 import { calculate } from "./calculator.js";
 import { defaultsFixture as defaultsParaRender } from "./test-fixtures.js";
 
@@ -58,6 +58,10 @@ test("los partials NO reintroducen la multiplicación por cotizacionDolar en las
 const RESIDENCIAL_ONLY = [
   "tu hogar",
   "tu casa",
+  "Tu ahorro",
+  "Tu factura",
+  "Ahorrás",
+  "de tu proyecto",
   "IRPF",
   "necesitás",
   "consumís",
@@ -67,7 +71,11 @@ const RESIDENCIAL_ONLY = [
   "presentarte",
 ];
 
-function textoDe(variante: "RESIDENCIAL" | "EMPRESA" | undefined): string {
+function textoDe(
+  variante: "RESIDENCIAL" | "EMPRESA" | undefined,
+  extra: Record<string, unknown> = {},
+  render = renderProposalFull,
+): string {
   const data = {
     ...(variante ? { variante } : {}),
     cliente: { nombre: "Solar Industrial SRL", ciudad: "Montevideo", dirigidoA: "Estimados," },
@@ -79,18 +87,19 @@ function textoDe(variante: "RESIDENCIAL" | "EMPRESA" | undefined): string {
     fecha: "2026-08-12",
     notas: "",
     itemsAdicionales: [],
+    ...extra,
   } as unknown as Parameters<typeof renderProposalFull>[0]["data"];
 
   const calculated = calculate(
     data as never,
     { ...defaultsParaRender } as never,
   );
-  const html = renderProposalFull({
+  const html = render({
     data,
     calculated,
     advisor: { name: "Asesor", jobTitle: "Asesor Comercial", email: "a@voltia.com.uy" },
   });
-  return html.replace(/<[^>]+>/g, " ");
+  return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 }
 
 test("documento EMPRESA: sin tuteo ni IRPF", () => {
@@ -116,4 +125,76 @@ test("documento RESIDENCIAL: conserva su copy original", () => {
 test("sin variante (versiones publicadas antes de B2B) renderiza el residencial", () => {
   const texto = textoDe(undefined);
   assert.ok(texto.includes("tu hogar"), "un snapshot sin variante debe renderizar como residencial");
+});
+
+// ─── Empresa: microgeneración o suscriptor con generación ───────────────────
+const facturaGc2 = {
+  pagaMensualPesos: 1372000,
+  tarifa: "Triple",
+  suministro: "trifásico",
+  potenciaContratadaKw: 500,
+  tarifaUte: "GC2",
+  tensionKv: 6.4,
+  consumoAnualKwh: 100000,
+};
+
+test("SUSCRIPTOR: textos del régimen, tarifa real y supuestos del ahorro", () => {
+  const texto = textoDe("EMPRESA", { factura: facturaGc2, incluirBess: true });
+  assert.ok(texto.includes("Suscriptor con Generación"));
+  assert.ok(texto.includes("Tramitación MIEM y UTE"));
+  assert.ok(texto.includes("Grandes Consumidores GC2 (media tensión, 6,4 kV)"));
+  assert.ok(texto.includes("85 % de lo generado"));
+  assert.ok(texto.includes("precio spot"));
+  assert.ok(texto.includes("a coordinar con UTE"));
+  assert.ok(!texto.includes("al mismo precio al que UTE vende"));
+  assert.ok(!texto.includes("Por la carga impositiva"));
+  assert.ok(!texto.includes("Triple Horario"));
+  assert.ok(!texto.includes("3 días"));
+});
+
+test("MICRO: conserva sus textos, con la tarifa real y sin precio spot", () => {
+  const texto = textoDe("EMPRESA", {
+    regimen: "MICRO",
+    factura: { ...facturaGc2, tarifaUte: "MC1", tensionKv: undefined },
+  });
+  assert.ok(!texto.includes("Suscriptor con Generación"));
+  assert.ok(texto.includes("al mismo precio al que UTE vende"));
+  assert.ok(texto.includes("MC1"));
+  assert.ok(!texto.includes("precio spot"));
+});
+
+test("EMPRESA: pagos 5/45/30/20, precio sin IVA y sin BBVA, en los dos regímenes", () => {
+  for (const regimen of ["MICRO", "SUSCRIPTOR"]) {
+    for (const render of [renderProposalFull, renderProposalSummary]) {
+      const texto = textoDe("EMPRESA", { regimen, factura: facturaGc2 }, render);
+      assert.ok(!texto.includes("BBVA"), `${regimen}: no va BBVA`);
+      assert.ok(!texto.includes("50% de pago inicial"));
+      assert.ok(texto.includes("Total sin IVA"));
+      assert.ok(texto.includes("45%"));
+    }
+  }
+});
+
+test("EMPRESA: la página de baterías solo sale si se pidió, y si no está nadie remite a ella", () => {
+  assert.ok(textoDe("EMPRESA", { incluirBess: true }).includes("Sistema de baterías (BESS)"));
+  for (const regimen of ["MICRO", "SUSCRIPTOR"]) {
+    assert.ok(!textoDe("EMPRESA", { regimen, incluirBess: false }).includes("BESS"));
+  }
+});
+
+test("EMPRESA: el % del consumo sale del cálculo y no se afirma sin el dato", () => {
+  assert.match(textoDe("EMPRESA", { factura: facturaGc2 }), /cerca del \d+ % del consumo anual/);
+  const sinDato = textoDe("EMPRESA");
+  assert.ok(!sinDato.includes("cerca del"));
+  assert.ok(!sinDato.includes("undefined") && !sinDato.includes("NaN"));
+});
+
+test("EMPRESA: en suscriptor no sale el plazo automático, pero se respeta el escrito a mano", () => {
+  const con = (plazoEntrega: string) =>
+    textoDe("EMPRESA", {
+      regimen: "SUSCRIPTOR",
+      cotizacion: { distanciaInstalacionKm: 35, cotizacionDolar: 40, markupPorcentaje: 30, plazoEntrega },
+    });
+  assert.ok(con("4 a 5 semanas").includes("a coordinar según la autorización del MIEM"));
+  assert.ok(con("20 a 24 semanas").includes("20 a 24 semanas"));
 });

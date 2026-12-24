@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import Handlebars from "handlebars";
 
 import { describirInversores, listaInversoresDistintos } from "./inversores.js";
+import { nombreTarifa, regimenEfectivo, TARIFAS_UTE } from "./tarifas-ute.js";
 import type { ProposalCalculated, ProposalData, ProposalVariante } from "./types.js";
 
 const TEMPLATES_ROOT = fileURLToPath(new URL("../../templates", import.meta.url));
@@ -69,15 +70,15 @@ Handlebars.registerHelper("inversoresTexto", (sistema: ProposalData["sistema"] |
   const lista = listaInversoresDistintos(sistema);
   return lista ? describirInversores(lista) : "";
 });
+const TARIFA_LABELS: Record<string, string> = {
+  Simple: "Simple",
+  Doble: "Doble Horario",
+  Triple: "Triple Horario",
+};
 // Nombre de la tarifa UTE para mostrar en los textos (el enum es Simple/Doble/
 // Triple; UTE las llama "Doble Horario"/"Triple Horario").
 Handlebars.registerHelper("tarifaLabel", (tarifa: string): string => {
-  const map: Record<string, string> = {
-    Simple: "Simple",
-    Doble: "Doble Horario",
-    Triple: "Triple Horario",
-  };
-  return map[tarifa] ?? tarifa;
+  return TARIFA_LABELS[tarifa] ?? tarifa;
 });
 // Texto según variante: `{{t "tu hogar" "su empresa"}}`. Para las frases
 // sueltas que solo cambian de tratamiento (tuteo vs. institucional) es mucho
@@ -204,6 +205,42 @@ export interface RenderContext {
   advisor: ProposalAdvisor;
 }
 
+// El plazo que el borrador trae solo ("4 a 5 semanas") es el de una
+// microgeneración: un suscriptor depende de la autorización del MIEM. Si el
+// asesor escribió otro plazo, se respeta.
+function plazoEntrega(plazo: string, suscriptor: boolean): string {
+  const automatico = /^(\d+) a (\d+) semanas$/.exec(plazo.trim());
+  const esAutomatico =
+    automatico !== null && Number(automatico[2]) === Number(automatico[1]) + 1 && Number(automatico[1]) <= 8;
+  return suscriptor && (!plazo.trim() || esAutomatico) ? "a coordinar según la autorización del MIEM" : plazo;
+}
+
+// Lo propio de la propuesta de empresa. Los snapshots viejos no traen tarifa
+// real ni ahorro por energía: caen al nombre de tarifa de antes y sin la nota.
+function buildB2b(data: ProposalData, calculated: ProposalCalculated) {
+  const suscriptor = regimenEfectivo(data) === "SUSCRIPTOR";
+  const bess = data.incluirBess === true;
+  const { tarifaUte, tensionKv, tarifa } = data.factura;
+  const cobertura = calculated.ahorroEmpresa?.cobertura;
+  return {
+    suscriptor,
+    bess,
+    // En suscriptor el recuadro solo remite a la página de baterías.
+    recuadroExcedente: !suscriptor || bess,
+    motivoSuscriptor:
+      tarifaUte && TARIFAS_UTE[tarifaUte].mediaTension
+        ? "Por ser un suministro en media tensión, se conecta"
+        : "Por sus características, el sistema se conecta",
+    tarifa: tarifaUte ? nombreTarifa(tarifaUte, tensionKv) : (TARIFA_LABELS[tarifa] ?? tarifa),
+    ahorro: calculated.ahorroEmpresa,
+    cobertura: cobertura ? Math.round(cobertura * 100) : null,
+    plazoEntrega: plazoEntrega(data.cotizacion.plazoEntrega ?? "", suscriptor),
+    totalSinIva: calculated.subtotalSinIva + (calculated.itemsAdicionalesTotalSinIva ?? 0),
+    iva: calculated.iva + (calculated.itemsAdicionalesIva ?? 0),
+    usdPorWattSinIva: calculated.subtotalSinIva / (calculated.potenciaTotalKwp * 1000 || 1),
+  };
+}
+
 function render(templateFile: string, ctx: RenderContext): string {
   // Los snapshots publicados antes del cotizador B2B no traen variante: se
   // renderizan como residenciales, que es lo que eran.
@@ -215,6 +252,7 @@ function render(templateFile: string, ctx: RenderContext): string {
     ...ctx,
     variante,
     esEmpresa: variante === "EMPRESA",
+    b2b: variante === "EMPRESA" ? buildB2b(ctx.data, ctx.calculated) : undefined,
     styles: readStyles(variante),
     logoMarkBlue: readLogo(variante, "voltia-mark-blue.png"),
     logoStackedWhite: readLogo(variante, "voltia-stacked-white.png"),

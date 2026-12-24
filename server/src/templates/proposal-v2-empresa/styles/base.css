@@ -84,3 +84,7 @@ body {
 }
 .b2b-kpi .v.green { color: #0e7a52; }
 .b2b-kpi .d { font-size: 10.5px; color: #5c6479; margin-top: 4px; }
+
+/* Texto justificado en párrafos y descripciones de tarjetas. */
+p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+div[style*="line-height:1.4"], div[style*="line-height:1.5"] { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
