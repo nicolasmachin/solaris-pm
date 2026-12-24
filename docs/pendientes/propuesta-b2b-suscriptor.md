@@ -18,9 +18,9 @@ de abrir la siguiente.
 - [x] Commit
 
 ## Parte 2 — Datos (borrador y formulario)
-- [ ] Campos en el formulario B2B: régimen, tarifa real, tensión, consumo anual, autoconsumo, precio de inyección, baterías
-- [ ] Saludo al directorio sin contacto
-- [ ] Commit
+- [x] Campos en el formulario B2B: régimen, tarifa real, tensión, consumo anual, autoconsumo, precio de inyección, baterías
+- [x] Saludo al directorio sin contacto
+- [x] Commit
 
 ## Parte 3 — Plantilla (`server/src/templates/proposal-v2-empresa`)
 - [ ] Textos por régimen · tarifa real · nota de supuestos

@@ -1,6 +1,8 @@
 // Tipos del generador de propuestas v2 (mirror del backend).
 // Ver docs/features/proposals-v2/SPEC.md.
 
+import type { RegimenConexion, TarifaUteEmpresa } from "../lib/tarifasUte";
+
 /** Cada variable de defaults: valor + si el asesor puede sobrescribirlo. */
 export interface FlaggedValue {
   value: number | string | number[];
@@ -77,6 +79,10 @@ export interface ProposalDraftData {
     tarifa: "Simple" | "Doble" | "Triple";
     suministro: "monofásico" | "trifásico";
     potenciaContratadaKw: number;
+    /** Solo empresas: tarifa real del pliego, su tensión y el consumo anual. */
+    tarifaUte?: TarifaUteEmpresa;
+    tensionKv?: number;
+    consumoAnualKwh?: number;
   };
   techo: { descripcion: string; tamanoM2: number };
   cotizacion: {
@@ -108,6 +114,12 @@ export interface ProposalDraftData {
   // que sale de los defaults". No tocan los defaults ni ninguna otra propuesta;
   // se autoguardan con el resto del borrador y viajan a la versión publicada.
   costos?: ProposalCostosOverride;
+  // Solo empresas. Régimen ausente = el que se deduce de la tarifa y la potencia;
+  // autoconsumo y precio de inyección ausentes = los de administración.
+  regimen?: RegimenConexion;
+  autoconsumoPorcentaje?: number;
+  precioInyeccionPesos?: number;
+  incluirBess?: boolean;
 }
 
 export interface ProposalInversor {

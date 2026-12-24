@@ -160,6 +160,8 @@ export function buildInitialDraftData(
     fecha: todayIso(),
     notas: lead.notes ?? "",
     itemsAdicionales: [],
+    // La página de baterías va por defecto en las de empresa; se apaga a mano.
+    ...(esEmpresa && { incluirBess: true }),
   };
 }
 
@@ -212,6 +214,8 @@ export function mergeDraftData(
     ...(s.regimen && { regimen: s.regimen }),
     ...(s.autoconsumoPorcentaje !== undefined && { autoconsumoPorcentaje: s.autoconsumoPorcentaje }),
     ...(s.precioInyeccionPesos !== undefined && { precioInyeccionPesos: s.precioInyeccionPesos }),
-    ...(s.incluirBess !== undefined && { incluirBess: s.incluirBess }),
+    ...((s.incluirBess ?? base.incluirBess) !== undefined && {
+      incluirBess: s.incluirBess ?? base.incluirBess,
+    }),
   };
 }

@@ -1,5 +1,6 @@
 import { Button } from "../ui/Button";
 import { ComisionB2BPanel } from "./ComisionB2BPanel";
+import { RegimenField, SupuestosAhorroFields, TarifaEmpresaFields } from "./EmpresaSuministroFields";
 import { InversoresDistintosField } from "./InversoresDistintosField";
 import { listaInversoresDistintos, sincronizarSistemaInversores } from "../../lib/inversores";
 import { saludoDePropuesta } from "../../lib/salutation";
@@ -40,7 +41,7 @@ export function ProposalForm({
   // El saludo de la carta se deriva del nombre (en B2B, del contacto); no es un
   // campo editable.
   const saludo = (cliente: ProposalDraftData["cliente"], empresa: ProposalDraftData["empresa"]) =>
-    saludoDePropuesta(data.variante, cliente.nombre, empresa?.contactoNombre);
+    saludoDePropuesta(data.variante, cliente.nombre, empresa?.contactoNombre, empresa?.razonSocial);
   const setCliente = (p: Partial<ProposalDraftData["cliente"]>) => {
     const cliente = { ...data.cliente, ...p };
     cliente.dirigidoA = saludo(cliente, data.empresa);
@@ -99,7 +100,7 @@ export function ProposalForm({
               {saludo(data.cliente, data.empresa)}
             </div>
             <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">
-              {esEmpresa ? "Se arma solo con el contacto de la empresa (sin contacto: «Estimados,»)." : "Se arma solo con el nombre de arriba."}
+              {esEmpresa ? "Se arma solo con el contacto de la empresa (sin contacto, va al directorio)." : "Se arma solo con el nombre de arriba."}
             </p>
           </div>
           <label className="block">
@@ -124,6 +125,9 @@ export function ProposalForm({
             <TextField label="Contacto (opcional)" value={data.empresa.contactoNombre} onChange={(v) => setEmpresa({ contactoNombre: v })} placeholder="Nombre de quien recibe la propuesta" />
             <TextField label="Cargo (opcional)" value={data.empresa.contactoCargo} onChange={(v) => setEmpresa({ contactoCargo: v })} placeholder="Gerente de operaciones" />
           </div>
+
+          <p className={SUB}>Régimen de conexión</p>
+          <RegimenField data={data} onChange={onChange} />
         </section>
       ) : null}
 
@@ -134,10 +138,23 @@ export function ProposalForm({
         <p className={SUB}>Factura / consumo actual</p>
         <div className={GRID}>
           <NumberField label="Paga por mes ($)" value={data.factura.pagaMensualPesos} onChange={(v) => setFactura({ pagaMensualPesos: v })} min={0} error={errors["factura.pagaMensualPesos"]} />
-          <SelectField label="Tarifa" value={data.factura.tarifa} options={["Simple", "Doble", "Triple"] as const} onChange={(v) => setFactura({ tarifa: v })} />
+          {esEmpresa ? (
+            <TarifaEmpresaFields data={data} onChange={onChange} error={errors["factura.tarifaUte"]} />
+          ) : (
+            <SelectField label="Tarifa" value={data.factura.tarifa} options={["Simple", "Doble", "Triple"] as const} onChange={(v) => setFactura({ tarifa: v })} />
+          )}
           <SelectField label="Suministro" value={data.factura.suministro} options={["monofásico", "trifásico"] as const} onChange={(v) => setFactura({ suministro: v })} />
           <NumberField label="Potencia contratada (kW)" value={data.factura.potenciaContratadaKw} onChange={(v) => setFactura({ potenciaContratadaKw: v })} min={0} step={0.1} error={errors["factura.potenciaContratadaKw"]} />
         </div>
+
+        {esEmpresa ? (
+          <>
+            <p className={SUB}>Supuestos del ahorro</p>
+            <div className={GRID}>
+              <SupuestosAhorroFields data={data} onChange={onChange} defaults={defaults} />
+            </div>
+          </>
+        ) : null}
 
         <p className={SUB}>Sistema</p>
         <div className={GRID}>

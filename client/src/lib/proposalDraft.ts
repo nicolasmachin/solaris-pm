@@ -27,6 +27,7 @@ const REQUIRED: (MissingField & { ok: (d: ProposalDraftData) => boolean })[] = [
   { path: "empresa.razonSocial", section: "empresa", sectionLabel: "Datos de la empresa", label: "Razón social", ok: (d) => d.variante !== "EMPRESA" || d.empresa.razonSocial.trim().length > 0 },
   { path: "empresa.rut", section: "empresa", sectionLabel: "Datos de la empresa", label: "RUT", ok: (d) => d.variante !== "EMPRESA" || d.empresa.rut.trim().length > 0 },
   { path: "fecha", section: "cliente", sectionLabel: "Cliente", label: "Fecha de la propuesta", ok: (d) => d.fecha.trim().length > 0 },
+  { path: "factura.tarifaUte", section: "tecnicos", sectionLabel: "Datos técnicos", label: "Tarifa de UTE", ok: (d) => d.variante !== "EMPRESA" || Boolean(d.factura.tarifaUte) },
   { path: "sistema.cantidadPaneles", section: "tecnicos", sectionLabel: "Datos técnicos", label: "Cantidad de paneles", ok: (d) => d.sistema.cantidadPaneles >= 1 },
   { path: "sistema.potenciaPanelW", section: "tecnicos", sectionLabel: "Datos técnicos", label: "Potencia por panel (W)", ok: (d) => d.sistema.potenciaPanelW >= 100 },
   { path: "sistema.marcaPaneles", section: "tecnicos", sectionLabel: "Datos técnicos", label: "Marca de paneles", ok: (d) => d.sistema.marcaPaneles.trim().length > 0 },
