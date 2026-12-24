@@ -4,6 +4,10 @@
 
 ### 24 de diciembre de 2026
 
+#### Propuestas residenciales: ahorro más cercano al real
+
+- El ahorro estimado baja un poco en tarifa Simple y más en Doble y Triple, según lo que miden las plantas instaladas. El retorno sale más largo. Las propuestas ya publicadas no cambian; los borradores sí.
+
 #### Empresas: contrato y cobros con las condiciones de la propuesta
 
 - El contrato de una empresa ya sale con 5 % al firmar, 45 % un mes antes de la obra, 30 % al terminarla y 20 % con la habilitación de UTE. En el formulario del contrato se puede cambiar, en «Condiciones de pago».

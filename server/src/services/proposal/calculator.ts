@@ -271,7 +271,8 @@ export function calculate(
 
   // ── 6. Económico para el cliente ──
   // Factor de ahorro por tarifa (Excel J16). Discrimina las tres tarifas vía
-  // defaults editables; hoy Doble = Triple = 0.88 (Triple es placeholder).
+  // defaults editables; Doble y Triple van por debajo de Simple
+  // porque la planta genera de día, cuando esas tarifas son baratas.
   const factoresPorTarifa: Record<ProposalData["factura"]["tarifa"], number> = {
     Simple: defaults.factorAhorroSimple,
     Doble: defaults.factorAhorroDoble,

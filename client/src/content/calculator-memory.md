@@ -157,9 +157,10 @@ al precio de energía de la tarifa en microgeneración y a
 {{singleton:b2b.precioInyeccionSpotPesos}} por kWh como suscriptor. No cuenta
 baja de cargos de potencia.
 
-> El factor de la tarifa **Triple** hoy usa el mismo valor que Doble (0,88) como
-> **placeholder**: el valor real está pendiente de definirse con datos históricos
-> de UTE. Cuando se defina, se cambia desde *Defaults* sin tocar código.
+> Los factores se ajustaron en diciembre de 2026 con lo medido en las plantas
+> instaladas. En **Doble** y **Triple** se usa un valor intermedio entre el
+> anterior (0,88) y el medido (0,54 y 0,58). Se cambian desde *Defaults* sin
+> tocar código. El ejemplo de Gonzalez usa los factores del Excel original.
 
 ## 6. Retorno de la inversión
 

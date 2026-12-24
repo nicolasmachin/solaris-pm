@@ -1,6 +1,6 @@
 # Manual de trabajo de Gerencia
 
-**Voltia · Uruguay** · Versión 0.48 — 24 de diciembre de 2026 · *en armado*
+**Voltia · Uruguay** · Versión 0.49 — 24 de diciembre de 2026 · *en armado*
 
 > Este manual reúne **los criterios y las decisiones estratégicas** de Voltia: qué
 > se decidió, por qué, y cómo se aplica cuando aparece un caso nuevo. No es un
@@ -115,6 +115,27 @@ ahorro calculado con ellas no era real.
 contrato, el plan de pagos y el BBVA opcional, desde la 16.5.
 
 **A qué manuales afecta.** A los de Ventas y Finanzas.
+
+### El ahorro de las propuestas residenciales se acerca a lo que miden las plantas
+
+**Qué se decidió.** Bajar el ahorro mensual que se cuenta por cada watt de
+paneles: 0,98 pesos en tarifa Simple (antes 1,05), 0,70 en Doble y 0,72 en Triple
+(antes 0,88 las dos).
+
+**Por qué.** Lo medido en las plantas instaladas da menos ahorro que el que
+mostraba la propuesta, sobre todo en Doble y Triple: los paneles generan de día,
+cuando la energía de esas tarifas es más barata. Lo medido da 0,98 en Simple,
+0,54 en Doble y 0,58 en Triple. En Doble y Triple se eligió un valor intermedio,
+para que las propuestas no cambien de golpe: siguen mostrando más ahorro que el
+medido.
+
+**Qué no cambia.** La forma de calcular el ahorro residencial, los supuestos de
+las propuestas a empresas y las propuestas ya publicadas.
+
+**Desde cuándo rige.** Diciembre de 2026, para las propuestas que se publiquen
+desde que se cargan los valores nuevos.
+
+**A qué manuales afecta.** Al de Ventas.
 
 ### Operaciones es el área más crítica: los plazos de las demás áreas se cumplen
 
@@ -1391,6 +1412,7 @@ decisión vigente.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 0.49 | 24 de diciembre de 2026 | Baja el ahorro estimado de las propuestas residenciales, con un valor intermedio en Doble y Triple, y se explica por qué. |
 | 0.48 | 24 de diciembre de 2026 | Los ítems adicionales de una propuesta no entran en el retorno, el gráfico ni las cuotas, en residencial y en empresa. |
 | 0.47 | 24 de diciembre de 2026 | En las empresas, el contrato, el plan de pagos y el aviso de cobro pasan a 5, 45, 30 y 20 %, y la financiación del BBVA queda opcional en la propuesta. |
 | 0.46 | 23 de diciembre de 2026 | Condiciones propias para las propuestas a empresas: régimen, tarifa real, ahorro por energía, precio sin IVA, pagos 5, 45, 30 y 20 % y sin BBVA. |

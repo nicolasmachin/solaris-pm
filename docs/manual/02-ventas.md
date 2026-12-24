@@ -1043,6 +1043,21 @@ El cálculo emite cuatro campos nuevos —`markupExcedenteUsdSinIva`,
 tiene que ver cualquiera que pueda mirar Ventas) y el congelamiento de la
 comisión al ganar el lead.
 
+### Ahorro en residencial
+
+`calculator.ts`: ahorro mensual en pesos = watts de paneles × factor de la
+tarifa (`factorAhorroSimple`, `factorAhorroDoble`, `factorAhorroTriple`, en los
+defaults de propuestas, editables desde Admin). No mira el consumo, el
+autoconsumo ni los precios de UTE. También lo usan las empresas sin tarifa real.
+
+Valores decididos el 24-dic-2026: **0,98 / 0,70 / 0,72** (antes 1,05 / 0,88 /
+0,88, del Excel). Lo medido en 48 plantas con tarifas 2026 da 0,98 / 0,54 / 0,58:
+Doble y Triple quedaron en un punto intermedio a propósito, así que **siguen
+dando más ahorro que el medido**. Esos factores ya incluyen la menor generación
+real (unos 1.317 kWh por kWp al año): no bajar además
+`rendimientoAnualKwhPorKwp` sin recalcularlos. Los tests usan los valores viejos
+como fixture, para seguir comparando contra el Excel.
+
 ### Régimen, tarifa y ahorro en empresa
 
 Todo sale de `server/src/services/proposal/tarifas-ute.ts`:

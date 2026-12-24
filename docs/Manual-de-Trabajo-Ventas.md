@@ -1,6 +1,6 @@
 # Manual de trabajo de Ventas
 
-**Voltia · Uruguay** · Versión 1.44 · del 24/12/26
+**Voltia · Uruguay** · Versión 1.45 · del 24/12/26
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Ventas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio y
@@ -1134,7 +1134,12 @@ Arriba hay una franja fija con:
   (en %), **Espacio** (los m² que ocupan los paneles contra los que tiene el
   techo, con una marca verde, amarilla o roja), **Potencia** (kWp),
   **Retorno** (en años), el precio por kW y el **Precio final** con IVA (en la
-  propuesta de una empresa, el que se destaca es el precio sin IVA);
+  propuesta de una empresa, el que se destaca es el precio sin IVA). En las
+  propuestas residenciales, el ahorro sale de la potencia de los paneles y de la
+  tarifa del cliente: por cada watt se cuentan 0,98 pesos por mes en Simple, 0,70
+  en Doble y 0,72 en Triple. En Doble y Triple es menor porque los paneles
+  generan de día, cuando la energía de esas tarifas es más barata; por eso el
+  retorno es más largo que en Simple;
 - el **ícono de calculadora**, que abre el costeo (ver «El cotizador», más
   abajo);
 - el botón **Publicar V1** (o V2, V3…).
@@ -1639,6 +1644,7 @@ la Dirección, para resolverlo con el cliente y para que no se repita.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.45 | 24 de diciembre de 2026 | En las propuestas residenciales baja el ahorro estimado, sobre todo en Doble y Triple, y el retorno sale más largo. Se explica por qué. |
 | 1.44 | 24 de diciembre de 2026 | El retorno, el gráfico y las cuotas del BBVA de la propuesta se calculan siempre sobre el sistema base, sin los ítems adicionales. |
 | 1.42 | 24 de diciembre de 2026 | Desde el chat de Claude se puede dictar todo lo que tiene el cotizador: se suman los ítems adicionales, la fecha, el nombre del cliente en la propuesta y la cotización del dólar. |
 | 1.41 | 24 de diciembre de 2026 | En las empresas, el contrato y el plan de pagos ya salen con 5, 45, 30 y 20 %, sin corregirlos a mano. La financiación del BBVA pasa a ser opcional en la propuesta de empresa. |

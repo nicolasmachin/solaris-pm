@@ -56,7 +56,7 @@ export const singletonLabels = {
   // Ahorro por tarifa (multiplicadores)
   factorAhorroSimple: { label: "Factor ahorro Simple", unidad: "" },
   factorAhorroDoble: { label: "Factor ahorro Doble", unidad: "" },
-  factorAhorroTriple: { label: "Factor ahorro Triple (placeholder)", unidad: "" },
+  factorAhorroTriple: { label: "Factor ahorro Triple", unidad: "" },
   // Financiación BBVA
   cotizacionUI: { label: "Cotización UI", unidad: "" },
   bbva24mInteresUI: { label: "BBVA 24 — tasa anual", unidad: "" },
