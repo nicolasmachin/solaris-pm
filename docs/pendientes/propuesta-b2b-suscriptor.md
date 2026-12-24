@@ -30,10 +30,10 @@ de abrir la siguiente.
 - [x] Commit
 
 ## Parte 4 — Conector (`preparar_propuesta`)
-- [ ] Campos nuevos en el conector
-- [ ] Bug: `inversores: []` borra el costeo y vuelve la cantidad a 1
-- [ ] Bug: el costeo fijado a mano se agrega a las notas
-- [ ] Commit
+- [x] Campos nuevos en el conector
+- [x] Bug: `inversores: []` borra el costeo y vuelve la cantidad a 1
+- [x] Bug: el costeo fijado a mano se agrega a las notas
+- [x] Commit
 
 ## Cierre
 - [ ] Cobros/onboarding: ¿el plan 5/45/30/20 aplica a B2B? (revisar)

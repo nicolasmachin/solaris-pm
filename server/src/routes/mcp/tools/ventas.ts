@@ -20,12 +20,15 @@ import {
 import { describirOrigen, ORIGEN_LEAD_LABEL } from "../../../services/sales/origen-lead.js";
 import { interpretarMarkup } from "../../../services/proposal/calculator.js";
 import { describirInversores, listaInversoresDistintos } from "../../../services/proposal/inversores.js";
+import { nombreTarifa, type TarifaUteEmpresa } from "../../../services/proposal/tarifas-ute.js";
+import type { ProposalCalculated } from "../../../services/proposal/types.js";
 import { hasPermission } from "../../../middleware/authorize.middleware.js";
 import { listLeadProposals } from "../../../services/proposal/lead-proposals.service.js";
 import { getDraft } from "../../../services/proposal/draft.service.js";
 import { getVersionById } from "../../../services/proposal/version.service.js";
 import { requirePermission, type McpUser } from "../context.js";
 import { elegirAsesor } from "./asesor.logic.js";
+import { detalleAhorroEmpresa } from "./propuesta.logic.js";
 import { campos, ETAPA_LABEL, gps, fechaCorta, fechaLarga, fechaLargaUruguay, pesos, porcentaje, texto, usd } from "../format.js";
 import { diaManualUruguay } from "../../../utils/uruguay.js";
 import { buildDownloadUrl, nombrePdfPropuesta, nombrePdfPropuestaVieja } from "../descargas.routes.js";
@@ -417,13 +420,16 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
             suministro?: string;
             potenciaContratadaKw?: number;
             tarifa?: string;
+            tarifaUte?: TarifaUteEmpresa;
+            tensionKv?: number;
             pagaMensualPesos?: number;
           };
           cotizacion?: { plazoEntrega?: string; markupPorcentaje?: number };
         };
-        calc?: Record<string, number>;
+        calc?: Record<string, number> & { ahorroEmpresa?: ProposalCalculated["ahorroEmpresa"] };
       };
-      const calc = snap.calc ?? {};
+      const calc: Record<string, number> = snap.calc ?? {};
+      const ahorroEmpresa = snap.calc?.ahorroEmpresa;
       const sistema = snap.data?.sistema ?? {};
       // Inversores distintos: "1 Growatt de 8 kW + 1 Huawei de 6 kW".
       const listaInv = listaInversoresDistintos(sistema);
@@ -439,6 +445,11 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
               ["Contacto", snap.data?.empresa?.contactoNombre || "—"],
             ] as [string, string][])
           : []),
+        ...(esEmpresa && calc.subtotalSinIva !== undefined
+          ? ([
+              ["Precio final sin IVA", usd(calc.subtotalSinIva + (calc.itemsAdicionalesTotalSinIva ?? 0))],
+            ] as [string, string | null][])
+          : []),
         ["Precio final (IVA incluido)", usd(calc.totalFinalConIva ?? calc.totalConIva)],
         ["Potencia", calc.potenciaTotalKwp ? `${calc.potenciaTotalKwp.toFixed(2)} kWp` : null],
         [
@@ -449,7 +460,7 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
             : null,
         ],
         ["Inversor", inversoresTexto ?? sistema.marcaInversor],
-        ["Precio por watt", calc.usdPorWatt ? `USD ${calc.usdPorWatt.toFixed(2)}` : null],
+        [esEmpresa ? "Precio por watt (con IVA)" : "Precio por watt", calc.usdPorWatt ? `USD ${calc.usdPorWatt.toFixed(2)}` : null],
         [
           "Markup aplicado",
           snap.data?.cotizacion?.markupPorcentaje !== undefined
@@ -492,7 +503,12 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
             ? `${snap.data.factura.potenciaContratadaKw} kW`
             : "—",
         ],
-        ["Tarifa UTE", snap.data?.factura?.tarifa ?? "—"],
+        [
+          "Tarifa UTE",
+          snap.data?.factura?.tarifaUte
+            ? nombreTarifa(snap.data.factura.tarifaUte, snap.data.factura.tensionKv)
+            : (snap.data?.factura?.tarifa ?? "—"),
+        ],
         [
           "Factura mensual actual",
           snap.data?.factura?.pagaMensualPesos ? pesos(snap.data.factura.pagaMensualPesos) : "—",
@@ -505,6 +521,7 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
         ["Porcentaje de ahorro", porcentaje(calc.porcentajeAhorro)],
         ["Nueva factura UTE", pesos(calc.pagaNuevoUtePesos)],
         ["Retorno de la inversión", calc.priAnios ? `${calc.priAnios.toFixed(1)} años` : null],
+        ...detalleAhorroEmpresa(ahorroEmpresa),
       ]);
 
       const financiacion = campos([
@@ -521,7 +538,7 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
         configuracion ? `CONFIGURACIÓN\n${configuracion}` : null,
         interno ? `INTERNO — no mostrar al cliente\n${interno}` : null,
         retorno ? `AHORRO Y RETORNO\n${retorno}` : null,
-        financiacion ? `FINANCIACIÓN BBVA\n${financiacion}` : null,
+        financiacion && !ahorroEmpresa ? `FINANCIACIÓN BBVA\n${financiacion}` : null,
         `PDF (el enlace vence en 15 minutos):\n${enlace}`,
       );
     },

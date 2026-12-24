@@ -4,8 +4,10 @@
 
 import { ProposalVariante } from "@prisma/client";
 
+import { listaInversoresDistintos } from "../../../services/proposal/inversores.js";
 import { saludoDePropuesta } from "../../../services/proposal/salutation.js";
 import type { CostosOverride, DraftDataPublish } from "../../../services/proposal/schemas/draft.schema.js";
+import { TARIFAS_UTE, type RegimenConexion, type TarifaUteEmpresa } from "../../../services/proposal/tarifas-ute.js";
 import type { ProposalCalculated } from "../../../services/proposal/types.js";
 
 export type TipoPropuesta = "residencial" | "empresa";
@@ -66,6 +68,164 @@ export function aplicarEmpresa(data: DraftDataPublish, d: DatosEmpresa): DraftDa
 /** Si vino algún dato de empresa: para avisar que se ignoró en una residencial. */
 export function vinoAlgoDeEmpresa(d: DatosEmpresa): boolean {
   return [d.razon_social, d.rut, d.contacto_nombre, d.contacto_cargo].some((v) => v !== undefined);
+}
+
+// ── Suministro y ahorro de la empresa ───────────────────────────────────────
+
+/** Los campos B2B del cotizador que deciden el régimen, la tarifa y el ahorro. */
+export type SuministroEmpresaPedido = {
+  regimen?: "microgeneracion" | "suscriptor" | "automatico";
+  tarifa_ute?: TarifaUteEmpresa;
+  tension_kv?: number;
+  consumo_anual_kwh?: number;
+  autoconsumo_porcentaje?: number | null;
+  precio_inyeccion_pesos?: number | null;
+  pagina_baterias?: boolean;
+};
+
+export function vinoAlgoDeSuministroEmpresa(d: SuministroEmpresaPedido): boolean {
+  return [
+    d.regimen,
+    d.tarifa_ute,
+    d.tension_kv,
+    d.consumo_anual_kwh,
+    d.autoconsumo_porcentaje,
+    d.precio_inyeccion_pesos,
+    d.pagina_baterias,
+  ].some((v) => v !== undefined);
+}
+
+/**
+ * Aplica régimen, tarifa real y supuestos del ahorro (solo en B2B). La tensión
+ * tiene que ser una de las de la tarifa: si no lo es, se descarta y se avisa.
+ */
+export function aplicarSuministroEmpresa(
+  data: DraftDataPublish,
+  d: SuministroEmpresaPedido,
+): { data: DraftDataPublish; aviso: string | null } {
+  if (data.variante !== "EMPRESA" || !vinoAlgoDeSuministroEmpresa(d)) return { data, aviso: null };
+
+  const { tensionKv: tensionActual, ...factura } = data.factura;
+  const tarifaUte = d.tarifa_ute ?? factura.tarifaUte;
+  const posibles = tarifaUte ? TARIFAS_UTE[tarifaUte].tensiones : null;
+  const sirve = (kv: number | undefined) => kv !== undefined && (!posibles || posibles.includes(kv));
+  const tensionKv = sirve(d.tension_kv)
+    ? d.tension_kv
+    : posibles?.length === 1
+      ? posibles[0]
+      : sirve(tensionActual)
+        ? tensionActual
+        : undefined;
+  const aviso =
+    d.tension_kv !== undefined && !sirve(d.tension_kv)
+      ? `Ojo: la tarifa ${tarifaUte} no se da en ${d.tension_kv} kV (va en ${posibles!.join(", ")} kV); esa tensión no la guardé.`
+      : null;
+
+  const nuevo = {
+    ...data,
+    factura: {
+      ...factura,
+      ...(tarifaUte && { tarifaUte }),
+      ...(tensionKv !== undefined && { tensionKv }),
+      ...(d.consumo_anual_kwh !== undefined && { consumoAnualKwh: d.consumo_anual_kwh }),
+    },
+    ...(d.pagina_baterias !== undefined && { incluirBess: d.pagina_baterias }),
+  } as DraftDataPublish;
+
+  // "automatico" y null borran el campo: ausente = lo resuelve el cotizador.
+  if (d.regimen === "automatico") delete nuevo.regimen;
+  else if (d.regimen) nuevo.regimen = d.regimen === "suscriptor" ? "SUSCRIPTOR" : "MICRO";
+  if (d.autoconsumo_porcentaje === null) delete nuevo.autoconsumoPorcentaje;
+  else if (d.autoconsumo_porcentaje !== undefined) nuevo.autoconsumoPorcentaje = d.autoconsumo_porcentaje;
+  if (d.precio_inyeccion_pesos === null) delete nuevo.precioInyeccionPesos;
+  else if (d.precio_inyeccion_pesos !== undefined) nuevo.precioInyeccionPesos = d.precio_inyeccion_pesos;
+
+  return { data: nuevo, aviso };
+}
+
+export const NOMBRE_REGIMEN: Record<RegimenConexion, string> = {
+  MICRO: "Microgeneración",
+  SUSCRIPTOR: "Suscriptor con generación",
+};
+
+const numeroUy = (n: number) => n.toLocaleString("es-UY", { maximumFractionDigits: 2 });
+
+/** De dónde sale el ahorro de una empresa. Vacío en las que no lo traen. */
+export function detalleAhorroEmpresa(a: ProposalCalculated["ahorroEmpresa"]): [string, string][] {
+  if (!a) return [];
+  return [
+    ["Régimen", NOMBRE_REGIMEN[a.regimen]],
+    [
+      "Se consume en el momento",
+      `${numeroUy(Math.round(a.autoconsumoPorcentaje))}% de lo generado, a ${numeroUy(a.precioAutoconsumoPesos)} pesos por kWh`,
+    ],
+    ["Se inyecta a la red", `${numeroUy(Math.round(a.inyeccionKwh))} kWh por año, a ${numeroUy(a.precioInyeccionPesos)} pesos por kWh`],
+    ...(a.cobertura !== undefined
+      ? ([["Generación sobre el consumo anual", `${Math.round(a.cobertura * 100)}%`]] as [string, string][])
+      : []),
+  ];
+}
+
+// ── Inversores ──────────────────────────────────────────────────────────────
+
+export type InversoresPedido = {
+  potencia_inversor_kw?: number;
+  cantidad_inversores?: number;
+  marca_inversor?: string;
+  inversores?: { marca: string; potencia_kw: number; paneles?: number }[];
+};
+
+/**
+ * Aplica los inversores pedidos al sistema guardado.
+ *
+ * Una lista de 2+ pasa a inversores distintos; una de uno describe ese inversor.
+ * La lista vacía solo significa algo si el borrador venía con inversores
+ * distintos: si ya eran iguales no se toca nada (antes volvía la cantidad a 1).
+ * Al salir del modo distintos, cantidad, potencia y marca guardadas son
+ * derivadas de la lista (suma, "A + B"), así que se parte del primer inversor.
+ */
+export function aplicarInversores(
+  sistema: DraftDataPublish["sistema"],
+  d: InversoresPedido,
+): DraftDataPublish["sistema"] {
+  const sueltos = {
+    ...(d.potencia_inversor_kw !== undefined && { potenciaInversorKw: d.potencia_inversor_kw }),
+    ...(d.cantidad_inversores !== undefined && { cantidadInversores: d.cantidad_inversores }),
+    ...(d.marca_inversor !== undefined && { marcaInversor: d.marca_inversor }),
+  };
+
+  if (d.inversores && d.inversores.length >= 2) {
+    return {
+      ...sistema,
+      inversores: d.inversores.map((i) => ({
+        marca: i.marca,
+        potenciaKw: i.potencia_kw,
+        ...(i.paneles !== undefined && { paneles: i.paneles }),
+      })),
+    };
+  }
+
+  const { inversores: _fuera, ...resto } = sistema;
+  const unico = d.inversores?.[0];
+  if (unico) {
+    return {
+      ...resto,
+      marcaInversor: unico.marca,
+      potenciaInversorKw: unico.potencia_kw,
+      cantidadInversores: d.cantidad_inversores ?? 1,
+    };
+  }
+
+  const distintos = listaInversoresDistintos(sistema);
+  if (!distintos) return { ...sistema, ...sueltos };
+  if (!d.inversores && Object.keys(sueltos).length === 0) return sistema;
+  return {
+    ...resto,
+    cantidadInversores: distintos.length,
+    potenciaInversorKw: distintos[0].potenciaKw,
+    marcaInversor: distintos[0].marca,
+    ...sueltos,
+  };
 }
 
 // ── Costeo de la cotización ─────────────────────────────────────────────────

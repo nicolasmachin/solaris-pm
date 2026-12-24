@@ -29,6 +29,11 @@ import {
   listaInversoresDistintos,
   sincronizarSistemaInversores,
 } from "../../../services/proposal/inversores.js";
+import {
+  nombreTarifa,
+  regimenEfectivo,
+  TARIFAS_UTE_EMPRESA,
+} from "../../../services/proposal/tarifas-ute.js";
 import { publishVersion } from "../../../services/proposal/version.service.js";
 import { requirePermission, type McpUser } from "../context.js";
 import { buildDownloadUrl, nombrePdfPropuesta } from "../descargas.routes.js";
@@ -38,10 +43,15 @@ import {
   ajustesComoCampos,
   aplicarAjustesCosteo,
   aplicarEmpresa,
+  aplicarInversores,
+  aplicarSuministroEmpresa,
+  detalleAhorroEmpresa,
   elegirVariante,
   lineasCosteo,
+  NOMBRE_REGIMEN,
   vinoAlgoDeCosteo,
   vinoAlgoDeEmpresa,
+  vinoAlgoDeSuministroEmpresa,
   type AjustesCosteoPedido,
 } from "./propuesta.logic.js";
 
@@ -67,6 +77,7 @@ const NOMBRE_CAMPO: Record<string, string> = {
   "empresa.rut": "el RUT de la empresa",
   "factura.pagaMensualPesos": "cuánto paga de UTE por mes (en pesos)",
   "factura.tarifa": "la tarifa (Simple, Doble o Triple)",
+  "factura.tarifaUte": "la tarifa real de UTE de la empresa (GS, GHE, MC1 a MC3, GC1 a GC5; figura en la factura)",
   "factura.suministro": "el suministro (monofásico o trifásico)",
   "factura.potenciaContratadaKw": "la potencia contratada en kW",
   "techo.descripcion": "de qué es el techo",
@@ -104,13 +115,15 @@ function nombrarCampos(paths: string[]): string {
 function bloqueResumen(
   r: NonNullable<Awaited<ReturnType<typeof computeDraftResumenComercial>>>,
   verInterno: boolean,
+  esEmpresa: boolean,
 ) {
   const sistema = campos([
+    ...(esEmpresa ? ([["Precio final sin IVA", usd(r.precioFinalSinIva)]] as [string, string | null][]) : []),
     ["Precio final (IVA incluido)", usd(r.precioFinalConIva)],
     ["Potencia", `${r.potenciaKwp.toFixed(2)} kWp`],
     ["Paneles", `${r.cantidadPaneles} × ${r.potenciaPanelW} W ${r.marcaPaneles}`.trim()],
     ["Inversor", r.marcaInversor],
-    ["Precio por watt", `USD ${r.usdPorWatt.toFixed(2)}`],
+    [esEmpresa ? "Precio por watt (con IVA)" : "Precio por watt", `USD ${r.usdPorWatt.toFixed(2)}`],
     ["Markup aplicado", `${r.markupPorcentaje.toFixed(1)}%`],
     ["Plazo de entrega", r.plazoEntrega],
   ]);
@@ -121,6 +134,7 @@ function bloqueResumen(
     ["Porcentaje de ahorro", porcentaje(r.porcentajeAhorro)],
     ["Nueva factura UTE", pesos(r.pagaNuevoUtePesos)],
     ["Retorno de la inversión", `${r.priAnios.toFixed(1)} años`],
+    ...detalleAhorroEmpresa(r.ahorroEmpresa),
   ]);
 
   const cuotas = campos([
@@ -138,7 +152,8 @@ function bloqueResumen(
     : "";
 
   return (
-    [sistema, `AHORRO Y RETORNO\n${ahorro}`, `FINANCIACIÓN BBVA\n${cuotas}`].join("\n\n") + interno
+    // La propuesta de empresa no ofrece financiación: se paga 5/45/30/20.
+    [sistema, `AHORRO Y RETORNO\n${ahorro}`, ...(esEmpresa ? [] : [`FINANCIACIÓN BBVA\n${cuotas}`])].join("\n\n") + interno
   );
 }
 
@@ -171,6 +186,7 @@ function bloqueComisionB2B(c: NonNullable<Awaited<ReturnType<typeof computeDraft
 
 // usd() acepta vacíos y puede devolver null; para el costeo siempre hay número.
 const usdTexto = (n: number) => usd(n) ?? "—";
+const numeroUy = (n: number) => n.toLocaleString("es-UY", { maximumFractionDigits: 2 });
 
 /**
  * Lo que ya está cargado en el borrador.
@@ -216,7 +232,27 @@ function bloqueCargado(d: DraftDataPublish): string {
         "Potencia contratada",
         d.factura?.potenciaContratadaKw ? `${d.factura.potenciaContratadaKw} kW` : "—",
       ],
-      ["Tarifa", d.factura?.tarifa || "—"],
+      ...(d.variante === "EMPRESA"
+        ? ([
+            ["Tarifa de UTE", d.factura?.tarifaUte ? nombreTarifa(d.factura.tarifaUte, d.factura.tensionKv) : "—"],
+            [
+              "Régimen",
+              `${NOMBRE_REGIMEN[regimenEfectivo(d)]} (${d.regimen ? "elegido a mano" : "según la tarifa y la potencia"})`,
+            ],
+            ["Consumo anual", d.factura?.consumoAnualKwh ? `${numeroUy(d.factura.consumoAnualKwh)} kWh` : "—"],
+            [
+              "Autoconsumo",
+              d.autoconsumoPorcentaje !== undefined ? `${numeroUy(d.autoconsumoPorcentaje)}%` : "el de fábrica",
+            ],
+            [
+              "Precio de lo inyectado",
+              d.precioInyeccionPesos !== undefined
+                ? `${numeroUy(d.precioInyeccionPesos)} pesos por kWh`
+                : "el que corresponde al régimen",
+            ],
+            ["Página de baterías", d.incluirBess ? "sí" : "no"],
+          ] as [string, string][])
+        : ([["Tarifa", d.factura?.tarifa || "—"]] as [string, string][])),
       ["Factura mensual", d.factura?.pagaMensualPesos ? pesos(d.factura.pagaMensualPesos) : "—"],
       ["Markup", `${(interpretarMarkup(d.cotizacion?.markupPorcentaje ?? 0) * 100).toFixed(1)}%`],
       ["Plazo de entrega", d.cotizacion?.plazoEntrega || "—"],
@@ -227,9 +263,19 @@ function bloqueCargado(d: DraftDataPublish): string {
           : "—",
       ],
       ["Notas", d.notas || "—"],
-      ...ajustesComoCampos(d.costos, usdTexto),
     ])
   );
+}
+
+/**
+ * Los costos fijados a mano, aparte de lo cargado: pegados debajo de las notas
+ * se leían como parte de ellas y terminaban copiados ahí.
+ */
+function bloqueAjustes(d: DraftDataPublish): string[] {
+  const ajustes = ajustesComoCampos(d.costos, usdTexto);
+  return ajustes.length > 0
+    ? ["COSTOS FIJADOS A MANO, solo en esta cotización (no son notas)\n" + campos(ajustes)]
+    : [];
 }
 
 /**
@@ -255,7 +301,8 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
         "cotizador residencial o el de empresa (B2B). Llamada solo con el lead_id NO escribe " +
         "nada: devuelve el estado del borrador, qué hay cargado y qué falta. Con datos, los " +
         "guarda. El resto lo completa con los valores por defecto del cotizador y lo que ya " +
-        "sabe del cliente. En empresa, para emitir hacen falta la razón social y el RUT; el " +
+        "sabe del cliente. En empresa, para emitir hacen falta la razón social, el RUT y la tarifa " +
+        "real de UTE (tarifa_ute); ahí también se elige microgeneración o suscriptor. El " +
         "contacto es opcional pero arma el saludo de la carta. Con `costeo` se pisan los " +
         "costos de los ítems (paneles, estructura, eléctrica, inversor, meter, costos fijos y " +
         "variables, mano de obra) solo para esta propuesta, como en el panel Costeo del " +
@@ -271,6 +318,50 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
           .optional()
           .describe("Solo empresa: quién recibe la propuesta. La carta lo saluda a él/ella."),
         contacto_cargo: z.string().optional().describe("Solo empresa: cargo del contacto"),
+        regimen: z
+          .enum(["microgeneracion", "suscriptor", "automatico"])
+          .optional()
+          .describe(
+            "Solo empresa: régimen de conexión. Si no se pasa, lo deduce el cotizador (media " +
+              "tensión o más de 150 kW = suscriptor con generación). 'automatico' vuelve a deducirlo.",
+          ),
+        tarifa_ute: z
+          .enum(TARIFAS_UTE_EMPRESA)
+          .optional()
+          .describe(
+            "Solo empresa: tarifa real, como figura en la factura de UTE. GS General Simple, GHE " +
+              "General Hora-Estacional, MC Medianos Consumidores, GC Grandes Consumidores. Hace " +
+              "falta para emitir: de ella sale el ahorro.",
+          ),
+        tension_kv: z
+          .number()
+          .positive()
+          .optional()
+          .describe("Solo empresa: tensión del suministro en kV (0.23, 0.4, 6.4, 15, 22, 31.5…)"),
+        consumo_anual_kwh: z.number().min(0).optional().describe("Solo empresa: consumo de UTE en kWh por año"),
+        autoconsumo_porcentaje: z
+          .number()
+          .min(0)
+          .max(100)
+          .nullable()
+          .optional()
+          .describe(
+            "Solo empresa: qué parte de lo generado se consume en el momento, de 0 a 100. " +
+              "null = volver al valor de fábrica.",
+          ),
+        precio_inyeccion_pesos: z
+          .number()
+          .min(0)
+          .nullable()
+          .optional()
+          .describe(
+            "Solo empresa: pesos por kWh sin IVA a los que se cobra lo inyectado. null = el que " +
+              "corresponde al régimen.",
+          ),
+        pagina_baterias: z
+          .boolean()
+          .optional()
+          .describe("Solo empresa: si la propuesta lleva la página de baterías (BESS). No cambia el precio."),
         ciudad: z.string().optional().describe("Ciudad donde se instala"),
         paga_ute_mensual_pesos: z
           .number()
@@ -314,12 +405,15 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
             "Inversores DISTINTOS (marca y potencia propias), por ejemplo un Growatt de 8 kW y " +
               "un Huawei de 6 kW. Con dos o más reemplaza a potencia_inversor_kw, " +
               "cantidad_inversores y marca_inversor, y cada inversor se cotiza por separado. " +
-              "Una lista vacía vuelve a inversores iguales.",
+              "Una lista vacía vuelve a inversores iguales; si ya eran iguales no cambia nada.",
           ),
         techo_m2: z.number().positive().optional().describe("Metros cuadrados disponibles"),
         techo_descripcion: z.string().optional().describe("De qué es el techo: chapa, losa…"),
         tipo_montaje: z.string().optional(),
-        tarifa: z.enum(["Simple", "Doble", "Triple"]).optional(),
+        tarifa: z
+          .enum(["Simple", "Doble", "Triple"])
+          .optional()
+          .describe("Solo residencial. En empresa va tarifa_ute."),
         suministro: z.enum(["monofásico", "trifásico"]).optional(),
         potencia_contratada_kw: z.number().min(0).optional(),
         distancia_km: z.number().min(0).optional(),
@@ -330,7 +424,10 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
           .max(100)
           .optional()
           .describe("Margen del asesor. Solo si lo pide explícitamente."),
-        notas: z.string().optional(),
+        notas: z
+          .string()
+          .optional()
+          .describe("Notas del asesor. Reemplaza las que haya. No copiar acá los costos ni los ajustes."),
         comision_vendedor_usd: z
           .number()
           .min(0)
@@ -401,8 +498,8 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
       const VARIANTE = elegirVariante(args.tipo, lead.tipoCliente);
       const esEmpresa = VARIANTE === ProposalVariante.EMPRESA;
       const avisoEmpresa =
-        !esEmpresa && vinoAlgoDeEmpresa(args)
-          ? "Ojo: los datos de empresa (razón social, RUT, contacto) solo se usan en el cotizador de empresa; en esta propuesta residencial los ignoré."
+        !esEmpresa && (vinoAlgoDeEmpresa(args) || vinoAlgoDeSuministroEmpresa(args))
+          ? "Ojo: los datos de empresa (razón social, RUT, contacto, régimen, tarifa de empresa, supuestos del ahorro) solo se usan en el cotizador de empresa; en esta propuesta residencial los ignoré."
           : null;
 
       // Trae el borrador completo (lo crea con la precarga si no existía).
@@ -446,13 +543,6 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
           ...(args.cantidad_paneles !== undefined && { cantidadPaneles: args.cantidad_paneles }),
           ...(args.potencia_panel_w !== undefined && { potenciaPanelW: args.potencia_panel_w }),
           ...(args.marca_paneles !== undefined && { marcaPaneles: args.marca_paneles }),
-          ...(args.potencia_inversor_kw !== undefined && {
-            potenciaInversorKw: args.potencia_inversor_kw,
-          }),
-          ...(args.cantidad_inversores !== undefined && {
-            cantidadInversores: args.cantidad_inversores,
-          }),
-          ...(args.marca_inversor !== undefined && { marcaInversor: args.marca_inversor }),
           ...(args.tipo_montaje !== undefined && { tipoMontaje: args.tipo_montaje }),
         },
         ...(args.notas !== undefined && { notas: args.notas }),
@@ -471,57 +561,26 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
         if (costos) data.costos = costos;
         else delete data.costos;
       }
-      // Inversores. Una lista de 2+ pasa a inversores distintos; una lista vacía
-      // o de uno vuelve a inversores iguales (con los datos del primero, si
-      // vino). Si no vino la lista pero sí algún dato de los inversores
-      // iguales, se sale del modo distintos: esos datos describen inversores
-      // todos iguales y mezclarlos con una lista daría una propuesta ambigua.
-      if (args.inversores !== undefined) {
-        const lista = args.inversores.map((i) => ({
-          marca: i.marca,
-          potenciaKw: i.potencia_kw,
-          ...(i.paneles !== undefined && { paneles: i.paneles }),
-        }));
-        if (lista.length >= 2) {
-          data.sistema = { ...data.sistema, inversores: lista };
-        } else {
-          const { inversores: _fuera, ...resto } = data.sistema as typeof data.sistema & {
-            inversores?: unknown;
-          };
-          data.sistema = {
-            ...resto,
-            cantidadInversores: 1,
-            ...(lista[0] && { marcaInversor: lista[0].marca, potenciaInversorKw: lista[0].potenciaKw }),
-          };
-        }
-      } else if (
-        listaInversoresDistintos(data.sistema) &&
-        (args.potencia_inversor_kw !== undefined ||
-          args.cantidad_inversores !== undefined ||
-          args.marca_inversor !== undefined)
-      ) {
-        const { inversores: _fuera, ...resto } = data.sistema as typeof data.sistema & {
-          inversores?: unknown;
-        };
-        data.sistema = resto;
-      }
+      data.sistema = aplicarInversores(data.sistema, args);
       // Lo mismo que hace upsertDraft al guardar: con la lista, cantidad /
       // potencia / marca clásicas se derivan de ella. Se aplica también acá para
       // que el "cargado" y los faltantes que se devuelven sean los guardados.
       data.sistema = sincronizarSistemaInversores(data.sistema);
       // Datos de la empresa (solo B2B) y saludo de la carta.
-      Object.assign(data, aplicarEmpresa(data as DraftDataPublish, args));
+      const suministro = aplicarSuministroEmpresa(aplicarEmpresa(data as DraftDataPublish, args), args);
+      const nuevo = suministro.data;
+      const avisos = [avisoEmpresa, suministro.aviso].filter((a): a is string => a !== null);
 
       // Solo se escribe si algo cambió de verdad. Antes se guardaba siempre y
       // la respuesta decía "guardé lo que me pasaste" aunque no hubiera venido
       // ningún dato: sugería una escritura que no había ocurrido.
-      const huboCambios = JSON.stringify(data) !== JSON.stringify(actual);
-      if (huboCambios) await upsertDraft(lead.id, data, user.id, VARIANTE);
+      const huboCambios = JSON.stringify(nuevo) !== JSON.stringify(actual);
+      if (huboCambios) await upsertDraft(lead.id, nuevo, user.id, VARIANTE);
 
       // Falta de campos (schema) + valores que el schema tolera pero producen
       // una propuesta sin sentido.
-      const faltantes = draftMissingFields(data) ?? [];
-      const flojos = draftQualityIssues(data);
+      const faltantes = draftMissingFields(nuevo) ?? [];
+      const flojos = draftQualityIssues(nuevo);
       const pendientes = [...new Set([...faltantes, ...flojos])];
 
       const cotizador = `Cotizador ${nombreCotizador(VARIANTE)}.`;
@@ -530,8 +589,9 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
           huboCambios
             ? `Guardé lo que me pasaste para ${lead.clientName}. ${cotizador}`
             : `Borrador de ${lead.clientName} (no cambié nada). ${cotizador}`,
-          ...(avisoEmpresa ? [avisoEmpresa] : []),
-          bloqueCargado(data as DraftDataPublish),
+          ...avisos,
+          bloqueCargado(nuevo),
+          ...bloqueAjustes(nuevo),
           "FALTA PARA EMITIR\n- " + nombrarCampos(pendientes),
         );
       }
@@ -553,11 +613,12 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
         huboCambios
           ? `Propuesta lista para ${lead.clientName}. ${cotizador}`
           : `Borrador de ${lead.clientName} (no cambié nada), listo para emitir. ${cotizador}`,
-        ...(avisoEmpresa ? [avisoEmpresa] : []),
-        bloqueCargado(data as DraftDataPublish),
-        bloqueResumen(resumen, verInterno),
+        ...avisos,
+        bloqueCargado(nuevo),
+        ...bloqueAjustes(nuevo),
+        bloqueResumen(resumen, verInterno, esEmpresa),
         ...(comision ? [bloqueComisionB2B(comision)] : []),
-        ...(args.ver_costeo || tocoCosteo || data.costos ? [await bloqueCosteo(lead.id, VARIANTE)] : []),
+        ...(args.ver_costeo || tocoCosteo || nuevo.costos ? [await bloqueCosteo(lead.id, VARIANTE)] : []),
         "Si está bien, decime que la emita y genero el PDF.",
       );
     },

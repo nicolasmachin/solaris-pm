@@ -5,10 +5,14 @@ import {
   ajustesComoCampos,
   aplicarAjustesCosteo,
   aplicarEmpresa,
+  aplicarInversores,
+  aplicarSuministroEmpresa,
+  detalleAhorroEmpresa,
   elegirVariante,
   lineasCosteo,
   vinoAlgoDeCosteo,
   vinoAlgoDeEmpresa,
+  vinoAlgoDeSuministroEmpresa,
 } from "./propuesta.logic.js";
 
 const base = {
@@ -107,5 +111,115 @@ describe("costeo en texto", () => {
     assert.equal(filas["Paneles"], "10 × USD 100 = USD 1000");
     assert.equal(filas["Mano de obra"], "USD 900 — fijado a mano, de fábrica USD 800");
     assert.equal(filas["Equipamiento"], "USD 2900");
+  });
+});
+
+describe("aplicarInversores", () => {
+  const iguales = { cantidadPaneles: 1000, cantidadInversores: 4, potenciaInversorKw: 150, marcaInversor: "Growatt" } as any;
+  const distintos = {
+    cantidadPaneles: 20,
+    cantidadInversores: 2,
+    potenciaInversorKw: 14,
+    marcaInversor: "Growatt + Huawei",
+    inversores: [
+      { marca: "Growatt", potenciaKw: 8 },
+      { marca: "Huawei", potenciaKw: 6 },
+    ],
+  } as any;
+
+  it("la lista vacía no toca los inversores iguales", () => {
+    assert.deepEqual(aplicarInversores(iguales, { inversores: [] }), iguales);
+  });
+  it("la lista vacía respeta la cantidad que viene en la misma llamada", () => {
+    assert.equal(aplicarInversores(iguales, { inversores: [], cantidad_inversores: 5 }).cantidadInversores, 5);
+  });
+  it("al salir de distintos parte del primero, no de la suma ni de la marca combinada", () => {
+    const r = aplicarInversores(distintos, { inversores: [] });
+    assert.deepEqual(
+      [r.cantidadInversores, r.potenciaInversorKw, r.marcaInversor, (r as any).inversores],
+      [2, 8, "Growatt", undefined],
+    );
+  });
+  it("un dato suelto también saca del modo distintos", () => {
+    const r = aplicarInversores(distintos, { marca_inversor: "Deye" });
+    assert.deepEqual([r.cantidadInversores, r.potenciaInversorKw, r.marcaInversor], [2, 8, "Deye"]);
+  });
+  it("sin nada de inversores deja la lista como está", () => {
+    assert.deepEqual(aplicarInversores(distintos, {}), distintos);
+  });
+  it("una lista de uno es ese inversor", () => {
+    const r = aplicarInversores(iguales, { inversores: [{ marca: "Huawei", potencia_kw: 100 }] });
+    assert.deepEqual([r.cantidadInversores, r.potenciaInversorKw, r.marcaInversor], [1, 100, "Huawei"]);
+  });
+  it("con dos o más pasa a distintos", () => {
+    const r = aplicarInversores(iguales, {
+      inversores: [{ marca: "Growatt", potencia_kw: 8 }, { marca: "Huawei", potencia_kw: 6, paneles: 9 }],
+    });
+    assert.deepEqual((r as any).inversores, [
+      { marca: "Growatt", potenciaKw: 8 },
+      { marca: "Huawei", potenciaKw: 6, paneles: 9 },
+    ]);
+  });
+});
+
+describe("aplicarSuministroEmpresa", () => {
+  const b2b = { ...base, factura: { pagaMensualPesos: 1, tarifa: "Simple" } } as any;
+
+  it("carga régimen, tarifa y supuestos", () => {
+    const { data, aviso } = aplicarSuministroEmpresa(b2b, {
+      regimen: "suscriptor",
+      tarifa_ute: "GC2",
+      tension_kv: 6.4,
+      consumo_anual_kwh: 3000000,
+      autoconsumo_porcentaje: 80,
+      precio_inyeccion_pesos: 1.2,
+      pagina_baterias: false,
+    });
+    assert.equal(aviso, null);
+    assert.equal(data.regimen, "SUSCRIPTOR");
+    assert.equal(data.factura.tarifaUte, "GC2");
+    assert.equal(data.factura.tensionKv, 6.4);
+    assert.equal(data.factura.consumoAnualKwh, 3000000);
+    assert.deepEqual([data.autoconsumoPorcentaje, data.precioInyeccionPesos, data.incluirBess], [80, 1.2, false]);
+  });
+  it("automatico y null vuelven a lo que resuelve el cotizador", () => {
+    const { data } = aplicarSuministroEmpresa(
+      { ...b2b, regimen: "MICRO", autoconsumoPorcentaje: 50, precioInyeccionPesos: 3 },
+      { regimen: "automatico", autoconsumo_porcentaje: null, precio_inyeccion_pesos: null },
+    );
+    assert.ok(!("regimen" in data) && !("autoconsumoPorcentaje" in data) && !("precioInyeccionPesos" in data));
+  });
+  it("descarta con aviso una tensión que la tarifa no tiene", () => {
+    const { data, aviso } = aplicarSuministroEmpresa(b2b, { tarifa_ute: "MC1", tension_kv: 15 });
+    assert.equal(data.factura.tensionKv, undefined);
+    assert.match(aviso!, /MC1/);
+  });
+  it("al cambiar de tarifa saca la tensión vieja, y pone la única posible", () => {
+    const con = { ...b2b, factura: { ...b2b.factura, tarifaUte: "GC2", tensionKv: 15 } };
+    assert.ok(!("tensionKv" in aplicarSuministroEmpresa(con, { tarifa_ute: "GC1" }).data.factura));
+    assert.equal(aplicarSuministroEmpresa(con, { tarifa_ute: "MC3" }).data.factura.tensionKv, 31.5);
+  });
+  it("en residencial no hace nada", () => {
+    const res = { ...b2b, variante: "RESIDENCIAL" };
+    assert.equal(aplicarSuministroEmpresa(res, { regimen: "suscriptor" }).data, res);
+    assert.equal(vinoAlgoDeSuministroEmpresa({}), false);
+    assert.equal(vinoAlgoDeSuministroEmpresa({ autoconsumo_porcentaje: null }), true);
+  });
+});
+
+describe("detalleAhorroEmpresa", () => {
+  it("sin datos no agrega nada, y con datos dice el régimen", () => {
+    assert.deepEqual(detalleAhorroEmpresa(undefined), []);
+    const filas = detalleAhorroEmpresa({
+      regimen: "SUSCRIPTOR",
+      autoconsumoPorcentaje: 85,
+      autoconsumoKwh: 85000,
+      inyeccionKwh: 15000,
+      precioAutoconsumoPesos: 4.441,
+      precioInyeccionPesos: 1.5,
+      cobertura: 0.31,
+    });
+    assert.equal(filas[0][1], "Suscriptor con generación");
+    assert.equal(filas.at(-1)![1], "31%");
   });
 });
