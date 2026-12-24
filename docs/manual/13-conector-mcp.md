@@ -179,7 +179,7 @@ fábrica. El resumen y `ver_propuesta` muestran el precio sin IVA y el detalle d
 ahorro (`detalleAhorroEmpresa()`), y las cuotas del BBVA solo si se pidió mostrarlas. Los costos fijados
 a mano salen en un bloque propio, separado de las notas.
 
- Si en una residencial se
+Si en una residencial se
 mandan datos de empresa, se ignoran y la respuesta lo avisa. `ver_propuesta`
 dice si la versión es residencial o de empresa y, en empresa, la razón social,
 el RUT y el contacto.
@@ -254,9 +254,24 @@ conector, igual que ya lo ve en el panel (decisión tomada al construir el
 costeo, no un descuido). Con inversores distintos, pisar el costo del inversor
 o de la eléctrica pone el mismo costo a todos, como en el panel.
 
-**La cotización del dólar no se expone.** Es el único parámetro que mueve el
-precio y que el asesor no debería tocar. El markup sí: es su holgura para
-cotizar más caro o más barato.
+**Los demás campos del formulario** (`aplicarDatosGenerales()`), en los dos
+cotizadores. Con esto, todo lo que se carga en la pantalla se puede pedir por el
+conector:
+
+- `nombre_cliente`: el nombre en la propuesta; no cambia el del lead.
+- `fecha` (AAAA-MM-DD): si ya pasó, se guarda y se avisa que al emitir sale con
+  la del día (`fechaVigente()`).
+- `items_adicionales`: `{ nombre, precio_usd_sin_iva, descripcion?, potencia_w? }`.
+  Es la lista **completa**: reemplaza a la cargada y vacía los saca todos. El que
+  se repite por nombre conserva su descripción y su potencia si no se pasan.
+- `cotizacion_dolar`: pesos por dólar de esa propuesta. Hasta la v16.5 no se
+  exponía; ahora sigue el **mismo candado que el formulario**: si en los valores
+  por defecto está marcada como fijada por administración, no se cambia y la
+  respuesta lo avisa (`fijadoPorAdministracion()`).
+
+El candado se mira **solo para el dólar**. El markup, la distancia, la potencia
+del panel y las marcas se aceptan aunque administración los haya fijado: en esos
+el bloqueo es solo de la pantalla.
 
 ### El markup y la ganancia
 

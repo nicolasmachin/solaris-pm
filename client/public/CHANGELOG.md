@@ -15,6 +15,11 @@
 
 - En el Cotizador B2B se elige si la propuesta muestra o no la financiación del BBVA en 24, 36 y 60 cuotas. Viene sin mostrar. También se puede pedir desde el chat de Claude.
 
+#### Propuestas desde el chat de Claude
+
+- Desde el chat de Claude ya se puede pedir todo lo que tiene el cotizador, en residencial y en empresa: se suman los ítems adicionales, la fecha, el nombre del cliente en la propuesta y la cotización del dólar.
+- Si administración fijó la cotización del dólar, el chat no la cambia y lo avisa.
+
 ## v16.4
 
 ### 23 de diciembre de 2026

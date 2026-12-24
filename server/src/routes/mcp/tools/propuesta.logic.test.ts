@@ -4,11 +4,13 @@ import { describe, it } from "node:test";
 import {
   ajustesComoCampos,
   aplicarAjustesCosteo,
+  aplicarDatosGenerales,
   aplicarEmpresa,
   aplicarInversores,
   aplicarSuministroEmpresa,
   detalleAhorroEmpresa,
   elegirVariante,
+  fijadoPorAdministracion,
   lineasCosteo,
   vinoAlgoDeCosteo,
   vinoAlgoDeEmpresa,
@@ -52,6 +54,54 @@ describe("aplicarEmpresa", () => {
   it("detecta si vino algún dato de empresa", () => {
     assert.equal(vinoAlgoDeEmpresa({}), false);
     assert.equal(vinoAlgoDeEmpresa({ rut: "1" }), true);
+  });
+});
+
+describe("aplicarDatosGenerales", () => {
+  const con = {
+    ...base,
+    fecha: "2026-12-24",
+    cotizacion: { cotizacionDolar: 40, markupPorcentaje: 20 },
+    itemsAdicionales: [{ id: "a", nombre: "Batería", descripcion: "10 kWh", precioSinIvaUsd: 3000, potenciaW: 5000 }],
+  } as any;
+  it("sin nada pedido no cambia nada", () => {
+    const r = aplicarDatosGenerales(con, {}, false);
+    assert.equal(JSON.stringify(r.data), JSON.stringify(con));
+    assert.deepEqual(r.avisos, []);
+  });
+  it("cambia nombre, fecha y dólar", () => {
+    const r = aplicarDatosGenerales(con, { nombre_cliente: "Axion", fecha: "2999-01-02", cotizacion_dolar: 41.5 }, false);
+    assert.equal(r.data.cliente.nombre, "Axion");
+    assert.equal(r.data.cliente.ciudad, "Canelones");
+    assert.equal(r.data.fecha, "2999-01-02");
+    assert.equal(r.data.cotizacion.cotizacionDolar, 41.5);
+    assert.equal(r.data.cotizacion.markupPorcentaje, 20);
+    assert.deepEqual(r.avisos, []);
+  });
+  it("avisa si la fecha ya pasó", () => {
+    assert.equal(aplicarDatosGenerales(con, { fecha: "2020-01-01" }, false).avisos.length, 1);
+  });
+  it("con el dólar fijado por administración no lo cambia y avisa", () => {
+    const r = aplicarDatosGenerales(con, { cotizacion_dolar: 41.5 }, true);
+    assert.equal(r.data.cotizacion.cotizacionDolar, 40);
+    assert.match(r.avisos[0]!, /administración/);
+  });
+  it("los ítems reemplazan la lista y el repetido conserva id y descripción", () => {
+    const r = aplicarDatosGenerales(
+      con,
+      { items_adicionales: [{ nombre: "batería ", precio_usd_sin_iva: 3500 }, { nombre: "Cargador", precio_usd_sin_iva: 900 }] },
+      false,
+    );
+    const [bat, cargador] = r.data.itemsAdicionales;
+    assert.deepEqual(bat, { id: "a", nombre: "batería", descripcion: "10 kWh", precioSinIvaUsd: 3500, potenciaW: 5000 });
+    assert.ok(cargador!.id);
+    assert.equal(cargador!.descripcion, "");
+    assert.deepEqual(aplicarDatosGenerales(con, { items_adicionales: [] }, false).data.itemsAdicionales, []);
+  });
+  it("lee el candado de los valores por defecto", () => {
+    assert.equal(fijadoPorAdministracion({ x: { value: 1, asesorCanOverride: false } }, "x"), true);
+    assert.equal(fijadoPorAdministracion({ x: { value: 1, asesorCanOverride: true } }, "x"), false);
+    assert.equal(fijadoPorAdministracion(null, "x"), false);
   });
 });
 

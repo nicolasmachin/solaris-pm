@@ -2,8 +2,11 @@
 // y cómo se aplican los datos de la empresa al borrador. Aparte para poder
 // probarla sin base ni servidor MCP.
 
+import { randomUUID } from "node:crypto";
+
 import { ProposalVariante } from "@prisma/client";
 
+import { fechaVigente } from "../../../services/proposal/initial-draft.js";
 import { listaInversoresDistintos } from "../../../services/proposal/inversores.js";
 import { saludoDePropuesta } from "../../../services/proposal/salutation.js";
 import type { CostosOverride, DraftDataPublish } from "../../../services/proposal/schemas/draft.schema.js";
@@ -167,6 +170,70 @@ export function detalleAhorroEmpresa(a: ProposalCalculated["ahorroEmpresa"]): [s
       ? ([["Generación sobre el consumo anual", `${Math.round(a.cobertura * 100)}%`]] as [string, string][])
       : []),
   ];
+}
+
+// ── Datos comunes a los dos cotizadores ─────────────────────────────────────
+
+export type DatosGeneralesPedido = {
+  nombre_cliente?: string;
+  fecha?: string;
+  cotizacion_dolar?: number;
+  items_adicionales?: {
+    nombre: string;
+    precio_usd_sin_iva: number;
+    descripcion?: string;
+    potencia_w?: number;
+  }[];
+};
+
+/** Si un valor por defecto está fijado por administración (candado del formulario). */
+export function fijadoPorAdministracion(defaults: unknown, clave: string): boolean {
+  const v = (defaults as Record<string, { asesorCanOverride?: boolean } | undefined> | null)?.[clave];
+  return v?.asesorCanOverride === false;
+}
+
+/**
+ * Nombre, fecha, dólar e ítems adicionales, en los dos cotizadores. El dólar
+ * respeta el candado del formulario: si administración lo fijó, no se toca y se
+ * avisa. La lista de ítems reemplaza a la cargada; el que ya estaba con el mismo
+ * nombre conserva su id y lo que no se haya pasado.
+ */
+export function aplicarDatosGenerales(
+  data: DraftDataPublish,
+  d: DatosGeneralesPedido,
+  dolarFijado: boolean,
+): { data: DraftDataPublish; avisos: string[] } {
+  const avisos: string[] = [];
+  const nuevo = { ...data };
+
+  if (d.nombre_cliente !== undefined) nuevo.cliente = { ...data.cliente, nombre: d.nombre_cliente };
+  if (d.fecha !== undefined) {
+    nuevo.fecha = d.fecha;
+    if (fechaVigente(d.fecha) !== d.fecha) {
+      avisos.push("Ojo: esa fecha ya pasó. Al emitir, la propuesta sale con la fecha del día.");
+    }
+  }
+  if (d.cotizacion_dolar !== undefined) {
+    if (dolarFijado) avisos.push("Ojo: la cotización del dólar está fijada por administración; no la cambié.");
+    else nuevo.cotizacion = { ...data.cotizacion, cotizacionDolar: d.cotizacion_dolar };
+  }
+  if (d.items_adicionales !== undefined) {
+    const clave = (nombre: string) => nombre.trim().toLowerCase();
+    const libres = [...(data.itemsAdicionales ?? [])];
+    nuevo.itemsAdicionales = d.items_adicionales.map((it) => {
+      const i = libres.findIndex((x) => clave(x.nombre) === clave(it.nombre));
+      const previo = i >= 0 ? libres.splice(i, 1)[0] : undefined;
+      const potenciaW = it.potencia_w ?? previo?.potenciaW;
+      return {
+        id: previo?.id ?? randomUUID(),
+        nombre: it.nombre.trim(),
+        descripcion: it.descripcion?.trim() ?? previo?.descripcion ?? "",
+        precioSinIvaUsd: it.precio_usd_sin_iva,
+        ...(potenciaW !== undefined && { potenciaW }),
+      };
+    });
+  }
+  return { data: nuevo, avisos };
 }
 
 // ── Inversores ──────────────────────────────────────────────────────────────

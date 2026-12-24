@@ -426,6 +426,8 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
           };
           cotizacion?: { plazoEntrega?: string; markupPorcentaje?: number };
           incluirFinanciacion?: boolean;
+          incluirBess?: boolean;
+          itemsAdicionales?: { nombre: string; precioSinIvaUsd: number }[];
         };
         calc?: Record<string, number> & { ahorroEmpresa?: ProposalCalculated["ahorroEmpresa"] };
       };
@@ -469,6 +471,13 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
             : null,
         ],
         ["Plazo de entrega", snap.data?.cotizacion?.plazoEntrega],
+        [
+          "Ítems adicionales",
+          snap.data?.itemsAdicionales?.length
+            ? snap.data.itemsAdicionales.map((i) => `${i.nombre} (${usd(i.precioSinIvaUsd)} sin IVA)`).join(", ")
+            : null,
+        ],
+        ["Página de baterías", esEmpresa ? (snap.data?.incluirBess ? "sí" : "no") : null],
       ]);
 
       // La ganancia solo para quien ya ve el cálculo interno en la aplicación.

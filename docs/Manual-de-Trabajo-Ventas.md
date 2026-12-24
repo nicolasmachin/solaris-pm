@@ -1,6 +1,6 @@
 # Manual de trabajo de Ventas
 
-**Voltia · Uruguay** · Versión 1.41 · del 24/12/26
+**Voltia · Uruguay** · Versión 1.42 · del 24/12/26
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Ventas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio y
@@ -243,7 +243,10 @@ con Voltia PM conectado al chat de Claude. Desde el chat se pueden armar las dos
 clases de propuesta, la residencial y la de empresa; para la de empresa hay que
 tener a mano la razón social y el RUT, y conviene dar el nombre del contacto,
 que es a quien saluda la carta. También se dictan la tarifa de UTE de la empresa
-y, si hace falta cambiarlo, el régimen de conexión. El asesor se entera por cuatro lados:
+y, si hace falta cambiarlo, el régimen de conexión. Todo lo que se carga en el
+cotizador se puede dictar: también los ítems adicionales, la fecha, la cotización
+del dólar (si administración no la fijó) y si se muestra la financiación del BBVA
+en la propuesta de empresa. El asesor se entera por cuatro lados:
 
 - el resumen de la visita le llega a él al mismo tiempo que al cliente;
 - la versión nueva queda adjunta en el lead;
@@ -1632,6 +1635,7 @@ la Dirección, para resolverlo con el cliente y para que no se repita.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.42 | 24 de diciembre de 2026 | Desde el chat de Claude se puede dictar todo lo que tiene el cotizador: se suman los ítems adicionales, la fecha, el nombre del cliente en la propuesta y la cotización del dólar. |
 | 1.41 | 24 de diciembre de 2026 | En las empresas, el contrato y el plan de pagos ya salen con 5, 45, 30 y 20 %, sin corregirlos a mano. La financiación del BBVA pasa a ser opcional en la propuesta de empresa. |
 | 1.40 | 23 de diciembre de 2026 | Las propuestas a empresas cambian: se elige entre microgeneración y suscriptor con generación, se usa la tarifa real de la empresa, el ahorro se calcula por la energía, el precio va sin IVA, los pagos son 5, 45, 30 y 20 % y no se ofrece el BBVA. |
 | 1.39 | 21 de diciembre de 2026 | Se agrega cómo cotizar una ampliación desde el proyecto del cliente y pasar la cotización aceptada a un proyecto vinculado al original. Al convertir un lead, se puede indicar que es una ampliación de una obra que ya existe. |

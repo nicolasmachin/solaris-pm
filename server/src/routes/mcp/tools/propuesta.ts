@@ -3,9 +3,9 @@
 // tipo de cliente del lead. El B2B pide además razón social y RUT para emitir,
 // y suma el desglose de la comisión del asesor, como el panel del cotizador.
 //
-// La cotización del dólar NO se expone: es el único parámetro que mueve el
-// precio y que el asesor no debería tocar. El markup sí, que es su holgura, y
-// los costos de cada ítem (paneles, estructura, mano de obra…) igual que el
+// Se puede pedir todo lo que tiene el formulario. La cotización del dólar
+// respeta su candado: si administración la fijó, no se cambia y se avisa. Los
+// costos de cada ítem (paneles, estructura, mano de obra…) igual que el
 // panel "Costeo" del cotizador, con el mismo permiso (VENTAS:EDIT).
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -42,11 +42,13 @@ import { campos, pesos, porcentaje, texto, usd } from "../format.js";
 import {
   ajustesComoCampos,
   aplicarAjustesCosteo,
+  aplicarDatosGenerales,
   aplicarEmpresa,
   aplicarInversores,
   aplicarSuministroEmpresa,
   detalleAhorroEmpresa,
   elegirVariante,
+  fijadoPorAdministracion,
   lineasCosteo,
   NOMBRE_REGIMEN,
   vinoAlgoDeCosteo,
@@ -203,6 +205,7 @@ function bloqueCargado(d: DraftDataPublish): string {
     campos([
       ["Cliente", d.cliente?.nombre],
       ["Ciudad", d.cliente?.ciudad || "—"],
+      ["Fecha", d.fecha || "—"],
       ...(d.variante === "EMPRESA"
         ? ([
             ["Razón social", d.empresa?.razonSocial || "—"],
@@ -257,11 +260,13 @@ function bloqueCargado(d: DraftDataPublish): string {
         : ([["Tarifa", d.factura?.tarifa || "—"]] as [string, string][])),
       ["Factura mensual", d.factura?.pagaMensualPesos ? pesos(d.factura.pagaMensualPesos) : "—"],
       ["Markup", `${(interpretarMarkup(d.cotizacion?.markupPorcentaje ?? 0) * 100).toFixed(1)}%`],
+      ["Cotización del dólar", d.cotizacion?.cotizacionDolar ? `${numeroUy(d.cotizacion.cotizacionDolar)} pesos` : "—"],
+      ["Distancia", d.cotizacion?.distanciaInstalacionKm !== undefined ? `${d.cotizacion.distanciaInstalacionKm} km` : "—"],
       ["Plazo de entrega", d.cotizacion?.plazoEntrega || "—"],
       [
         "Ítems adicionales",
         d.itemsAdicionales?.length
-          ? d.itemsAdicionales.map((i) => `${i.nombre} (${usd(i.precioSinIvaUsd)})`).join(", ")
+          ? d.itemsAdicionales.map((i) => `${i.nombre} (${usd(i.precioSinIvaUsd)} sin IVA)`).join(", ")
           : "—",
       ],
       ["Notas", d.notas || "—"],
@@ -308,7 +313,8 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
         "contacto es opcional pero arma el saludo de la carta. Con `costeo` se pisan los " +
         "costos de los ítems (paneles, estructura, eléctrica, inversor, meter, costos fijos y " +
         "variables, mano de obra) solo para esta propuesta, como en el panel Costeo del " +
-        "cotizador; ver_costeo muestra la tabla. No emite nada: para eso está " +
+        "cotizador; ver_costeo muestra la tabla. Acepta todos los campos del formulario, también " +
+        "ítems adicionales, fecha y cotización del dólar. No emite nada: para eso está " +
         "publicar_propuesta.",
       inputSchema: {
         lead_id: z.string().min(1).describe("Identificador del cliente potencial"),
@@ -368,6 +374,17 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
           .boolean()
           .optional()
           .describe("Solo empresa: si la propuesta muestra las cuotas del BBVA. Por defecto no. No cambia el precio."),
+        nombre_cliente: z
+          .string()
+          .trim()
+          .min(1)
+          .optional()
+          .describe("Nombre del cliente en la propuesta. No cambia el del lead."),
+        fecha: z
+          .string()
+          .date()
+          .optional()
+          .describe("Fecha de la propuesta, AAAA-MM-DD. Si ya pasó, al emitir sale con la del día."),
         ciudad: z.string().optional().describe("Ciudad donde se instala"),
         paga_ute_mensual_pesos: z
           .number()
@@ -430,6 +447,29 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
           .max(100)
           .optional()
           .describe("Margen del asesor. Solo si lo pide explícitamente."),
+        cotizacion_dolar: z
+          .number()
+          .positive()
+          .optional()
+          .describe(
+            "Pesos por dólar de esta propuesta. Mueve el precio: solo si lo pide " +
+              "explícitamente. Si administración la fijó, no se cambia.",
+          ),
+        items_adicionales: z
+          .array(
+            z.object({
+              nombre: z.string().trim().min(1),
+              precio_usd_sin_iva: z.number().min(0),
+              descripcion: z.string().optional(),
+              potencia_w: z.number().min(0).optional(),
+            }),
+          )
+          .optional()
+          .describe(
+            "Ítems adicionales (Variante B): algo que se suma al precio del sistema, por " +
+              "ejemplo baterías. Es la lista COMPLETA: reemplaza a la cargada, así que para " +
+              "agregar uno hay que mandar también los que ya están. Vacía los saca todos.",
+          ),
         notas: z
           .string()
           .optional()
@@ -572,10 +612,19 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
       // potencia / marca clásicas se derivan de ella. Se aplica también acá para
       // que el "cargado" y los faltantes que se devuelven sean los guardados.
       data.sistema = sincronizarSistemaInversores(data.sistema);
+      const defaults =
+        args.cotizacion_dolar !== undefined
+          ? await prisma.proposalDefaults.findUnique({ where: { id: "singleton" }, select: { data: true } })
+          : null;
+      const generales = aplicarDatosGenerales(
+        data as DraftDataPublish,
+        args,
+        fijadoPorAdministracion(defaults?.data, "cotizacionDolarDefault"),
+      );
       // Datos de la empresa (solo B2B) y saludo de la carta.
-      const suministro = aplicarSuministroEmpresa(aplicarEmpresa(data as DraftDataPublish, args), args);
+      const suministro = aplicarSuministroEmpresa(aplicarEmpresa(generales.data, args), args);
       const nuevo = suministro.data;
-      const avisos = [avisoEmpresa, suministro.aviso].filter((a): a is string => a !== null);
+      const avisos = [avisoEmpresa, ...generales.avisos, suministro.aviso].filter((a): a is string => a !== null);
 
       // Solo se escribe si algo cambió de verdad. Antes se guardaba siempre y
       // la respuesta decía "guardé lo que me pasaste" aunque no hubiera venido
