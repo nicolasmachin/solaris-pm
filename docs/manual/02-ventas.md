@@ -1058,6 +1058,22 @@ real (unos 1.317 kWh por kWp al año): no bajar además
 `rendimientoAnualKwhPorKwp` sin recalcularlos. Los tests usan los valores viejos
 como fixture, para seguir comparando contra el Excel.
 
+### Balance de energía
+
+`balance-energia.ts` → `calcularBalanceEnergia()` compara la generación anual
+estimada con `factura.consumoAnualKwh` (opcional). UTE no deja inyectar en el año
+más de lo que se compra; como el autoconsumo se resta de los dos lados, equivale a
+generar menos de lo que se consume, y no hace falta suponer un autoconsumo.
+
+- Es informativo: no valida, no bloquea y no va al documento residencial.
+- Da `null` sin consumo cargado y en suscriptor. Como sale de la calculadora,
+  tampoco aparece hasta que el borrador está completo.
+- Lo muestran `ViabilityIndicators` y el resumen de `preparar_propuesta`.
+- Usa el rendimiento de los defaults (1.479 kWh por kWp), más alto que el medido:
+  avisa antes de lo que correspondería, no después.
+- **No calcula el saldo en plata.** El porcentaje de ahorro sigue saliendo del
+  factor por watt, que no distingue el consumo nocturno.
+
 ### Régimen, tarifa y ahorro en empresa
 
 Todo sale de `server/src/services/proposal/tarifas-ute.ts`:

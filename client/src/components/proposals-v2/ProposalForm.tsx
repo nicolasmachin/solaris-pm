@@ -1,6 +1,6 @@
 import { Button } from "../ui/Button";
 import { ComisionB2BPanel } from "./ComisionB2BPanel";
-import { RegimenField, SupuestosAhorroFields, TarifaEmpresaFields } from "./EmpresaSuministroFields";
+import { NumeroOpcional, RegimenField, SupuestosAhorroFields, TarifaEmpresaFields } from "./EmpresaSuministroFields";
 import { InversoresDistintosField } from "./InversoresDistintosField";
 import { listaInversoresDistintos, sincronizarSistemaInversores } from "../../lib/inversores";
 import { saludoDePropuesta } from "../../lib/salutation";
@@ -145,6 +145,15 @@ export function ProposalForm({
           )}
           <SelectField label="Suministro" value={data.factura.suministro} options={["monofásico", "trifásico"] as const} onChange={(v) => setFactura({ suministro: v })} />
           <NumberField label="Potencia contratada (kW)" value={data.factura.potenciaContratadaKw} onChange={(v) => setFactura({ potenciaContratadaKw: v })} min={0} step={0.1} error={errors["factura.potenciaContratadaKw"]} />
+          {esEmpresa ? null : (
+            <NumeroOpcional
+              label="Consumo anual (kWh, opcional)"
+              valor={data.factura.consumoAnualKwh}
+              onChange={(consumoAnualKwh) => setFactura({ consumoAnualKwh })}
+              step={1}
+              hint="La suma de los últimos 12 meses. Arriba compara lo que genera el sistema con lo que consume."
+            />
+          )}
         </div>
 
         {esEmpresa ? (

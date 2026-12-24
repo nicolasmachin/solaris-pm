@@ -8,6 +8,11 @@
 
 - El ahorro estimado baja un poco en tarifa Simple y más en Doble y Triple, según lo que miden las plantas instaladas. El retorno sale más largo. Las propuestas ya publicadas no cambian; los borradores sí.
 
+#### Cotizador: balance de energía
+
+- En el cotizador residencial se puede cargar el consumo anual del cliente. Arriba se ve qué parte de ese consumo genera el sistema y si se le vendería a UTE más energía de la que se le compra. Es un dato para el asesor: no impide publicar ni sale en la propuesta. En las empresas con microgeneración también se ve, y se puede pedir desde el chat de Claude.
+- Sirve sobre todo en Triple Horario: con mucho consumo de noche, el ahorro puede llegar al 100 % o más sin pasarse del límite de UTE.
+
 #### Empresas: contrato y cobros con las condiciones de la propuesta
 
 - El contrato de una empresa ya sale con 5 % al firmar, 45 % un mes antes de la obra, 30 % al terminarla y 20 % con la habilitación de UTE. En el formulario del contrato se puede cambiar, en «Condiciones de pago».

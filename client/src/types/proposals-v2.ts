@@ -31,6 +31,13 @@ export interface ViabilityResult {
   priAnios: number | null;
   precioPorKwConIva: number | null;
   precioFinalConIva: number | null;
+  /** Generación contra consumo del año. null si no se cargó el consumo. */
+  balanceEnergia: {
+    generacionKwh: number;
+    consumoKwh: number;
+    porcentaje: number;
+    superaConsumo: boolean;
+  } | null;
   estado: "ok" | "warning" | "error" | "unknown";
 }
 

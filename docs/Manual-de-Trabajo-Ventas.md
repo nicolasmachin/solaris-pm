@@ -1,6 +1,6 @@
 # Manual de trabajo de Ventas
 
-**Voltia · Uruguay** · Versión 1.45 · del 24/12/26
+**Voltia · Uruguay** · Versión 1.46 · del 24/12/26
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Ventas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio y
@@ -1163,7 +1163,20 @@ Arriba hay una franja fija con:
 - **Datos técnicos del sistema:** lo que paga por mes (en pesos), la tarifa, el
   suministro, la potencia contratada, la cantidad de paneles, su potencia y su
   marca, la marca y la potencia del inversor, el tipo de montaje y el techo (de
-  qué es y cuántos m² tiene).
+  qué es y cuántos m² tiene). El **Consumo anual** es opcional: es la suma de los
+  kWh de los últimos 12 meses.
+
+  Con el consumo anual cargado, la franja de arriba suma el **balance de
+  energía**: «Genera 80% del consumo». UTE no deja venderle en el año más energía
+  de la que se le compra, y eso se cumple mientras el sistema genere menos de lo
+  que el cliente consume. Marca verde: cumple. Marca amarilla: se pasa. Es un dato
+  para el asesor: no impide publicar y no sale en la propuesta.
+
+  Sirve sobre todo en **Triple Horario**. El límite es en energía, no en plata: un
+  cliente que consume mucho de noche (por ejemplo, con un auto eléctrico) compra
+  barato y vende de día más caro, así que puede ahorrar el 100 % o más sin
+  pasarse. El porcentaje de ahorro de la franja es una estimación por watt de
+  paneles: no sabe cuánto consume ese cliente de noche.
 - **Cotización base (Variante A):** la cotización del dólar, el **Markup (%)**,
   la distancia a la instalación y el plazo de entrega. De acá sale el precio.
 - **Ítems adicionales (Variante B):** con **Agregar ítem** se suma algo opcional
@@ -1644,6 +1657,7 @@ la Dirección, para resolverlo con el cliente y para que no se repita.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.46 | 24 de diciembre de 2026 | El cotizador compara lo que genera el sistema con lo que consume el cliente en el año, para no pasarse del límite de venta a UTE. |
 | 1.45 | 24 de diciembre de 2026 | En las propuestas residenciales baja el ahorro estimado, sobre todo en Doble y Triple, y el retorno sale más largo. Se explica por qué. |
 | 1.44 | 24 de diciembre de 2026 | El retorno, el gráfico y las cuotas del BBVA de la propuesta se calculan siempre sobre el sistema base, sin los ítems adicionales. |
 | 1.42 | 24 de diciembre de 2026 | Desde el chat de Claude se puede dictar todo lo que tiene el cotizador: se suman los ítems adicionales, la fecha, el nombre del cliente en la propuesta y la cotización del dólar. |

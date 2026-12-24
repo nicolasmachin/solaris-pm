@@ -5,6 +5,7 @@
 import { ProposalVariante } from "@prisma/client";
 
 import { prisma } from "../../lib/prisma.js";
+import { calcularBalanceEnergia, type BalanceEnergia } from "./balance-energia.js";
 import { calculate } from "./calculator.js";
 import { resolveDefaults } from "./resolveDefaults.js";
 import { draftDataPublishSchema } from "./schemas/draft.schema.js";
@@ -20,6 +21,8 @@ export interface ViabilityResult {
   precioPorKwConIva: number | null;
   // Precio final de la propuesta con IVA (incluye ítems adicionales).
   precioFinalConIva: number | null;
+  // Generación contra consumo del año. null si no se cargó el consumo.
+  balanceEnergia: BalanceEnergia | null;
   estado: "ok" | "warning" | "error" | "unknown";
 }
 
@@ -34,6 +37,7 @@ export function computeViability(input: {
   priAnios?: number | null;
   precioPorKwConIva?: number | null;
   precioFinalConIva?: number | null;
+  balanceEnergia?: BalanceEnergia | null;
 }): ViabilityResult {
   const espacioOcupado =
     typeof input.cantidadPaneles === "number" && Number.isFinite(input.cantidadPaneles)
@@ -76,6 +80,7 @@ export function computeViability(input: {
     priAnios: input.priAnios ?? null,
     precioPorKwConIva: input.precioPorKwConIva ?? null,
     precioFinalConIva: input.precioFinalConIva ?? null,
+    balanceEnergia: input.balanceEnergia ?? null,
     estado,
   };
 }
@@ -101,6 +106,7 @@ export async function computeDraftViability(
   let priAnios: number | null = null;
   let precioPorKwConIva: number | null = null;
   let precioFinalConIva: number | null = null;
+  let balanceEnergia: BalanceEnergia | null = null;
   const parsed = draft ? draftDataPublishSchema.safeParse(draft.data) : null;
   if (parsed?.success) {
     const defaultsRow = await prisma.proposalDefaults.findUnique({ where: { id: "singleton" } });
@@ -112,6 +118,7 @@ export async function computeDraftViability(
       precioPorKwConIva = Number.isFinite(calc.usdPorWatt) ? Math.round(calc.usdPorWatt * 1000) : null;
       // Precio final con IVA (incluye ítems adicionales).
       precioFinalConIva = Number.isFinite(calc.totalFinalConIva) ? Math.round(calc.totalFinalConIva) : null;
+      balanceEnergia = calcularBalanceEnergia(parsed.data, calc.energiaAnualKwh);
     }
   }
 
@@ -124,5 +131,6 @@ export async function computeDraftViability(
     priAnios,
     precioPorKwConIva,
     precioFinalConIva,
+    balanceEnergia,
   });
 }

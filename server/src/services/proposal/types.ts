@@ -30,6 +30,7 @@ export interface ProposalData {
     /** Solo empresas: tarifa real del pliego. Con ella cambia el ahorro. */
     tarifaUte?: TarifaUteEmpresa;
     tensionKv?: number;
+    /** Consumo de UTE en el año, para el balance de energía. También en residencial. */
     consumoAnualKwh?: number;
   };
   techo: { descripcion: string; tamanoM2: number };

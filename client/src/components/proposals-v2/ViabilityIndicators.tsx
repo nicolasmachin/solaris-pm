@@ -4,7 +4,7 @@ import type { ViabilityResult } from "../../types/proposals-v2";
 
 // Indicadores de viabilidad para el sub-header: "Ahorro N%", "Espacio
 // {ocupado}/{disponible} m²" (con ícono según estado), "Potencia N kWp",
-// "Retorno N años", "US$ N/kW c/IVA" y el "Precio final US$ N c/IVA" (destacado).
+// "Genera N% del consumo" (solo si se cargó el consumo anual), "Retorno N años", "US$ N/kW c/IVA" y el "Precio final US$ N c/IVA" (destacado).
 // Muestra "—" si falta el dato. Se apaga (60%) cuando el autosave está fallando (stale).
 export function ViabilityIndicators({ data, stale }: { data: ViabilityResult | undefined; stale: boolean }) {
   const ahorro = data?.ahorroPorcentaje ?? null;
@@ -14,6 +14,7 @@ export function ViabilityIndicators({ data, stale }: { data: ViabilityResult | u
   const priAnios = data?.priAnios ?? null;
   const precioKw = data?.precioPorKwConIva ?? null;
   const precioFinal = data?.precioFinalConIva ?? null;
+  const balance = data?.balanceEnergia ?? null;
   const estado = data?.estado ?? "unknown";
 
   const espacioOk = ocupado != null && disponible != null;
@@ -34,6 +35,24 @@ export function ViabilityIndicators({ data, stale }: { data: ViabilityResult | u
       }`}
     >
       <span className="whitespace-nowrap">{ahorro == null ? "Ahorro —" : `Ahorro ${ahorro}%`}</span>
+      {balance ? (
+        <span
+          className="inline-flex items-center gap-1 whitespace-nowrap"
+          title={
+            `Genera ${balance.generacionKwh.toLocaleString("es-UY")} kWh por año y consume ${balance.consumoKwh.toLocaleString("es-UY")}. ` +
+            (balance.superaConsumo
+              ? "Se le vendería a UTE más energía de la que se le compra, y UTE no lo permite."
+              : "Se le vende a UTE menos energía de la que se le compra: cumple.")
+          }
+        >
+          {balance.superaConsumo ? (
+            <AlertTriangle size={14} className="text-amber-400" />
+          ) : (
+            <CheckCircle2 size={14} className="text-green-400" />
+          )}
+          {`Genera ${balance.porcentaje}% del consumo`}
+        </span>
+      ) : null}
       <span className="inline-flex items-center gap-1 whitespace-nowrap">
         {icon}
         {espacioOk ? `Espacio ${ocupado}/${disponible} m²` : "Espacio —"}

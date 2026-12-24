@@ -23,6 +23,7 @@ import {
   upsertDraft,
 } from "../../../services/proposal/draft.service.js";
 import type { DraftDataPublish } from "../../../services/proposal/schemas/draft.schema.js";
+import type { BalanceEnergia } from "../../../services/proposal/balance-energia.js";
 import { interpretarMarkup } from "../../../services/proposal/calculator.js";
 import {
   describirInversores,
@@ -106,6 +107,15 @@ function nombrarCampos(paths: string[]): string {
   return [...new Set(normalizados)].map((p) => NOMBRE_CAMPO[p] ?? p).join("\n- ");
 }
 
+function describirBalance(b: BalanceEnergia): string {
+  return (
+    `genera ${numeroUy(b.generacionKwh)} kWh por año y consume ${numeroUy(b.consumoKwh)} (${b.porcentaje}%): ` +
+    (b.superaConsumo
+      ? "se le vendería a UTE más energía de la que se le compra, y UTE no lo permite"
+      : "se le vende a UTE menos energía de la que se le compra")
+  );
+}
+
 /**
  * El resumen que se lee antes de confirmar.
  *
@@ -137,6 +147,7 @@ function bloqueResumen(
     ["Porcentaje de ahorro", porcentaje(r.porcentajeAhorro)],
     ["Nueva factura UTE", pesos(r.pagaNuevoUtePesos)],
     ["Retorno de la inversión", `${r.priAnios.toFixed(1)} años`],
+    ...(r.balanceEnergia ? [["Balance de energía", describirBalance(r.balanceEnergia)] as [string, string]] : []),
     ...detalleAhorroEmpresa(r.ahorroEmpresa),
   ]);
 
@@ -257,7 +268,10 @@ function bloqueCargado(d: DraftDataPublish): string {
             ["Página de baterías", d.incluirBess ? "sí" : "no"],
             ["Financiación BBVA", d.incluirFinanciacion ? "se muestra" : "no se muestra"],
           ] as [string, string][])
-        : ([["Tarifa", d.factura?.tarifa || "—"]] as [string, string][])),
+        : ([
+            ["Tarifa", d.factura?.tarifa || "—"],
+            ["Consumo anual", d.factura?.consumoAnualKwh ? `${numeroUy(d.factura.consumoAnualKwh)} kWh` : "—"],
+          ] as [string, string][])),
       ["Factura mensual", d.factura?.pagaMensualPesos ? pesos(d.factura.pagaMensualPesos) : "—"],
       ["Markup", `${(interpretarMarkup(d.cotizacion?.markupPorcentaje ?? 0) * 100).toFixed(1)}%`],
       ["Cotización del dólar", d.cotizacion?.cotizacionDolar ? `${numeroUy(d.cotizacion.cotizacionDolar)} pesos` : "—"],
@@ -346,7 +360,11 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
           .positive()
           .optional()
           .describe("Solo empresa: tensión del suministro en kV (0.23, 0.4, 6.4, 15, 22, 31.5…)"),
-        consumo_anual_kwh: z.number().min(0).optional().describe("Solo empresa: consumo de UTE en kWh por año"),
+        consumo_anual_kwh: z.number().min(0).optional()
+          .describe(
+            "Consumo de UTE en kWh por año (residencial o empresa). Con este dato se compara lo que genera " +
+              "el sistema con lo que consume el cliente. Es informativo: no hace falta para emitir.",
+          ),
         autoconsumo_porcentaje: z
           .number()
           .min(0)
@@ -544,7 +562,7 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
       const VARIANTE = elegirVariante(args.tipo, lead.tipoCliente);
       const esEmpresa = VARIANTE === ProposalVariante.EMPRESA;
       const avisoEmpresa =
-        !esEmpresa && (vinoAlgoDeEmpresa(args) || vinoAlgoDeSuministroEmpresa(args))
+        !esEmpresa && (vinoAlgoDeEmpresa(args) || vinoAlgoDeSuministroEmpresa({ ...args, consumo_anual_kwh: undefined }))
           ? "Ojo: los datos de empresa (razón social, RUT, contacto, régimen, tarifa de empresa, supuestos del ahorro) solo se usan en el cotizador de empresa; en esta propuesta residencial los ignoré."
           : null;
 
@@ -570,6 +588,7 @@ export function registerPropuestaTools(server: McpServer, user: McpUser) {
           ...(args.potencia_contratada_kw !== undefined && {
             potenciaContratadaKw: args.potencia_contratada_kw,
           }),
+          ...(args.consumo_anual_kwh !== undefined && { consumoAnualKwh: args.consumo_anual_kwh }),
         },
         techo: {
           ...actual.techo,

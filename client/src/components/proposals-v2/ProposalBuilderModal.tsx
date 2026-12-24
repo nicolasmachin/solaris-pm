@@ -181,8 +181,8 @@ export function ProposalBuilderModal({
       ) : (
         <div>
           {/* Sub-header sticky (dentro del modal) */}
-          <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-[var(--color-border)] bg-[var(--color-bg-app)]/95 px-6 py-2.5 backdrop-blur">
-            <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-[var(--color-text-primary)]">
+          <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b md:flex-nowrap border-[var(--color-border)] bg-[var(--color-bg-app)]/95 px-6 py-2.5 backdrop-blur">
+            <span className="flex min-w-0 items-center gap-2 text-sm font-semibold md:max-w-[14rem] md:shrink-0 text-[var(--color-text-primary)]">
               <span className="min-w-0 truncate">Propuesta · {lead.clientName}</span>
               {esEmpresa ? (
                 <span className="shrink-0 rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-indigo-300">
@@ -190,7 +190,7 @@ export function ProposalBuilderModal({
                 </span>
               ) : null}
             </span>
-            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3 md:flex-nowrap [&>button]:shrink-0 [&>button]:whitespace-nowrap">
               <AutosaveIndicator
                 status={autosave.status}
                 lastSavedAt={autosave.lastSavedAt}

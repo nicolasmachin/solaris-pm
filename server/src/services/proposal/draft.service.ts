@@ -9,6 +9,7 @@ import { prisma } from "../../lib/prisma.js";
 import { AppError, badRequest, notFound } from "../../utils/errors.js";
 import { buildCalcDebugRows, type CalcDebugRow } from "./calculator-labels.js";
 import { calculate, interpretarMarkup } from "./calculator.js";
+import { calcularBalanceEnergia, type BalanceEnergia } from "./balance-energia.js";
 import {
   describirInversores,
   listaInversoresDistintos,
@@ -244,6 +245,7 @@ export interface ResumenComercial {
   ahorroAnualUsd: number;
   porcentajeAhorro: number;
   pagaNuevoUtePesos: number;
+  balanceEnergia: BalanceEnergia | null;
   priAnios: number;
   cuota24m: number;
   cuota36m: number;
@@ -314,6 +316,7 @@ export async function computeDraftResumenComercial(
     ahorroAnualUsd: calc.ahorroAnualUsd,
     porcentajeAhorro: calc.porcentajeAhorro,
     pagaNuevoUtePesos: calc.pagaNuevoUtePesos,
+    balanceEnergia: calcularBalanceEnergia(parsed.data, calc.energiaAnualKwh),
     priAnios: calc.priAnios,
     cuota24m: calc.cuota24m,
     cuota36m: calc.cuota36m,

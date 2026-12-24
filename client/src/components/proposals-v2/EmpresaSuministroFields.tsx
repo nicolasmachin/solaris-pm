@@ -30,7 +30,7 @@ const REGIMEN_INFO: Record<RegimenConexion, { titulo: string; detalle: string }>
 type Cambio = (next: ProposalDraftData) => void;
 
 /** Número que puede quedar vacío: vacío = "usar el automático", y 0 es un valor. */
-function NumeroOpcional({
+export function NumeroOpcional({
   label,
   valor,
   onChange,
