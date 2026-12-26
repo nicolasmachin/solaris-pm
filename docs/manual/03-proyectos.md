@@ -499,6 +499,13 @@ apareciendo, con su plazo vencido en rojo.
 - Es solo de esta pantalla: el resto ya excluía archivados en el backend (panel
   de operaciones, cobros, agenda, conector MCP) o los ofrece a propósito en
   selectores (movimientos de Finanzas, eventos).
+- La banda UTE del Dashboard (`panelUte()`) deja los archivados fuera de los
+  trámites en curso, pero sus tiempos ya cumplidos siguen en los promedios de
+  respuesta de UTE.
+- Archivar, restaurar y eliminar invalidan **todas** las consultas guardadas en
+  el navegador (`archiveMutation` y `deleteMutation`): el estado lo miran el
+  Dashboard, las métricas y los cobros. Otra persona con la pantalla ya abierta
+  lo ve recién al volver a entrar o recargar.
 
 ---
 

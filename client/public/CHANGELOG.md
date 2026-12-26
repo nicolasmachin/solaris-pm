@@ -1,5 +1,14 @@
 # Novedades
 
+## v16.6
+
+### 26 de diciembre de 2026
+
+#### Arreglos
+
+- Al archivar, restaurar o eliminar un proyecto, el Dashboard y el resto de las pantallas se actualizan en el momento. Antes el proyecto archivado podía seguir en «Sin fecha de instalación» hasta recargar la página.
+- El cuadro de trámites UTE del Dashboard ya no cuenta los proyectos archivados.
+
 ## v16.5
 
 ### 24 de diciembre de 2026

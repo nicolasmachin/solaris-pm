@@ -323,9 +323,12 @@ export async function panelUte() {
   // aparte, y uno pendiente no puede desaparecer porque el otro ya habilitó.
   const processes = await prisma.uteProcess.findMany({
     where: { deletedAt: null, project: { deletedAt: null, importedFromCsv: false, excludedFromMetrics: false } },
-    include: { project: { select: { id: true, code: true, clientName: true, saleDate: true, createdAt: true } } },
+    include: { project: { select: { id: true, code: true, clientName: true, saleDate: true, createdAt: true, status: true } } },
   });
-  const activos = processes.filter((p) => p.finalizedAt == null && p.currentStatus !== UteStatus.CERRADO);
+  // Un proyecto archivado no espera nada: solo aporta su historia a los promedios (c).
+  const activos = processes.filter(
+    (p) => p.finalizedAt == null && p.currentStatus !== UteStatus.CERRADO && p.project.status !== ProjectStatus.ARCHIVED,
+  );
   const avg = (nums: number[]) => (nums.length ? Math.round((nums.reduce((s, n) => s + n, 0) / nums.length) * 10) / 10 : null);
 
   // (a) Sin habilitar, ordenado por días desde la venta (calendario).

@@ -319,7 +319,8 @@ export function Projects() {
     mutationFn: ({ id, archive }: { id: string; archive: boolean }) =>
       patchProject(id, { status: archive ? "ARCHIVED" : "ACTIVE" }),
     onSuccess: (_, { archive }) => {
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      // El estado del proyecto lo miran el Dashboard, las métricas y los cobros: se refresca todo.
+      queryClient.invalidateQueries();
       toast.success(archive ? "Proyecto archivado" : "Proyecto restaurado");
     },
     onError: () => {
@@ -330,8 +331,7 @@ export function Projects() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteProject(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
-      queryClient.invalidateQueries({ queryKey: ["metrics"] });
+      queryClient.invalidateQueries();
       toast.success("Proyecto eliminado");
       setProjectToDelete(null);
     },

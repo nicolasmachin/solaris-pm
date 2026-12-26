@@ -169,7 +169,7 @@ const RELEASE_16_4: Release = {
   ],
 };
 
-export const LATEST_RELEASE: Release = {
+const RELEASE_16_5: Release = {
   version: "16.5",
   date: "24 de diciembre de 2026",
   sections: [
@@ -193,6 +193,20 @@ export const LATEST_RELEASE: Release = {
       items: [
         "Desde el chat de Claude ya se puede pedir todo lo que tiene el cotizador, en residencial y en empresa: se suman los ítems adicionales, la fecha, el nombre del cliente en la propuesta y la cotización del dólar.",
         "Si administración fijó la cotización del dólar, el chat no la cambia y lo avisa.",
+      ],
+    },
+  ],
+};
+
+export const LATEST_RELEASE: Release = {
+  version: "16.6",
+  date: "26 de diciembre de 2026",
+  sections: [
+    {
+      title: "Arreglos",
+      items: [
+        "Al archivar, restaurar o eliminar un proyecto, el Dashboard y el resto de las pantallas se actualizan en el momento. Antes el proyecto archivado podía seguir en «Sin fecha de instalación» hasta recargar la página.",
+        "El cuadro de trámites UTE del Dashboard ya no cuenta los proyectos archivados.",
       ],
     },
   ],
@@ -1727,6 +1741,11 @@ export type OldRelease = {
 };
 
 export const OLDER_RELEASES: OldRelease[] = [
+  {
+    version: "16.5",
+    shortDate: "24 dic",
+    highlights: RELEASE_16_5.sections.map((sec) => sec.title),
+  },
   {
     version: "16.4",
     shortDate: "23 dic",
