@@ -1,6 +1,6 @@
 # Manual de trabajo de Tramitación UTE
 
-**Voltia · Uruguay** · Versión 0.9 · del 20/11/26 · *en armado*
+**Voltia · Uruguay** · Versión 0.10 · del 27/12/26 · *en armado*
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Tramitación UTE, juntos**. Sigue el mismo modelo que el Manual de trabajo de
@@ -215,7 +215,38 @@ Si falta alguno, la app no te deja y te dice cuáles son. Ahí tenés dos camino
 
 ## 10 · Lineamientos
 
-*Por escribir.*
+### Cómo se miden los tiempos del trámite
+
+Voltia PM reparte el trámite en tramos: cada uno va de un hito a otro y tiene un
+dueño. Así se ve cuánto depende de Voltia y cuánto de UTE.
+
+**Los tiempos de Voltia** son cuatro:
+
+1. Desde que la obra se marca como terminada en Voltia PM hasta que se manda la
+   solicitud.
+2. Desde que UTE aprueba el proyecto hasta que se mandan los documentos 1.
+3. Desde que UTE aprueba los documentos 1 hasta que se mandan los ensayos.
+4. Desde que UTE aprueba los ensayos hasta que se mandan los documentos finales.
+
+**Los tiempos de UTE** son cinco:
+
+1. Desde que se manda la consulta hasta que UTE la aprueba. La apertura del caso
+   queda adentro: sigue siendo tiempo de UTE.
+2. Desde que se manda la solicitud hasta que UTE aprueba el proyecto.
+3. Desde que se mandan los documentos 1 hasta que UTE los aprueba.
+4. Desde que se mandan los ensayos hasta que UTE los aprueba.
+5. Desde que se mandan los documentos finales hasta que UTE habilita la planta.
+
+Lo que pasa entre la consulta aprobada y la obra terminada **no es de nadie**: es
+la agenda de la obra, que se mide en su propia etapa. Un trámite con la obra
+agendada para dentro de un mes no cuenta como demora de Tramitación.
+
+Para que los tiempos digan la verdad, **cada hito se marca el día que pasó**. Si
+la obra se marca como terminada después de mandar la solicitud, el primer tiempo
+de Voltia da cero y no refleja nada.
+
+Cuando UTE pide correcciones a la solicitud, hoy el tiempo sigue contando para
+UTE. Cómo se mide ese caso está pendiente de definir.
 
 ## 11 · Las herramientas y cómo se usan
 
@@ -230,7 +261,15 @@ sube Tramitación lo puede borrar; lo de otras áreas, no.
 La **nota** que ya tenía cada trámite sigue estando, pero es una sola nota que
 se reescribe: lo que tiene que quedar con fecha y autor va como comentario.
 
-*Por escribir: Trámites UTE, el trámite dentro de la ficha, los documentos UTE.*
+**Los tiempos en Trámites UTE.** Cada trámite muestra sus días de Voltia, sus
+días de UTE y la suma de los dos. Al abrirlo, el detalle dice quién lo tiene en
+ese momento (Voltia, UTE o esperando que se termine la obra) y los días de cada
+tramo. Un tramo «en curso» todavía no se cerró y cuenta hasta hoy. Los promedios
+de todos los trámites están en **Métricas**: arriba de la lista hay un enlace.
+En el **Dashboard** se ve el resumen: quién tiene cada trámite sin habilitar y el
+promedio de cada tramo.
+
+*Por escribir: el trámite dentro de la ficha, los documentos UTE.*
 
 ---
 
@@ -238,6 +277,7 @@ se reescribe: lo que tiene que quedar con fecha y autor va como comentario.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 0.10 | 27 de diciembre de 2026 | Se explica cómo se miden los tiempos del trámite: cuatro tiempos de Voltia, el primero desde la obra terminada, y cinco de UTE. La espera de la obra no cuenta para nadie. Dónde se ven en Trámites UTE, Métricas y el Dashboard. |
 | 0.9 | 20 de noviembre de 2026 | Los trámites con UTE Comercial se pueden pedir desde la sección Comercial con el botón «Pedir trámite a UTE», para un proyecto o para un cliente sin proyecto (un contacto, que se puede dar de alta en el momento). La lista se divide en «Con proyecto» y «Sin proyecto», y desde cada trámite se bajan el formulario enviado y la factura de UTE. Cada trámite suma la fecha en que se mandó el DAR, entre la del pedido y la de resolución. |
 | 0.8 | 18 de noviembre de 2026 | Se agrega el capítulo de los trámites con UTE Comercial (aumentos de potencia, servicios nuevos, provisorios): qué son, sus estados y cómo se siguen en la sección Comercial de Trámites UTE. |
 | 0.7 | 12 de octubre de 2026 | En el detalle de cada trámite se agrega el bloque Comentarios y archivos: Tramitación comenta y sube los papeles desde el trámite, sin ir a la pantalla del proyecto, y todo aparece en la ficha del cliente. |

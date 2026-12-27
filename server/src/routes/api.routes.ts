@@ -163,7 +163,13 @@ import {
   SENT_APPROVED_PAIRS,
   UTE_ACTION_KEYS,
   UTE_PROCESS_INCLUDE,
-  calculateTimes,
+  calcularTiemposUte,
+  obraTerminadaDe,
+  promediosPorTramo,
+  OBRA_STAGE_SELECT,
+  type UteTiempos,
+  UTE_TRAMOS,
+  UTE_TRAMO_CIERRE,
   deriveStage,
   hitosFaltantes,
   serializeUteProcess,
@@ -4789,9 +4795,8 @@ export async function registerApiRoutes(app: FastifyInstance) {
     return procesoPorEtapa();
   });
 
-  // Banda UTE del panel (Fase 1b): (a) sin habilitar por demora desde la venta,
-  // (b) reparto de espera nosotros vs UTE + promedios, (c) promedio de respuesta
-  // de UTE por sub-etapa. Reutiliza calculateTimes / waitingParty (motor UTE).
+  // Banda UTE del panel: (a) sin habilitar por demora desde la venta, (b) cuántos
+  // esperan a Voltia, a UTE o a la obra, (c) promedio de cada tramo (calcularTiemposUte).
   app.get("/ops/ute-panel", { preHandler: opsGuard }, async () => {
     return panelUte();
   });
@@ -10442,46 +10447,29 @@ export async function registerApiRoutes(app: FastifyInstance) {
       where: { deletedAt: null, project: { deletedAt: null, excludedFromMetrics: false } },
       include: {
         project: {
-          select: { id: true, code: true, clientName: true, createdAt: true },
+          select: { id: true, code: true, clientName: true, createdAt: true, status: true, stages: OBRA_STAGE_SELECT },
         },
       },
     });
 
+    // Tiempos por tramo: el mismo cálculo del Dashboard y de Trámites UTE.
     const serialized = processes.map((p) => ({
       id: p.id,
-      projectId: p.projectId,
       project: p.project,
       currentStage: p.currentStage,
       currentStatus: p.currentStatus,
-      ...calculateTimes(p, now),
       finalizedAt: p.finalizedAt,
-      consultaSentAt: p.consultaSentAt,
-      // Timing por etapa (days between pairs, si ambas fechas existen)
-      stagePairs: {
-        consulta:
-          p.consultaSentAt && p.consultaApprovedAt
-            ? diffInDays(p.consultaSentAt, p.consultaApprovedAt)
-            : null,
-        solicitud:
-          p.solicitudSentAt && p.proyectoApprovedAt
-            ? diffInDays(p.solicitudSentAt, p.proyectoApprovedAt)
-            : null,
-        docs1:
-          p.docs1SentAt && p.docs1ApprovedAt ? diffInDays(p.docs1SentAt, p.docs1ApprovedAt) : null,
-        ensayos:
-          p.ensayosSentAt && p.ensayosApprovedAt
-            ? diffInDays(p.ensayosSentAt, p.ensayosApprovedAt)
-            : null,
-        finalizacion:
-          p.docs2SentAt && p.finalizedAt ? diffInDays(p.docs2SentAt, p.finalizedAt) : null,
-      },
+      tiempos: calcularTiemposUte(p, obraTerminadaDe(p.project.stages), now),
       createdProjectToConsultaDays:
         p.consultaSentAt && p.project.createdAt
           ? diffInDays(p.project.createdAt, p.consultaSentAt)
           : null,
     }));
 
-    const active = serialized.filter((p) => p.currentStatus !== UteStatus.CERRADO);
+    // Activos: en curso y de proyectos no archivados (un archivado no espera nada).
+    const active = serialized.filter(
+      (p) => p.currentStatus !== UteStatus.CERRADO && p.finalizedAt == null && p.project.status !== ProjectStatus.ARCHIVED,
+    );
     const finalizedThisYear = serialized.filter(
       (p) => p.finalizedAt && p.finalizedAt >= yearStart,
     );
@@ -10491,56 +10479,30 @@ export async function registerApiRoutes(app: FastifyInstance) {
       return Math.round(nums.reduce((s, n) => s + n, 0) / nums.length);
     }
 
-    const avgTotal = avg(finalizedThisYear.map((p) => p.totalDays));
-    const avgOur = avg(finalizedThisYear.map((p) => p.ourTimeDays));
-    const avgUte = avg(finalizedThisYear.map((p) => p.uteTimeDays));
+    const avgTotal = avg(finalizedThisYear.map((p) => p.tiempos.totalDias));
+    const avgOur = avg(finalizedThisYear.map((p) => p.tiempos.voltiaDias));
+    const avgUte = avg(finalizedThisYear.map((p) => p.tiempos.uteDias));
 
-    const stageLabels: Record<keyof typeof serialized[0]["stagePairs"], string> = {
-      consulta: "Consulta (enviada → aprobada)",
-      solicitud: "Solicitud (enviada → proyecto aprobado)",
-      docs1: "Docs 1 (enviados → aprobados)",
-      ensayos: "Ensayos (enviados → aprobados)",
-      finalizacion: "Finalización (docs 2 → finalizado)",
-    };
+    // Cada tramo por separado, sobre todos los trámites que ya lo cerraron.
+    const byStage = promediosPorTramo(serialized.map((p) => p.tiempos));
 
-    const byStage = (Object.keys(stageLabels) as Array<keyof typeof stageLabels>).map((key) => {
-      const values = serialized
-        .map((p) => p.stagePairs[key])
-        .filter((v): v is number => v !== null && v >= 0);
-      return {
-        key,
-        label: stageLabels[key],
-        avg: avg(values),
-        min: values.length > 0 ? Math.min(...values) : null,
-        max: values.length > 0 ? Math.max(...values) : null,
-        count: values.length,
-      };
-    });
-
-    const totalOurAccum = serialized.reduce((s, p) => s + p.ourTimeDays, 0);
-    const totalUteAccum = serialized.reduce((s, p) => s + p.uteTimeDays, 0);
+    const totalOurAccum = serialized.reduce((s, p) => s + p.tiempos.voltiaDias, 0);
+    const totalUteAccum = serialized.reduce((s, p) => s + p.tiempos.uteDias, 0);
     const grand = totalOurAccum + totalUteAccum;
 
-    const topOurDelay = [...active]
-      .sort((a, b) => b.ourTimeDays - a.ourTimeDays)
-      .slice(0, 5)
-      .map((p) => ({
-        id: p.id,
-        projectCode: p.project.code,
-        clientName: p.project.clientName,
-        days: p.ourTimeDays,
-        currentStage: p.currentStage,
-      }));
-    const topUteDelay = [...active]
-      .sort((a, b) => b.uteTimeDays - a.uteTimeDays)
-      .slice(0, 5)
-      .map((p) => ({
-        id: p.id,
-        projectCode: p.project.code,
-        clientName: p.project.clientName,
-        days: p.uteTimeDays,
-        currentStage: p.currentStage,
-      }));
+    const top = (pick: (t: UteTiempos) => number) =>
+      [...active]
+        .sort((a, b) => pick(b.tiempos) - pick(a.tiempos))
+        .slice(0, 5)
+        .map((p) => ({
+          id: p.id,
+          projectCode: p.project.code,
+          clientName: p.project.clientName,
+          days: pick(p.tiempos),
+          currentStage: p.currentStage,
+        }));
+    const topOurDelay = top((t) => t.voltiaDias);
+    const topUteDelay = top((t) => t.uteDias);
 
     const timeToStartValues = serialized
       .map((p) => p.createdProjectToConsultaDays)
@@ -10572,19 +10534,15 @@ export async function registerApiRoutes(app: FastifyInstance) {
 
   // ─── UTE quarterly-evolution: evolución trimestral con tendencias ────────
   //
-  // Dos modelos conviven en este endpoint:
+  // Dos modelos conviven en este endpoint, los dos sobre los tramos de
+  // calcularTiemposUte (4 de Voltia, 5 de UTE; la espera de la obra no cuenta):
   //
   // 1) Tarjetas grandes (Tiempo Total / Voltia / UTE): SOLO trámites
-  //    finalizados. Por trámite se calcula:
-  //      - tiempoTotal  = suma de todas sus etapas cerradas
-  //      - tiempoVoltia = suma de sus etapas VOLTIA (envíos)
-  //      - tiempoUte    = suma de sus etapas UTE (aprobaciones, caso, fin)
-  //    Cada trámite se asigna al Q de su `finalizedAt` y aporta UN valor a
-  //    cada estadística (promedio/mediana/min/max).
+  //    finalizados. Cada trámite se asigna al Q de su `finalizedAt` y aporta UN
+  //    valor a cada estadística (promedio/mediana/min/max).
   //
-  // 2) Mini cards "por etapa": cada etapa cerrada (intervalo entre dos
-  //    acciones consecutivas) se asigna al Q de la acción de cierre. Una
-  //    etapa contribuye independientemente del estado del trámite.
+  // 2) Mini cards "por tramo": cada tramo cerrado se asigna al Q del hito que
+  //    lo cierra, independientemente del estado del trámite.
   //
   // Q se incluye si tiene datos en cualquiera de los dos modelos.
   //
@@ -10612,6 +10570,7 @@ export async function registerApiRoutes(app: FastifyInstance) {
       // Por trámite: con varios suministros, cada cuenta UTE es un trámite real
       // con sus propios tiempos.
       where: { deletedAt: null, project: { deletedAt: null, excludedFromMetrics: false } },
+      include: { project: { select: { stages: OBRA_STAGE_SELECT } } },
     });
 
     function median(nums: number[]): number | null {
@@ -10635,66 +10594,15 @@ export async function registerApiRoutes(app: FastifyInstance) {
       };
     }
 
-    type Responsible = "VOLTIA" | "UTE";
-
-    // Cada acción que CIERRA una etapa, con su label y responsable.
-    // `consultaSentAt` no figura: nunca cierra una etapa (es la primera
-    // acción del trámite).
-    const STAGE_META: Record<string, { label: string; responsible: Responsible }> = {
-      caseOpenedAt:        { label: "Caso abierto",        responsible: "UTE" },
-      consultaApprovedAt:  { label: "Consulta aprobada",   responsible: "UTE" },
-      solicitudSentAt:     { label: "Solicitud enviada",   responsible: "VOLTIA" },
-      proyectoApprovedAt:  { label: "Proyecto aprobado",   responsible: "UTE" },
-      docs1SentAt:         { label: "Docs 1 enviados",     responsible: "VOLTIA" },
-      docs1ApprovedAt:     { label: "Docs 1 aprobados",    responsible: "UTE" },
-      ensayosSentAt:       { label: "Ensayos enviados",    responsible: "VOLTIA" },
-      ensayosApprovedAt:   { label: "Ensayos aprobados",   responsible: "UTE" },
-      docs2SentAt:         { label: "Docs 2 enviados",     responsible: "VOLTIA" },
-      finalizedAt:         { label: "Finalizado",          responsible: "UTE" },
-    };
-    const STAGE_ORDER = Object.keys(STAGE_META);
-
-    const ALL_ACTIONS: UteActionKey[] = [
-      "consultaSentAt", "caseOpenedAt", "consultaApprovedAt",
-      "solicitudSentAt", "proyectoApprovedAt",
-      "docs1SentAt", "docs1ApprovedAt",
-      "ensayosSentAt", "ensayosApprovedAt",
-      "docs2SentAt", "finalizedAt",
-    ];
-
+    // Tramos de calcularTiemposUte (los mismos de Métricas y del Dashboard).
+    // Cada tramo cerrado se asigna al trimestre de la fecha del hito que lo cierra.
     type ClosedStage = {
       stageKey: string;
-      responsible: Responsible;
+      responsible: "VOLTIA" | "UTE";
       duracion: number;
       fechaCierre: Date;
     };
-
     const allClosed: ClosedStage[] = [];
-    for (const p of processes) {
-      const actions = ALL_ACTIONS
-        .map((k) => ({ key: k, date: p[k] as Date | null }))
-        .filter((a): a is { key: UteActionKey; date: Date } => a.date != null)
-        .sort((a, b) => a.date.getTime() - b.date.getTime());
-
-      for (let i = 1; i < actions.length; i++) {
-        const prev = actions[i - 1];
-        const curr = actions[i];
-        const meta = STAGE_META[curr.key];
-        if (!meta) continue;
-        const duracion = Math.max(
-          0,
-          Math.round((curr.date.getTime() - prev.date.getTime()) / 86_400_000),
-        );
-        allClosed.push({
-          stageKey: curr.key,
-          responsible: meta.responsible,
-          duracion,
-          fechaCierre: curr.date,
-        });
-      }
-    }
-
-    // Por cada trámite finalizado, sumar sus etapas Voltia/UTE/Total.
     type FinalizedTotals = {
       processId: string;
       finalizedAt: Date;
@@ -10704,30 +10612,21 @@ export async function registerApiRoutes(app: FastifyInstance) {
     };
     const finalizedTotals: FinalizedTotals[] = [];
     for (const p of processes) {
-      if (!p.finalizedAt) continue;
-      const acts = ALL_ACTIONS
-        .map((k) => ({ key: k, date: p[k] as Date | null }))
-        .filter((a): a is { key: UteActionKey; date: Date } => a.date != null)
-        .sort((a, b) => a.date.getTime() - b.date.getTime());
-      let voltia = 0;
-      let ute = 0;
-      for (let i = 1; i < acts.length; i++) {
-        const meta = STAGE_META[acts[i].key];
-        if (!meta) continue;
-        const dur = Math.max(
-          0,
-          Math.round((acts[i].date.getTime() - acts[i - 1].date.getTime()) / 86_400_000),
-        );
-        if (meta.responsible === "VOLTIA") voltia += dur;
-        else ute += dur;
+      const t = calcularTiemposUte(p, obraTerminadaDe(p.project.stages), now);
+      for (const tr of t.tramos) {
+        const cierre = p[UTE_TRAMO_CIERRE[tr.key]];
+        if (tr.enCurso || tr.dias == null || !cierre) continue;
+        allClosed.push({ stageKey: tr.key, responsible: tr.dueno, duracion: tr.dias, fechaCierre: cierre });
       }
-      finalizedTotals.push({
-        processId: p.id,
-        finalizedAt: p.finalizedAt,
-        tiempoVoltia: voltia,
-        tiempoUte: ute,
-        tiempoTotal: voltia + ute,
-      });
+      if (p.finalizedAt) {
+        finalizedTotals.push({
+          processId: p.id,
+          finalizedAt: p.finalizedAt,
+          tiempoVoltia: t.voltiaDias,
+          tiempoUte: t.uteDias,
+          tiempoTotal: t.totalDias,
+        });
+      }
     }
 
     const builtQuarters = allQuarters.map((quarter) => {
@@ -10743,13 +10642,12 @@ export async function registerApiRoutes(app: FastifyInstance) {
       const stagesInQ = allClosed.filter(
         (s) => s.fechaCierre >= quarter.start && s.fechaCierre < quarter.end,
       );
-      const porEtapa = STAGE_ORDER.map((key) => {
-        const meta = STAGE_META[key];
-        const durs = stagesInQ.filter((s) => s.stageKey === key).map((s) => s.duracion);
+      const porEtapa = UTE_TRAMOS.map((tr) => {
+        const durs = stagesInQ.filter((s) => s.stageKey === tr.key).map((s) => s.duracion);
         return {
-          stageName: key,
-          stageLabel: meta.label,
-          responsible: meta.responsible,
+          stageName: tr.key,
+          stageLabel: tr.label,
+          responsible: tr.dueno,
           promedio: avg(durs),
           mediana: median(durs),
           count: durs.length,

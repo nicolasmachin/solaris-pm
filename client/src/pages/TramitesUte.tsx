@@ -149,6 +149,7 @@ function loadViewMode(): ViewMode {
 
 export function TramitesUte() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [filters, setFilters] = useState<PersistedFilters>(loadFilters);
   const [view, setView] = useState<ViewMode>(loadViewMode);
   const [selectedId, setSelectedId] = useState<string | null>(
@@ -239,6 +240,15 @@ export function TramitesUte() {
               ? `${comercialesAbiertos} trámite${comercialesAbiertos === 1 ? "" : "s"} comercial${comercialesAbiertos === 1 ? "" : "es"} abierto${comercialesAbiertos === 1 ? "" : "s"}`
               : `${activeCount} trámites activos · ${finalizedCount} finalizados`}
           </p>
+          {seccion === "habilitacion" && (
+            <button
+              type="button"
+              onClick={() => navigate("/metrics")}
+              className="mt-1 text-xs text-[var(--color-accent)] hover:underline"
+            >
+              Ver los promedios de Voltia y de UTE en Métricas →
+            </button>
+          )}
         </div>
         {seccion === "habilitacion" && (
         <div className="flex items-center gap-2">
@@ -490,9 +500,9 @@ function UteTable({
                 <div>{c.lines[1] || " "}</div>
               </th>
             ))}
-            <th className="px-3 py-2 text-right font-mono" title="Duración total">Dur.</th>
-            <th className="px-3 py-2 text-right font-mono" title="Tiempo del lado nuestro">T.nos</th>
-            <th className="px-3 py-2 text-right font-mono" title="Tiempo del lado UTE">T.UTE</th>
+            <th className="px-3 py-2 text-right font-mono" title="Días de Voltia + días de UTE (la espera de la obra no cuenta)">Dur.</th>
+            <th className="px-3 py-2 text-right font-mono" title="Días de Voltia: desde la obra terminada hasta mandar la solicitud, y lo que tarda en mandar cada tanda después de cada aprobación">T.Voltia</th>
+            <th className="px-3 py-2 text-right font-mono" title="Días de UTE: de cada envío hasta su aprobación">T.UTE</th>
             <th className="px-3 py-2 text-left font-mono">Notas</th>
           </tr>
         </thead>

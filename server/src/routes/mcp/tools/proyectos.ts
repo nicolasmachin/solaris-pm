@@ -27,6 +27,7 @@ import { getSlaMap } from "../../../services/stage-sla.service.js";
 import { vencimientoEtapaActual } from "../../../services/ops-panel.service.js";
 import { getStageLabel } from "../../../services/pipeline-definitions.js";
 import { serializeUteProcess, UTE_PROCESS_INCLUDE } from "../../../services/uteProcess.service.js";
+
 import { requirePermission, type McpUser } from "../context.js";
 import { buildDownloadUrl } from "../descargas.routes.js";
 import { campos, ETAPA_LABEL, fechaCorta, fechaLarga, texto, usd, gps } from "../format.js";
@@ -41,6 +42,8 @@ import {
   mismoCliente,
   normalizarNombre,
 } from "./alta-proyecto.logic.js";
+
+const EN_MANOS_DE: Record<string, string> = { VOLTIA: "Voltia", UTE: "UTE", OBRA: "esperando que se termine la obra" };
 
 function auditMeta(tool: string) {
   return { source: "mcp", tool };
@@ -537,9 +540,9 @@ export function registerProyectosTools(server: McpServer, user: McpUser) {
             ["Etapa", ute.currentStage],
             ["Estado", ute.currentStatus],
             ["Expediente", ute.caseNumber],
-            ["Días totales", ute.totalDays],
-            ["De los cuales nuestros", ute.ourTimeDays],
-            ["Esperando a UTE", ute.uteTimeDays],
+            ["Días de Voltia", ute.ourTimeDays],
+            ["Días de UTE", ute.uteTimeDays],
+            ["Ahora lo tiene", ute.enManosDe ? EN_MANOS_DE[ute.enManosDe] : null],
           ])
         : null;
 
@@ -645,8 +648,9 @@ export function registerProyectosTools(server: McpServer, user: McpUser) {
       title: "Trámite de habilitación UTE",
       description:
         "Estado del trámite ante UTE de un proyecto: en qué etapa está, los hitos con " +
-        "sus fechas, y cuántos días son responsabilidad nuestra y cuántos estamos " +
-        "esperando a UTE.",
+        "sus fechas, y los días de cada tramo: 4 de Voltia (desde la obra terminada hasta " +
+        "mandar la solicitud, y lo que tarda en mandar cada tanda después de cada aprobación) " +
+        "y 5 de UTE (cada envío hasta su aprobación). La espera de la obra no cuenta para nadie.",
       inputSchema: { project_id: z.string().min(1) },
       annotations: { readOnlyHint: true },
     },
@@ -685,10 +689,16 @@ export function registerProyectosTools(server: McpServer, user: McpUser) {
         ["Finalizado", u.finalizedAt],
       ]);
 
+      const tramo = (dueno: string) =>
+        u.tramos
+          .filter((t) => t.dueno === dueno)
+          .map((t) => `- ${t.label}: ${t.dias == null ? "—" : `${t.dias} días${t.enCurso ? " (en curso)" : ""}`}`)
+          .join("\n");
       const tiempos = campos([
-        ["Días totales", u.totalDays],
-        ["Nuestros", u.ourTimeDays],
-        ["Esperando a UTE", u.uteTimeDays],
+        ["Días de Voltia", u.ourTimeDays],
+        ["Días de UTE", u.uteTimeDays],
+        ["Total (sin la espera de la obra)", u.totalDays],
+        ["Ahora lo tiene", u.enManosDe ? EN_MANOS_DE[u.enManosDe] : null],
       ]);
 
       return texto(
@@ -696,6 +706,8 @@ export function registerProyectosTools(server: McpServer, user: McpUser) {
         estado,
         `HITOS\n${hitos}`,
         `TIEMPOS\n${tiempos}`,
+        `TRAMOS DE VOLTIA\n${tramo("VOLTIA")}`,
+        `TRAMOS DE UTE\n${tramo("UTE")}`,
       );
     },
   );

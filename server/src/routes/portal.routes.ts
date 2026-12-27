@@ -17,7 +17,6 @@ import {
 } from "../services/tickets/tickets.service.js";
 import { responderEncuesta, serializeSurvey } from "../services/encuestas/encuestas.service.js";
 import { PREGUNTAS_POR_TIPO } from "../services/encuestas/preguntas.js";
-import { calculateTimes } from "../services/uteProcess.service.js";
 import { badRequest, forbidden, notFound, unauthorized } from "../utils/errors.js";
 import { registerPortalVideosRoutes } from "./portal-videos.routes.js";
 import { serializeDate } from "../utils/serialization.js";
@@ -579,7 +578,6 @@ export async function registerPortalRoutes(app: FastifyInstance) {
       const principal = project.uteProcesses.find((u) => u.suministro === SUMINISTRO_PRINCIPAL) ?? null;
       const ute = principal ? vistaDelProyecto(principal, project.uteProcesses) : null;
       const timeline = buildUteTimeline(ute);
-      const times = ute ? calculateTimes(ute, new Date()) : null;
 
       return {
         projectId: project.id,
@@ -594,9 +592,6 @@ export async function registerPortalRoutes(app: FastifyInstance) {
               currentStage: ute.currentStage,
               currentStatus: ute.currentStatus,
               finalizedAt: serializeDate(ute.finalizedAt),
-              totalDays: times?.totalDays ?? 0,
-              ourTimeDays: times?.ourTimeDays ?? 0,
-              uteTimeDays: times?.uteTimeDays ?? 0,
             }
           : null,
         timeline,

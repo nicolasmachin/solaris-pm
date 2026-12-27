@@ -67,12 +67,28 @@ export type UteProcess = {
   docs2SentAt: string | null;
   finalizedAt: string | null;
   lastActionAt: string | null;
+  /** Voltia + UTE: la espera de la obra no cuenta. */
   totalDays: number;
   ourTimeDays: number;
   uteTimeDays: number;
+  tramos: UteTramo[];
+  enManosDe: UteEnManosDe | null;
   createdAt: string;
   updatedAt: string;
   createdById: string | null;
+};
+
+export type UteDueno = "VOLTIA" | "UTE";
+/** Quién tiene el trámite ahora. OBRA = esperando que se termine la obra. */
+export type UteEnManosDe = UteDueno | "OBRA";
+
+export type UteTramo = {
+  key: string;
+  dueno: UteDueno;
+  label: string;
+  /** null = no empezó o le falta una fecha. */
+  dias: number | null;
+  enCurso: boolean;
 };
 
 export type UteSortBy =
@@ -236,8 +252,10 @@ export type UteMetrics = {
     avgUteDays: number | null;
     avgTimeToStartDays: number | null;
   };
+  /** Los 4 tramos de Voltia y los 5 de UTE, cada uno con su promedio. */
   byStage: Array<{
-    key: "consulta" | "solicitud" | "docs1" | "ensayos" | "finalizacion";
+    key: string;
+    dueno: UteDueno;
     label: string;
     avg: number | null;
     min: number | null;

@@ -1,12 +1,87 @@
 # 07 · Habilitación UTE
 
 > **Capítulo parcial.** Están documentadas la **solicitud de suministro individual
-> / aumento de potencia contratada**, los **trámites con UTE Comercial** y los
-> **proyectos con varios suministros**
+> / aumento de potencia contratada**, los **trámites con UTE Comercial**, los
+> **proyectos con varios suministros** y **cómo se miden los tiempos del trámite**
 > (consulta, papeles y trámites por suministro). El resto del módulo (proceso de
 > habilitación, subetapas dinámicas, formularios PDF, documentos firmados)
 > sigue pendiente de escribir: la funcionalidad existe y está en producción,
 > lo que falta es la documentación.
+
+---
+
+# Tiempos del trámite: tramos de Voltia y de UTE
+
+## Para qué existe
+
+Medir cuánto del trámite depende de Voltia y cuánto de UTE. Hasta el 27-dic-2026
+el tiempo de Voltia se contaba desde la consulta aprobada hasta mandar la
+solicitud, y ese lapso es casi todo agenda de obra (la solicitud no sale sin la
+obra hecha): un trámite con la obra agendada para dentro de un mes aparecía como
+demora de Voltia.
+
+## Cómo funciona
+
+Un solo cálculo, `calcularTiemposUte()` en `uteProcess.service.ts`, para todas las
+pantallas: `serializeUteProcess()` (Trámites UTE, su detalle, el conector),
+`panelUte()` (banda UTE del Dashboard y `panel_ute` del conector), `GET
+/metrics/ute` y `GET /metrics/ute/quarterly-evolution` (Métricas).
+
+Nueve tramos, cada uno de un hito a otro (`TRAMOS` / `UTE_TRAMOS`):
+
+| Dueño | Tramo | Desde → hasta |
+|---|---|---|
+| Voltia | `obraSolicitud` | obra terminada → `solicitudSentAt` |
+| Voltia | `proyectoDocs1` | `proyectoApprovedAt` → `docs1SentAt` |
+| Voltia | `docs1Ensayos` | `docs1ApprovedAt` → `ensayosSentAt` |
+| Voltia | `ensayosDocs2` | `ensayosApprovedAt` → `docs2SentAt` |
+| UTE | `consulta` | `consultaSentAt` → `consultaApprovedAt` (el caso abierto queda adentro) |
+| UTE | `solicitud` | `solicitudSentAt` → `proyectoApprovedAt` |
+| UTE | `docs1` | `docs1SentAt` → `docs1ApprovedAt` |
+| UTE | `ensayos` | `ensayosSentAt` → `ensayosApprovedAt` |
+| UTE | `habilitacion` | `docs2SentAt` → `finalizedAt` (no hay hito "documentos 2 aprobados") |
+
+- **Obra terminada** = `actualEndDate` de la etapa `EJECUCION_OBRA` del proyecto si
+  está `COMPLETED` (`obraTerminadaDe()`; los selects suman `OBRA_STAGE_SELECT`).
+- El tramo 1 de Voltia arranca en la **más tardía** entre la obra terminada y la
+  consulta aprobada: sin consulta aprobada la solicitud no se puede mandar. Si no
+  hay consulta aprobada cargada pero la solicitud ya salió (trámites viejos), se
+  toma la obra sola.
+- Un tramo con inicio y sin fin **cuenta hasta hoy** (`enCurso`) solo si es el
+  último movimiento del trámite. Si hay hitos cargados después, falta una fecha y
+  el tramo queda en `null`: no se inventa.
+- `voltiaDias` y `uteDias` suman los tramos con dato; `totalDias` = los dos. La
+  espera entre la consulta aprobada y la obra terminada **no es de nadie** y no se
+  muestra: la obra se mide en su etapa del pipeline.
+- `enManosDe`: dueño del tramo en curso, u `OBRA` si la consulta está aprobada,
+  la obra no terminó y la solicitud no salió.
+- Los promedios por tramo (`promediosPorTramo()`) usan solo los tramos cerrados.
+
+Dónde se ve: **Métricas** tiene el detalle (los 9 tramos por separado y sumados);
+el **Dashboard**, el resumen (quién tiene cada trámite y el promedio por tramo);
+**Trámites UTE**, los días de cada trámite y, en su detalle, sus tramos, con un
+enlace a Métricas. El **portal del cliente** muestra solo las fechas de los
+hitos: desde el 27-dic-2026 el servidor ya no le manda los días.
+
+## Permisos
+
+Sin cambios: Métricas y Trámites UTE con `TRAMITES_UTE:VIEW`; la banda del
+Dashboard con el guard de operaciones.
+
+## Reglas y decisiones
+
+- Cuando UTE pide correcciones a la solicitud, el tiempo sigue contando para UTE
+  aunque la pelota la tenga Voltia. Queda para más adelante; la idea de Gerencia
+  es borrar la fecha de envío hasta reenviar la solicitud corregida.
+
+## Casos borde
+
+- **Obra marcada como terminada después de mandar la solicitud** (pasa: se cierra
+  la etapa tarde). El tramo 1 de Voltia da 0. En producción, al 27-dic-2026, eran
+  9 de 63 trámites con solicitud.
+- **Obra antes de la consulta aprobada**: el tramo 1 arranca en la aprobación.
+- Trámite sin la etapa de obra cerrada: el tramo 1 queda sin dato, y si la
+  solicitud no salió el trámite figura como esperando la obra.
 
 ---
 

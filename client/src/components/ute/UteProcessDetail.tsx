@@ -129,7 +129,7 @@ export function UteProcessDetail({ process }: { process: UteProcess }) {
   const completedPct =
     process.totalDays > 0 ? Math.round((process.ourTimeDays / process.totalDays) * 100) : 0;
   const utePct = process.totalDays > 0 ? 100 - completedPct : 0;
-  const invariantOk = process.totalDays === process.ourTimeDays + process.uteTimeDays;
+  const EN_MANOS_DE = { VOLTIA: "Voltia", UTE: "UTE", OBRA: "Esperando que se termine la obra" } as const;
 
   return (
     <div>
@@ -335,7 +335,7 @@ export function UteProcessDetail({ process }: { process: UteProcess }) {
               {process.ourTimeDays}
             </div>
             <div className="text-[10px] uppercase tracking-widest text-[var(--color-text-muted)]">
-              Nuestro ({completedPct}%)
+              Voltia ({completedPct}%)
             </div>
           </div>
           <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-card)] p-3">
@@ -347,8 +347,33 @@ export function UteProcessDetail({ process }: { process: UteProcess }) {
             </div>
           </div>
         </div>
+        {process.enManosDe && (
+          <p className="mt-2 text-[11px] text-[var(--color-text-secondary)]">
+            Ahora lo tiene: <strong>{EN_MANOS_DE[process.enManosDe]}</strong>
+          </p>
+        )}
+        {(["VOLTIA", "UTE"] as const).map((dueno) => (
+          <div key={dueno} className="mt-3">
+            <p className="mb-1 text-[10px] uppercase tracking-widest text-[var(--color-text-muted)]">
+              Tramos de {dueno === "VOLTIA" ? "Voltia" : "UTE"}
+            </p>
+            {process.tramos
+              .filter((t) => t.dueno === dueno)
+              .map((t) => (
+                <div key={t.key} className="flex justify-between gap-3 py-0.5 text-[12px]">
+                  <span className="text-[var(--color-text-secondary)]">{t.label}</span>
+                  <span
+                    className="shrink-0 font-mono"
+                    style={{ color: t.dias == null ? "var(--color-text-muted)" : dueno === "VOLTIA" ? "#f87171" : "#60a5fa" }}
+                  >
+                    {t.dias == null ? "—" : `${t.dias} d${t.enCurso ? " · en curso" : ""}`}
+                  </span>
+                </div>
+              ))}
+          </div>
+        ))}
         <p className="mt-2 text-[11px] text-[var(--color-text-muted)]">
-          {invariantOk ? "✓" : "⚠"} Verificación: nuestro + UTE = total
+          La espera entre la consulta aprobada y la obra terminada no cuenta para nadie: es la agenda de la obra.
         </p>
       </div>
 

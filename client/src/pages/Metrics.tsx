@@ -549,10 +549,16 @@ export function Metrics() {
                 <UteKpi label="Trámites activos" value={uteQ.data.kpis.activeCount} />
                 <UteKpi label="Finalizados este año" value={uteQ.data.kpis.finalizedThisYearCount} />
                 <UteKpi label="Duración prom. (días)" value={uteQ.data.kpis.avgTotalDays} />
-                <UteKpi label="Prom. nuestro (días)" value={uteQ.data.kpis.avgOurDays} accent="#f87171" />
+                <UteKpi label="Prom. Voltia (días)" value={uteQ.data.kpis.avgOurDays} accent="#f87171" />
                 <UteKpi label="Prom. UTE (días)" value={uteQ.data.kpis.avgUteDays} accent="#60a5fa" />
               </div>
 
+              <p className="text-[11px] text-[var(--color-text-muted)]">
+                Los promedios de arriba son de los trámites habilitados este año; los de cada tramo, de todos
+                los trámites que ya cerraron ese tramo. Voltia cuenta desde la obra terminada hasta
+                mandar la solicitud, y lo que tarda en mandar cada tanda después de cada aprobación. UTE cuenta
+                de cada envío hasta su aprobación. La espera de la obra no cuenta para nadie.
+              </p>
               <p className="text-[11px] text-[var(--color-text-muted)]">
                 Tiempo hasta iniciar trámite:{" "}
                 <span className="font-semibold text-[var(--color-text-secondary)]">
@@ -561,12 +567,12 @@ export function Metrics() {
               </p>
 
               <div>
-                <SLabel>Duración promedio por etapa</SLabel>
+                <SLabel>Duración promedio por tramo</SLabel>
                 <UteStageBars byStage={uteQ.data.byStage} />
               </div>
 
               <div>
-                <SLabel>Distribución tiempo nuestro vs UTE</SLabel>
+                <SLabel>Distribución tiempo Voltia vs UTE</SLabel>
                 <UteDistributionBar
                   ourPercent={uteQ.data.distribution.ourPercent}
                   utePercent={uteQ.data.distribution.utePercent}
@@ -577,7 +583,7 @@ export function Metrics() {
 
               <div className="grid gap-6 md:grid-cols-2">
                 <div>
-                  <SLabel>Top 5 — Más demora nuestra</SLabel>
+                  <SLabel>Top 5 en curso — Más días de Voltia</SLabel>
                   <UteTopList
                     items={uteQ.data.topOurDelay}
                     color="#f87171"
@@ -585,7 +591,7 @@ export function Metrics() {
                   />
                 </div>
                 <div>
-                  <SLabel>Top 5 — Más demora UTE</SLabel>
+                  <SLabel>Top 5 en curso — Más días de UTE</SLabel>
                   <UteTopList
                     items={uteQ.data.topUteDelay}
                     color="#60a5fa"
@@ -827,6 +833,7 @@ function UteStageBars({
 }: {
   byStage: Array<{
     key: string;
+    dueno: "VOLTIA" | "UTE";
     label: string;
     avg: number | null;
     min: number | null;
@@ -838,32 +845,51 @@ function UteStageBars({
   if (withData.length === 0) {
     return (
       <p className="text-xs text-[var(--color-text-muted)]">
-        Aún no hay suficientes datos para calcular promedios por etapa.
+        Aún no hay suficientes datos para calcular promedios por tramo.
       </p>
     );
   }
   const maxAvg = Math.max(...withData.map((s) => s.avg ?? 0), 1);
+  // Los 4 tramos de Voltia, después los 5 de UTE; cada uno con su suma.
   return (
-    <div className="space-y-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4">
-      {withData.map((s) => {
-        const pct = Math.round(((s.avg ?? 0) / maxAvg) * 100);
+    <div className="grid gap-3 md:grid-cols-2">
+      {(["VOLTIA", "UTE"] as const).map((dueno) => {
+        const tramos = byStage.filter((s) => s.dueno === dueno);
+        const suma = tramos.reduce((acc, s) => acc + (s.avg ?? 0), 0);
+        const color = dueno === "VOLTIA" ? "#f87171" : "#60a5fa";
         return (
-          <div key={s.key}>
-            <div className="flex items-center justify-between text-[11px] text-[var(--color-text-secondary)]">
-              <span>{s.label}</span>
-              <span className="font-mono">
-                {s.avg} días · {s.count}{" "}
-                <span className="text-[var(--color-text-muted)]">
-                  (min {s.min} · max {s.max})
-                </span>
+          <div key={dueno} className="space-y-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4">
+            <div className="flex items-center justify-between text-xs font-semibold text-[var(--color-text-primary)]">
+              <span>{dueno === "VOLTIA" ? "Voltia" : "UTE"}</span>
+              <span className="font-mono" style={{ color }}>
+                suma de promedios: {Math.round(suma * 10) / 10} días
               </span>
             </div>
-            <div className="mt-1 h-2 rounded-full bg-[var(--color-bg-app)]">
-              <div
-                className="h-2 rounded-full"
-                style={{ width: `${pct}%`, background: "var(--color-accent)" }}
-              />
-            </div>
+            {tramos.map((s) => {
+              const pct = Math.round(((s.avg ?? 0) / maxAvg) * 100);
+              return (
+                <div key={s.key}>
+                  <div className="flex items-center justify-between gap-3 text-[11px] text-[var(--color-text-secondary)]">
+                    <span>{s.label}</span>
+                    <span className="shrink-0 font-mono">
+                      {s.avg == null ? (
+                        "sin datos"
+                      ) : (
+                        <>
+                          {s.avg} días · {s.count}{" "}
+                          <span className="text-[var(--color-text-muted)]">
+                            (min {s.min} · max {s.max})
+                          </span>
+                        </>
+                      )}
+                    </span>
+                  </div>
+                  <div className="mt-1 h-2 rounded-full bg-[var(--color-bg-app)]">
+                    <div className="h-2 rounded-full" style={{ width: `${pct}%`, background: color }} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         );
       })}
@@ -889,7 +915,7 @@ function UteDistributionBar({
         <div
           className="flex items-center justify-center text-[10px] font-semibold text-white"
           style={{ width: `${ourPercent}%`, background: "#f87171" }}
-          title={`Nuestro: ${ourDays} días`}
+          title={`Voltia: ${ourDays} días`}
         >
           {ourPercent >= 10 ? `${ourPercent}%` : ""}
         </div>
@@ -904,7 +930,7 @@ function UteDistributionBar({
       <div className="mt-2 flex items-center justify-between text-[11px] text-[var(--color-text-muted)]">
         <span>
           <span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: "#f87171" }} />
-          Nuestro · {ourDays} días
+          Voltia · {ourDays} días
         </span>
         <span className="font-mono">Total acumulado: {total} días</span>
         <span>

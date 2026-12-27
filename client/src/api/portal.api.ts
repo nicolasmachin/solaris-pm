@@ -42,9 +42,6 @@ export interface PortalProjectUte {
     currentStage: string;
     currentStatus: string;
     finalizedAt: string | null;
-    totalDays: number;
-    ourTimeDays: number;
-    uteTimeDays: number;
   } | null;
   timeline: PortalTimelineItem[];
   /** Cliente anterior a Voltia PM: anda, pero su trámite no está cargado. */

@@ -1,6 +1,6 @@
 # Manual de trabajo de Gerencia
 
-**Voltia · Uruguay** · Versión 0.49 — 24 de diciembre de 2026 · *en armado*
+**Voltia · Uruguay** · Versión 0.50 — 27 de diciembre de 2026 · *en armado*
 
 > Este manual reúne **los criterios y las decisiones estratégicas** de Voltia: qué
 > se decidió, por qué, y cómo se aplica cuando aparece un caso nuevo. No es un
@@ -136,6 +136,27 @@ las propuestas a empresas y las propuestas ya publicadas.
 desde que se cargan los valores nuevos.
 
 **A qué manuales afecta.** Al de Ventas.
+
+### El tiempo de Voltia en el trámite de UTE arranca con la obra terminada
+
+**Qué se decidió.** El trámite de UTE se mide en tramos, cada uno con su dueño.
+Voltia tiene cuatro: de la obra terminada a mandar la solicitud, y lo que tarda en
+mandar cada tanda (documentos 1, ensayos y documentos finales) después de cada
+aprobación de UTE. UTE tiene cinco: de cada envío a su aprobación, incluida la
+consulta (con la apertura del caso adentro) y de los documentos finales a la
+habilitación. Se miden por separado y sumados. Lo que pasa entre la consulta
+aprobada y la obra terminada no se le cuenta a nadie.
+
+**Por qué.** Antes el tiempo de Voltia arrancaba con la consulta aprobada. Pero la
+solicitud no sale hasta que la obra está hecha, así que ese tiempo era la agenda
+normal de la obra y aparecía como demora de Tramitación. La obra tiene su propia
+medida, en su etapa.
+
+**Desde cuándo rige.** Decidido el 27 de diciembre de 2026. Queda pendiente cómo
+medir cuando UTE pide correcciones a la solicitud: la idea es borrar la fecha de
+envío hasta que se reenvíe corregida.
+
+**A qué manuales afecta.** Al de Tramitación UTE.
 
 ### Operaciones es el área más crítica: los plazos de las demás áreas se cumplen
 
@@ -1412,6 +1433,7 @@ decisión vigente.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 0.50 | 27 de diciembre de 2026 | El tiempo de Voltia en el trámite de UTE arranca con la obra terminada; se miden cuatro tiempos de Voltia y cinco de UTE, y la espera de la obra no se le cuenta a nadie. |
 | 0.49 | 24 de diciembre de 2026 | Baja el ahorro estimado de las propuestas residenciales, con un valor intermedio en Doble y Triple, y se explica por qué. |
 | 0.48 | 24 de diciembre de 2026 | Los ítems adicionales de una propuesta no entran en el retorno, el gráfico ni las cuotas, en residencial y en empresa. |
 | 0.47 | 24 de diciembre de 2026 | En las empresas, el contrato, el plan de pagos y el aviso de cobro pasan a 5, 45, 30 y 20 %, y la financiación del BBVA queda opcional en la propuesta. |

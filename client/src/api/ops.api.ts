@@ -69,7 +69,8 @@ export function getOpsProcesoPorEtapa(): Promise<{ stages: OpsProcesoStage[] }> 
 }
 
 // ─── Banda UTE (Fase 1b) ──────────────────────────────────────────────────────
-export type WaitingParty = "US" | "UTE" | null;
+/** Quién tiene el trámite ahora. OBRA = esperando que se termine la obra. */
+export type UteEnManosDe = "VOLTIA" | "UTE" | "OBRA" | null;
 
 export interface OpsUteSinHabilitarRow {
   id: string;
@@ -79,29 +80,32 @@ export interface OpsUteSinHabilitarRow {
   clientName: string;
   diasDesdeVenta: number;
   subEtapa: string; // enum UteStage (CONSULTA, ENSAYOS, …); label vía UTE_STAGE_LABEL
-  esperandoA: WaitingParty;
+  enManosDe: UteEnManosDe;
 }
 
 export interface OpsUteReparto {
-  esperandoNosotros: number;
+  esperandoVoltia: number;
   esperandoUTE: number;
+  esperandoObra: number;
   totalActivos: number;
-  avgOurDays: number | null;
-  avgUteDays: number | null;
-  avgTotalDays: number | null;
+  /** Tiempo acumulado promedio de los trámites en curso. */
+  avgVoltiaDias: number | null;
+  avgUteDias: number | null;
+  avgTotalDias: number | null;
 }
 
-export interface OpsUteSubEtapa {
+export interface OpsUteTramo {
   key: string;
+  dueno: "VOLTIA" | "UTE";
   label: string;
-  avgDias: number | null;
-  muestras: number;
+  avg: number | null;
+  count: number;
 }
 
 export interface OpsUtePanel {
   sinHabilitar: OpsUteSinHabilitarRow[];
   reparto: OpsUteReparto;
-  promedioPorSubEtapa: OpsUteSubEtapa[];
+  porTramo: OpsUteTramo[];
 }
 
 export function getOpsUtePanel(): Promise<OpsUtePanel> {

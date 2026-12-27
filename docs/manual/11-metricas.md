@@ -45,10 +45,12 @@ Aparece arriba de las tarjetas del Dashboard, solo para quien tiene
   E3 sin cadencia; verificar la configuración de producción).
 - **¿Dónde se rompe el proceso?**: promedio real + % cumplimiento SLA por etapa, y
   el cliente más trabado en cada una.
-- **Trámites UTE** (banda): sin habilitar por demora desde la venta + reparto de
-  espera nosotros vs. UTE (con promedios) + respuesta de UTE por sub-etapa
-  (par enviada→aprobada). Endpoint `GET /ops/ute-panel`, reutiliza
-  `uteProcess.calculateTimes` + `waitingParty` (tail "quién tiene el turno").
+- **Trámites UTE** (banda): sin habilitar por demora desde la venta, con quién lo
+  tiene ahora (Voltia, UTE u obra) + cuántos esperan a cada uno y el tiempo
+  acumulado promedio + promedio de cada tramo (4 de Voltia, 5 de UTE). Endpoint
+  `GET /ops/ute-panel` → `panelUte()`, con `calcularTiemposUte()`: los tramos
+  están en el capítulo 07 («Tiempos del trámite»). Los archivados no cuentan como
+  trámites en curso, pero sus tramos cerrados sí entran en los promedios.
 
 ### Cómo funciona
 

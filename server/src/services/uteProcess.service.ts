@@ -1,4 +1,4 @@
-import { Prisma, UteStage, UteStatus } from "@prisma/client";
+import { Prisma, StageStatus, StageType, UteStage, UteStatus } from "@prisma/client";
 
 import { diffInDays, startOfUtcDay } from "../utils/dates.js";
 import { serializeDate, serializeDateOnly } from "../utils/serialization.js";
@@ -33,181 +33,197 @@ export const UTE_ACTION_KEYS: UteActionKey[] = [
   "finalizedAt",
 ];
 
-const OUR_ACTIONS = new Set<UteActionKey>([
-  "consultaSentAt",
-  "solicitudSentAt",
-  "docs1SentAt",
-  "ensayosSentAt",
-  "docs2SentAt",
-]);
-
-export function isOurAction(key: UteActionKey): boolean {
-  return OUR_ACTIONS.has(key);
-}
-
-// Acciones que NO marcan cambio de responsable y por lo tanto NO participan
-// del cálculo de tiempos Voltia/UTE. `caseOpenedAt` es un evento intermedio
-// dentro del turno de UTE (registran el caso pero siguen ellos trabajando
-// hasta aprobar la consulta). Si lo incluyéramos, la regla del "tail" del
-// proceso en curso lo trataría como "última acción de UTE → ahora le toca
-// a Voltia", atribuyendo erróneamente días de espera a Voltia.
-//
-// El campo se mantiene en el modelo y se sigue mostrando en la UI: sólo
-// queda excluido del split ours/ute.
-const TIMING_EXCLUDED_ACTIONS = new Set<UteActionKey>([
-  "caseOpenedAt",
-]);
-
-export function participatesInTiming(key: UteActionKey): boolean {
-  return !TIMING_EXCLUDED_ACTIONS.has(key);
-}
-
 // ─── Cálculo de tiempos ─────────────────────────────────────────────────────
-
-export type UteTimes = {
-  ourTimeDays: number;
-  uteTimeDays: number;
-  totalDays: number;
-};
+//
+// El trámite se mide en tramos: cada uno va de un hito a otro y tiene dueño.
+//
+//   VOLTIA (4): obra terminada → solicitud enviada; proyecto aprobado → docs 1
+//               enviados; docs 1 aprobados → ensayos enviados; ensayos
+//               aprobados → docs 2 enviados.
+//   UTE (5):    consulta enviada → aprobada (la apertura del caso queda adentro);
+//               solicitud enviada → proyecto aprobado; docs 1 enviados →
+//               aprobados; ensayos enviados → aprobados; docs 2 enviados →
+//               habilitación (no hay hito "docs 2 aprobados").
+//
+// Lo que va de la consulta aprobada a la obra terminada NO es de nadie: es la
+// agenda de la obra, que se mide en su etapa del pipeline. Antes (hasta dic-2026)
+// se contaba como tiempo nuestro y Voltia aparecía demorando trámites que en
+// realidad esperaban su fecha de obra.
+//
+// "Obra terminada" es dato del PROYECTO: el cierre de la etapa Ejecución de obra
+// (`obraTerminadaDe`). El tramo 1 de Voltia arranca en la más tardía entre esa
+// fecha y la consulta aprobada: sin consulta aprobada la solicitud no se puede
+// mandar, así que la espera sigue siendo de UTE.
 
 type ProcessDates = Pick<
   Prisma.UteProcessGetPayload<{}>,
   UteActionKey | "createdAt"
 >;
 
-export function calculateTimes(process: ProcessDates, now: Date = new Date()): UteTimes {
-  const actions = UTE_ACTION_KEYS
-    .filter((key) => participatesInTiming(key))
-    .map((key) => ({
-      key,
-      type: isOurAction(key) ? ("ours" as const) : ("ute" as const),
-      date: process[key] as Date | null,
-    }));
+export type UteDueno = "VOLTIA" | "UTE";
+/** Quién tiene el trámite ahora. OBRA = esperando que se termine la obra. */
+export type UteEnManosDe = UteDueno | "OBRA";
 
-  const completed = actions.filter((a): a is { key: UteActionKey; type: "ours" | "ute"; date: Date } => a.date !== null);
+export type UteTramoKey =
+  | "obraSolicitud" | "proyectoDocs1" | "docs1Ensayos" | "ensayosDocs2"
+  | "consulta" | "solicitud" | "docs1" | "ensayos" | "habilitacion";
 
-  if (completed.length === 0) {
-    return { ourTimeDays: 0, uteTimeDays: 0, totalDays: 0 };
-  }
-
-  completed.sort((a, b) => a.date.getTime() - b.date.getTime());
-
-  let ourTime = 0;
-  let uteTime = 0;
-
-  for (let i = 1; i < completed.length; i++) {
-    const prev = completed[i - 1];
-    const curr = completed[i];
-    const days = Math.max(0, diffInDays(prev.date, curr.date));
-    if (curr.type === "ours") ourTime += days;
-    else uteTime += days;
-  }
-
-  const isClosed = process.finalizedAt !== null;
-  if (!isClosed) {
-    const last = completed[completed.length - 1];
-    const daysUntilToday = Math.max(0, diffInDays(last.date, now));
-    if (last.type === "ours") uteTime += daysUntilToday;
-    else ourTime += daysUntilToday;
-  }
-
-  const totalDays = ourTime + uteTime;
-
-  // Invariante de la spec: total debe ser la suma exacta. Si algún día no
-  // cuadrase, el bug estaría en este archivo, no en el caller.
-  if (totalDays !== ourTime + uteTime) {
-    console.warn(
-      `[ute-process] calculateTimes: invariante roto — ours=${ourTime} ute=${uteTime} total=${totalDays}`,
-    );
-  }
-
-  return { ourTimeDays: ourTime, uteTimeDays: uteTime, totalDays };
+interface TramoDef {
+  key: UteTramoKey;
+  dueno: UteDueno;
+  label: string;
+  hasta: UteActionKey;
 }
 
-// ─── Desglose de tiempos v2 (nuestro / UTE / obra) ──────────────────────────
-// Redefinición (ago 2026): el tiempo NUESTRO del trámite arranca cuando la OBRA
-// está finalizada, no en la etapa de solicitud. Antes, el gap
-// consulta-aprobada → solicitud-enviada se contaba como nuestro, pero ese lapso
-// está dominado por la agenda/ejecución de la obra (la solicitud no se puede
-// enviar hasta que la obra esté hecha). Ese tramo pasa a un bucket propio "OBRA".
-//
-//   NUESTRO (4 pasos): obra→solicitud, proyecto-aprobado→docs1,
-//                      docs1-aprobado→ensayos, ensayos-aprobado→docs2.
-//   UTE (esperas de aprobación): consulta, solicitud, docs1, ensayos, docs2→fin.
-//   OBRA (ni nuestro ni de UTE): consulta-aprobada → obra finalizada.
-//
-// `obraFin` = fecha de finalización de la etapa Ejecución de obra del proyecto
-// (dato del proyecto, no del trámite). Null si la obra todavía no terminó.
+// En el orden en que ocurren en el trámite.
+const TRAMOS: TramoDef[] = [
+  { key: "consulta", dueno: "UTE", label: "Consulta (enviada → aprobada)", hasta: "consultaApprovedAt" },
+  { key: "obraSolicitud", dueno: "VOLTIA", label: "Obra terminada → solicitud enviada", hasta: "solicitudSentAt" },
+  { key: "solicitud", dueno: "UTE", label: "Solicitud (enviada → proyecto aprobado)", hasta: "proyectoApprovedAt" },
+  { key: "proyectoDocs1", dueno: "VOLTIA", label: "Proyecto aprobado → documentos 1 enviados", hasta: "docs1SentAt" },
+  { key: "docs1", dueno: "UTE", label: "Documentos 1 (enviados → aprobados)", hasta: "docs1ApprovedAt" },
+  { key: "docs1Ensayos", dueno: "VOLTIA", label: "Documentos 1 aprobados → ensayos enviados", hasta: "ensayosSentAt" },
+  { key: "ensayos", dueno: "UTE", label: "Ensayos (enviados → aprobados)", hasta: "ensayosApprovedAt" },
+  { key: "ensayosDocs2", dueno: "VOLTIA", label: "Ensayos aprobados → documentos 2 enviados", hasta: "docs2SentAt" },
+  { key: "habilitacion", dueno: "UTE", label: "Documentos 2 enviados → habilitación", hasta: "finalizedAt" },
+];
 
-export type UteBucket = "OURS" | "UTE" | "OBRA";
+/** Los tramos en orden de presentación: primero los 4 de Voltia, después los 5 de UTE. */
+export const UTE_TRAMOS: Array<{ key: UteTramoKey; dueno: UteDueno; label: string }> = [
+  ...TRAMOS.filter((t) => t.dueno === "VOLTIA"),
+  ...TRAMOS.filter((t) => t.dueno === "UTE"),
+].map(({ key, dueno, label }) => ({ key, dueno, label }));
 
-export interface UteBreakdown {
-  ourDays: number;
-  uteDays: number;
-  obraDays: number;
-  totalDays: number;
+/** El hito que cierra cada tramo (su fecha es la fecha de cierre del tramo). */
+export const UTE_TRAMO_CIERRE: Record<UteTramoKey, UteActionKey> = Object.fromEntries(
+  TRAMOS.map((t) => [t.key, t.hasta]),
+) as Record<UteTramoKey, UteActionKey>;
+
+// Orden de los hitos que cierran tramos, para saber si hay algo cargado después.
+const HITOS_EN_ORDEN = TRAMOS.map((t) => t.hasta);
+
+function maxDate(a: Date | null, b: Date | null): Date | null {
+  if (!a) return b;
+  if (!b) return a;
+  return a.getTime() >= b.getTime() ? a : b;
 }
 
-// Secuencia ordenada de hitos con el dueño del segmento que sigue a cada uno.
-// `obraFin` se inserta entre la aprobación de la consulta y el envío de la solicitud.
-function uteSequence(
+function inicioTramo(
+  key: UteTramoKey,
+  p: Record<UteActionKey, Date | null>,
+  obraTerminada: Date | null,
+): Date | null {
+  switch (key) {
+    case "consulta": return p.consultaSentAt;
+    // Sin consulta aprobada la solicitud no se puede mandar: la espera es de UTE.
+    // Solo si la solicitud ya salió (trámites viejos sin esa fecha) se toma la obra sola.
+    case "obraSolicitud":
+      if (!obraTerminada) return null;
+      if (p.consultaApprovedAt) return maxDate(obraTerminada, p.consultaApprovedAt);
+      return p.solicitudSentAt ? obraTerminada : null;
+    case "solicitud": return p.solicitudSentAt;
+    case "proyectoDocs1": return p.proyectoApprovedAt;
+    case "docs1": return p.docs1SentAt;
+    case "docs1Ensayos": return p.docs1ApprovedAt;
+    case "ensayos": return p.ensayosSentAt;
+    case "ensayosDocs2": return p.ensayosApprovedAt;
+    case "habilitacion": return p.docs2SentAt;
+  }
+}
+
+export interface UteTramo {
+  key: UteTramoKey;
+  dueno: UteDueno;
+  label: string;
+  /** Días del tramo; null si no empezó o le faltan fechas. */
+  dias: number | null;
+  /** El tramo está abierto: cuenta hasta hoy. */
+  enCurso: boolean;
+}
+
+export interface UteTiempos {
+  tramos: UteTramo[];
+  voltiaDias: number;
+  uteDias: number;
+  /** Voltia + UTE. No incluye la espera de la obra. */
+  totalDias: number;
+  enManosDe: UteEnManosDe | null;
+}
+
+/**
+ * Tiempos del trámite por tramo. Un tramo con inicio y sin fin cuenta hasta hoy
+ * solo si es el último movimiento del trámite: si hay hitos cargados después,
+ * falta una fecha y el tramo queda sin dato (no se inventa).
+ */
+export function calcularTiemposUte(
   process: Record<UteActionKey, Date | null>,
-  obraFin: Date | null,
-): Array<{ date: Date; after: UteBucket | null }> {
-  const raw: Array<{ date: Date | null; after: UteBucket | null }> = [
-    { date: process.consultaSentAt, after: "UTE" },
-    { date: process.consultaApprovedAt, after: "OBRA" },
-    { date: obraFin, after: "OURS" },
-    { date: process.solicitudSentAt, after: "UTE" },
-    { date: process.proyectoApprovedAt, after: "OURS" },
-    { date: process.docs1SentAt, after: "UTE" },
-    { date: process.docs1ApprovedAt, after: "OURS" },
-    { date: process.ensayosSentAt, after: "UTE" },
-    { date: process.ensayosApprovedAt, after: "OURS" },
-    { date: process.docs2SentAt, after: "UTE" },
-    { date: process.finalizedAt, after: null },
-  ];
-  return raw.filter((s): s is { date: Date; after: UteBucket | null } => s.date !== null);
-}
-
-export function calculateUteBreakdown(
-  process: Record<UteActionKey, Date | null>,
-  obraFin: Date | null,
+  obraTerminada: Date | null,
   now: Date = new Date(),
-): UteBreakdown {
-  const seq = uteSequence(process, obraFin);
-  let ourDays = 0;
-  let uteDays = 0;
-  let obraDays = 0;
-  const add = (bucket: UteBucket | null, days: number) => {
-    if (bucket === "OURS") ourDays += days;
-    else if (bucket === "UTE") uteDays += days;
-    else if (bucket === "OBRA") obraDays += days;
-  };
-  for (let i = 1; i < seq.length; i++) {
-    add(seq[i - 1].after, Math.max(0, diffInDays(seq[i - 1].date, seq[i].date)));
+): UteTiempos {
+  const finalizado = process.finalizedAt != null;
+  const hayDespues = (hasta: UteActionKey) =>
+    HITOS_EN_ORDEN.slice(HITOS_EN_ORDEN.indexOf(hasta) + 1).some((k) => process[k] != null);
+
+  let enManosDe: UteEnManosDe | null = null;
+  const porKey = new Map<UteTramoKey, UteTramo>();
+  for (const t of TRAMOS) {
+    const desde = inicioTramo(t.key, process, obraTerminada);
+    const hasta = process[t.hasta];
+    let dias: number | null = null;
+    let enCurso = false;
+    if (desde && hasta) {
+      dias = Math.max(0, diffInDays(desde, hasta));
+    } else if (desde && !finalizado && !hayDespues(t.hasta)) {
+      dias = Math.max(0, diffInDays(desde, now));
+      enCurso = true;
+      enManosDe = t.dueno;
+    }
+    porKey.set(t.key, { key: t.key, dueno: t.dueno, label: t.label, dias, enCurso });
   }
-  // Tail en curso: si no está finalizado, del último hito a hoy va al dueño del
-  // segmento abierto.
-  if (process.finalizedAt == null && seq.length > 0) {
-    const last = seq[seq.length - 1];
-    if (last.after != null) add(last.after, Math.max(0, diffInDays(last.date, now)));
+  // Consulta aprobada, obra sin terminar y solicitud sin mandar: la agenda.
+  if (!finalizado && !enManosDe && process.consultaApprovedAt && !obraTerminada && !process.solicitudSentAt) {
+    enManosDe = "OBRA";
   }
-  return { ourDays, uteDays, obraDays, totalDays: ourDays + uteDays + obraDays };
+
+  const tramos = UTE_TRAMOS.map((t) => porKey.get(t.key)!);
+  const suma = (d: UteDueno) => tramos.filter((t) => t.dueno === d).reduce((s, t) => s + (t.dias ?? 0), 0);
+  const voltiaDias = suma("VOLTIA");
+  const uteDias = suma("UTE");
+  return { tramos, voltiaDias, uteDias, totalDias: voltiaDias + uteDias, enManosDe };
 }
 
-// Dueño del segmento abierto AHORA (o null si finalizado / sin acciones). A
-// diferencia de `waitingParty`, contempla el bucket OBRA (esperando/haciendo la
-// obra tras la aprobación de la consulta).
-export function currentBucket(
-  process: Record<UteActionKey, Date | null>,
-  obraFin: Date | null,
-  finalizedAt: Date | null,
-): UteBucket | null {
-  if (finalizedAt) return null;
-  const seq = uteSequence(process, obraFin);
-  if (seq.length === 0) return null;
-  return seq[seq.length - 1].after;
+/** Fecha de obra terminada: el cierre de la etapa Ejecución de obra del proyecto. */
+export function obraTerminadaDe(
+  stages: Array<{ name: StageType; status: StageStatus; actualEndDate: Date | null }>,
+): Date | null {
+  const obra = stages.find((s) => s.name === StageType.EJECUCION_OBRA);
+  return obra && obra.status === StageStatus.COMPLETED ? obra.actualEndDate : null;
+}
+
+/** Select de la etapa de obra, para sumar a las consultas de trámites. */
+export const OBRA_STAGE_SELECT = {
+  where: { name: StageType.EJECUCION_OBRA },
+  select: { name: true, status: true, actualEndDate: true },
+} as const;
+
+/** Promedio de cada tramo sobre un conjunto de trámites (solo tramos cerrados). */
+export function promediosPorTramo(lista: UteTiempos[]): Array<{
+  key: UteTramoKey; dueno: UteDueno; label: string;
+  avg: number | null; min: number | null; max: number | null; count: number;
+}> {
+  return UTE_TRAMOS.map((t) => {
+    const values = lista
+      .map((x) => x.tramos.find((y) => y.key === t.key)!)
+      .filter((y) => !y.enCurso && y.dias != null)
+      .map((y) => y.dias!);
+    return {
+      ...t,
+      avg: values.length ? Math.round((values.reduce((s, n) => s + n, 0) / values.length) * 10) / 10 : null,
+      min: values.length ? Math.min(...values) : null,
+      max: values.length ? Math.max(...values) : null,
+      count: values.length,
+    };
+  });
 }
 
 export function lastActionAt(process: ProcessDates): Date | null {
@@ -305,16 +321,19 @@ export type SerializedUteProcess = {
   docs2SentAt: string | null;
   finalizedAt: string | null;
   lastActionAt: string | null;
+  /** Días de Voltia + UTE (sin la espera de la obra). */
   totalDays: number;
   ourTimeDays: number;
   uteTimeDays: number;
+  tramos: UteTramo[];
+  enManosDe: UteEnManosDe | null;
   createdAt: string;
   updatedAt: string;
   createdById: string | null;
 };
 
 export function serializeUteProcess(row: UteProcessRow, now: Date = new Date()): SerializedUteProcess {
-  const times = calculateTimes(row, now);
+  const times = calcularTiemposUte(row, obraTerminadaDe(row.project.stages), now);
   const colorsRaw = row.dateColors as unknown;
   const colorsValidated = validateDateColors(colorsRaw);
   const dateColors: DateColorsMap = colorsValidated.ok ? (colorsValidated.value ?? {}) : {};
@@ -361,9 +380,11 @@ export function serializeUteProcess(row: UteProcessRow, now: Date = new Date()):
     docs2SentAt: serializeDateOnly(row.docs2SentAt),
     finalizedAt: serializeDateOnly(row.finalizedAt),
     lastActionAt: serializeDateOnly(lastActionAt(row)),
-    totalDays: times.totalDays,
-    ourTimeDays: times.ourTimeDays,
-    uteTimeDays: times.uteTimeDays,
+    totalDays: times.totalDias,
+    ourTimeDays: times.voltiaDias,
+    uteTimeDays: times.uteDias,
+    tramos: times.tramos,
+    enManosDe: times.enManosDe,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     createdById: row.createdById,
@@ -384,6 +405,8 @@ export const UTE_PROCESS_INCLUDE = {
       // Para rotular el trámite cuando el proyecto tiene varios suministros.
       uteDocumentConfigs: { select: { suministro: true, cuentaUte: true, ps: true, asUte: true } },
       _count: { select: { uteProcesses: { where: { deletedAt: null } } } },
+      // Obra terminada: arranque del primer tramo de Voltia.
+      stages: OBRA_STAGE_SELECT,
     },
   },
 } satisfies Prisma.UteProcessInclude;

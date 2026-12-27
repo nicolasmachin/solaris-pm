@@ -346,9 +346,9 @@ function UteBandCard() {
   const { data, isLoading } = useQuery({ queryKey: ["ops-ute-panel"], queryFn: getOpsUtePanel, staleTime: 60_000 });
   const sinHabilitar = data?.sinHabilitar ?? [];
   const rep = data?.reparto;
-  const subs = data?.promedioPorSubEtapa ?? [];
-  const maxSub = useMemo(() => Math.max(1, ...subs.map((s) => s.avgDias ?? 0)), [subs]);
-  const totalReparto = rep ? Math.max(1, rep.esperandoNosotros + rep.esperandoUTE) : 1;
+  const tramos = data?.porTramo ?? [];
+  const maxTramo = useMemo(() => Math.max(1, ...tramos.map((s) => s.avg ?? 0)), [tramos]);
+  const totalReparto = rep ? Math.max(1, rep.esperandoVoltia + rep.esperandoUTE + rep.esperandoObra) : 1;
 
   return (
     <div className={card("p-3")}>
@@ -374,11 +374,15 @@ function UteBandCard() {
                       <p className="text-[13px] font-medium text-[var(--color-text-primary)] truncate leading-tight">{r.clientName}</p>
                       <p className="text-[10px] font-mono text-[var(--color-text-muted)] truncate">{r.code} · {uteStageLabel(r.subEtapa)}</p>
                     </div>
-                    {r.esperandoA && (
+                    {r.enManosDe && (
                       <span className={`text-[9px] font-mono px-1 py-0.5 rounded border shrink-0 ${
-                        r.esperandoA === "US" ? "border-red-500/30 bg-red-500/10 text-red-300" : "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                        r.enManosDe === "VOLTIA"
+                          ? "border-red-500/30 bg-red-500/10 text-red-300"
+                          : r.enManosDe === "UTE"
+                            ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                            : "border-[var(--color-border)] text-[var(--color-text-muted)]"
                       }`}>
-                        {r.esperandoA === "US" ? "Nosotros" : "UTE"}
+                        {r.enManosDe === "VOLTIA" ? "Voltia" : r.enManosDe === "UTE" ? "UTE" : "Obra"}
                       </span>
                     )}
                     <span className="text-base font-bold tabular-nums text-[var(--color-text-primary)] shrink-0">
@@ -392,41 +396,52 @@ function UteBandCard() {
 
           {/* (b) Reparto de espera nosotros vs UTE */}
           <div>
-            <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--color-text-muted)] mb-1">Espera · nosotros vs. UTE</p>
+            <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--color-text-muted)] mb-1">Ahora lo tiene · Voltia, UTE u obra</p>
             {rep && (
               <>
                 <div className="flex h-7 rounded-md overflow-hidden text-[10px] font-semibold">
-                  <div className="bg-[var(--color-accent)] text-[var(--color-bg-app)] flex items-center px-1.5" style={{ width: `${(rep.esperandoNosotros / totalReparto) * 100}%` }}>
-                    {rep.esperandoNosotros > 0 && <span className="truncate">Nosotros {rep.esperandoNosotros}</span>}
+                  <div className="bg-[var(--color-accent)] text-[var(--color-bg-app)] flex items-center px-1.5" style={{ width: `${(rep.esperandoVoltia / totalReparto) * 100}%` }}>
+                    {rep.esperandoVoltia > 0 && <span className="truncate">Voltia {rep.esperandoVoltia}</span>}
                   </div>
-                  <div className="bg-amber-500 text-[var(--color-bg-app)] flex items-center justify-end px-1.5 flex-1">
-                    <span className="truncate">UTE {rep.esperandoUTE}</span>
+                  <div className="bg-amber-500 text-[var(--color-bg-app)] flex items-center px-1.5" style={{ width: `${(rep.esperandoUTE / totalReparto) * 100}%` }}>
+                    {rep.esperandoUTE > 0 && <span className="truncate">UTE {rep.esperandoUTE}</span>}
+                  </div>
+                  <div className="bg-[var(--color-border)] text-[var(--color-text-secondary)] flex items-center justify-end px-1.5 flex-1">
+                    {rep.esperandoObra > 0 && <span className="truncate">Obra {rep.esperandoObra}</span>}
                   </div>
                 </div>
                 <div className="mt-2 space-y-1 text-[11px]">
-                  <div className="flex justify-between"><span className="text-[var(--color-text-muted)]">Prom. nuestro</span><span className="font-semibold tabular-nums text-[var(--color-text-primary)]">{rep.avgOurDays ?? "—"}d</span></div>
-                  <div className="flex justify-between"><span className="text-[var(--color-text-muted)]">Prom. UTE</span><span className="font-semibold tabular-nums text-amber-400">{rep.avgUteDays ?? "—"}d</span></div>
-                  <div className="flex justify-between"><span className="text-[var(--color-text-muted)]">Espera total</span><span className="font-semibold tabular-nums text-[var(--color-text-primary)]">{rep.avgTotalDays ?? "—"}d</span></div>
+                  <div className="flex justify-between"><span className="text-[var(--color-text-muted)]">Prom. acumulado Voltia</span><span className="font-semibold tabular-nums text-[var(--color-text-primary)]">{rep.avgVoltiaDias ?? "—"}d</span></div>
+                  <div className="flex justify-between"><span className="text-[var(--color-text-muted)]">Prom. acumulado UTE</span><span className="font-semibold tabular-nums text-amber-400">{rep.avgUteDias ?? "—"}d</span></div>
+                  <div className="flex justify-between"><span className="text-[var(--color-text-muted)]">Total (sin la obra)</span><span className="font-semibold tabular-nums text-[var(--color-text-primary)]">{rep.avgTotalDias ?? "—"}d</span></div>
                 </div>
               </>
             )}
           </div>
 
-          {/* (c) Respuesta UTE por sub-etapa */}
+          {/* (c) Promedio de cada tramo: los 4 de Voltia y los 5 de UTE */}
           <div>
-            <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--color-text-muted)] mb-1">Respuesta UTE por sub-etapa</p>
+            <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--color-text-muted)] mb-1">Promedio por tramo</p>
             <div className="space-y-1.5">
-              {subs.map((s) => (
-                <div key={s.key}>
-                  <div className="flex items-baseline justify-between gap-2 leading-tight">
-                    <span className="text-[11px] font-medium text-[var(--color-text-primary)]">{s.label}</span>
-                    <span className="text-[10px] tabular-nums text-[var(--color-text-secondary)]">
-                      {s.avgDias != null ? `${s.avgDias}d` : "—"}<span className="ml-1 text-[9px] text-[var(--color-text-muted)]">({s.muestras})</span>
-                    </span>
-                  </div>
-                  <div className="mt-0.5 h-1 rounded-full bg-[var(--color-bg-app)] overflow-hidden">
-                    <span className="block h-full rounded-full bg-amber-500" style={{ width: `${Math.min(100, ((s.avgDias ?? 0) / maxSub) * 100)}%` }} />
-                  </div>
+              {(["VOLTIA", "UTE"] as const).map((dueno) => (
+                <div key={dueno} className="space-y-1.5">
+                  <p className="text-[10px] font-semibold text-[var(--color-text-secondary)]">{dueno === "VOLTIA" ? "Voltia" : "UTE"}</p>
+                  {tramos.filter((s) => s.dueno === dueno).map((s) => (
+                    <div key={s.key}>
+                      <div className="flex items-baseline justify-between gap-2 leading-tight">
+                        <span className="text-[11px] font-medium text-[var(--color-text-primary)]">{s.label}</span>
+                        <span className="text-[10px] tabular-nums text-[var(--color-text-secondary)] shrink-0">
+                          {s.avg != null ? `${s.avg}d` : "—"}<span className="ml-1 text-[9px] text-[var(--color-text-muted)]">({s.count})</span>
+                        </span>
+                      </div>
+                      <div className="mt-0.5 h-1 rounded-full bg-[var(--color-bg-app)] overflow-hidden">
+                        <span
+                          className={`block h-full rounded-full ${dueno === "VOLTIA" ? "bg-[var(--color-accent)]" : "bg-amber-500"}`}
+                          style={{ width: `${Math.min(100, ((s.avg ?? 0) / maxTramo) * 100)}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>

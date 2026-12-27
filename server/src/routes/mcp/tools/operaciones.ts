@@ -289,44 +289,53 @@ export function registerOperacionesTools(server: McpServer, user: McpUser) {
       title: "Panel de trámites UTE",
       description:
         "Los trámites de UTE sin habilitar: cuántos días llevan desde la venta, en qué " +
-        "sub-etapa están y si la pelota la tiene Voltia o UTE. Más el reparto de espera y " +
-        "cuánto tarda UTE en promedio en responder cada paso. Es la banda UTE del panel de " +
-        "operaciones. Para el trámite de un proyecto puntual, usar tramite_ute.",
+        "sub-etapa están y quién los tiene ahora (Voltia, UTE o la obra todavía sin terminar). " +
+        "Más el tiempo acumulado promedio de Voltia y de UTE y el promedio de cada tramo: 4 de " +
+        "Voltia (obra terminada → solicitud, proyecto aprobado → documentos 1, documentos 1 " +
+        "aprobados → ensayos, ensayos aprobados → documentos 2) y 5 de UTE (consulta, solicitud, " +
+        "documentos 1, ensayos, documentos 2 → habilitación). La espera de la obra no cuenta para " +
+        "nadie. Es la banda UTE del panel de operaciones. Para el trámite de un proyecto puntual, " +
+        "usar tramite_ute.",
       inputSchema: {
-        esperando: z.enum(["voltia", "ute"]).optional().describe("Solo los que esperan a Voltia o a UTE."),
+        esperando: z.enum(["voltia", "ute", "obra"]).optional().describe("Solo los que esperan a Voltia, a UTE o a la obra."),
       },
       annotations: { readOnlyHint: true },
     },
     async ({ esperando }) => {
       await requirePermission(user, Module.OPERACIONES, Action.VIEW);
-      const { sinHabilitar, reparto, promedioPorSubEtapa } = await panelUte();
-      const filtro = esperando === "voltia" ? "US" : esperando === "ute" ? "UTE" : null;
-      const filas = filtro ? sinHabilitar.filter((r) => r.esperandoA === filtro) : sinHabilitar;
-      const quien = (w: string | null) => (w === "US" ? "le toca a Voltia" : w === "UTE" ? "esperando a UTE" : "sin movimientos");
+      const { sinHabilitar, reparto, porTramo } = await panelUte();
+      const filtro = esperando ? (esperando.toUpperCase() as "VOLTIA" | "UTE" | "OBRA") : null;
+      const filas = filtro ? sinHabilitar.filter((r) => r.enManosDe === filtro) : sinHabilitar;
+      const QUIEN: Record<string, string> = { VOLTIA: "le toca a Voltia", UTE: "esperando a UTE", OBRA: "esperando la obra" };
+      const quien = (w: string | null) => (w ? QUIEN[w] : "sin movimientos");
       const dias = (n: number | null) => (n == null ? "—" : `${n.toLocaleString("es-UY")} días`);
+      const tramos = (dueno: string) =>
+        porTramo
+          .filter((t) => t.dueno === dueno)
+          .map((t) => `- ${t.label}: ${dias(t.avg)}${t.count ? ` (${t.count} trámites)` : ""}`)
+          .join("\n");
 
       return texto(
         "Trámites UTE sin habilitar",
         campos([
           ["En trámite", reparto.totalActivos],
-          ["Le toca a Voltia", reparto.esperandoNosotros],
+          ["Le toca a Voltia", reparto.esperandoVoltia],
           ["Esperando a UTE", reparto.esperandoUTE],
-          ["Tiempo promedio nuestro", dias(reparto.avgOurDays)],
-          ["Tiempo promedio de UTE", dias(reparto.avgUteDays)],
-          ["Tiempo promedio total", dias(reparto.avgTotalDays)],
+          ["Esperando la obra", reparto.esperandoObra],
+          ["Tiempo acumulado promedio de Voltia", dias(reparto.avgVoltiaDias)],
+          ["Tiempo acumulado promedio de UTE", dias(reparto.avgUteDias)],
+          ["Tiempo acumulado promedio total (sin la obra)", dias(reparto.avgTotalDias)],
         ]),
         filas.length
-          ? `${filtro ? (filtro === "US" ? "LE TOCA A VOLTIA" : "ESPERANDO A UTE") : "POR DÍAS DESDE LA VENTA"}\n${lista(
+          ? `${filtro ? quien(filtro).toUpperCase() : "POR DÍAS DESDE LA VENTA"}\n${lista(
               filas,
               (r) =>
                 `- ${r.clientName} [${r.code}] · ${r.diasDesdeVenta} días desde la venta · ` +
-                `${UTE_SUBETAPA[r.subEtapa] ?? r.subEtapa} · ${quien(r.esperandoA)}`,
+                `${UTE_SUBETAPA[r.subEtapa] ?? r.subEtapa} · ${quien(r.enManosDe)}`,
             )}`
           : "No hay trámites con ese filtro.",
-        "RESPUESTA DE UTE (promedio de todos los trámites)\n" +
-          promedioPorSubEtapa
-            .map((p) => `- ${p.label}: ${dias(p.avgDias)}${p.muestras ? ` (${p.muestras} trámites)` : ""}`)
-            .join("\n"),
+        "TRAMOS DE VOLTIA (promedio de los trámites que ya lo cerraron)\n" + tramos("VOLTIA"),
+        "TRAMOS DE UTE (promedio de los trámites que ya lo cerraron)\n" + tramos("UTE"),
       );
     },
   );

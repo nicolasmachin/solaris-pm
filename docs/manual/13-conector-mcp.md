@@ -346,7 +346,7 @@ Es la única herramienta que responde sin que haya que nombrar un cliente. Con
 | `buscar_proyecto` | `OPERACIONES:VIEW` | Por nombre de cliente o código. **Excluye los importados por planilla** — esos van por `buscar_generador`. |
 | `ficha_proyecto` | `OPERACIONES:VIEW` | Estado, etapa actual con el semáforo de plazo, avance, atraso, potencia, fechas, cuadrilla y resumen del trámite UTE. Muestra la **ubicación GPS** con los links de Google Maps y Waze. |
 | `detalle_etapas` | `OPERACIONES:VIEW` | Etapas y subetapas con responsable y estado. Con `solo_pendientes` muestra únicamente lo que falta. |
-| `tramite_ute` | `TRAMITES_UTE:VIEW` | Los once hitos con fecha y el reparto entre días nuestros y días esperando a UTE. |
+| `tramite_ute` | `TRAMITES_UTE:VIEW` | Los once hitos con fecha, los días de Voltia y de UTE, quién lo tiene ahora y cada uno de los 9 tramos (capítulo 07). |
 | `obra_y_materiales` | `OPERACIONES:VIEW` | Materiales con su estado de compra, fotos y videos. |
 | `documentos_proyecto` | `OPERACIONES:VIEW` | Los adjuntos de la obra con su **id** y, si son pocos, el enlace de descarga. Se filtra por nombre con `busqueda`; las fotos de obra quedan afuera salvo `incluir_fotos`. Para leerlos, `leer_documentos`. |
 | `historial_proyecto` | `OPERACIONES:VIEW` | El timeline unificado: etapas, comentarios, interacciones, traspasos, tickets y encuestas. Los comentarios salen **enteros** (`getClienteTimeline()` no los recorta; verificado el 21/10/2026): lo que limita es la cantidad de eventos, 20 por defecto y hasta 50 con `limite`. |
@@ -589,7 +589,7 @@ operaciones del dashboard (cap. 11).
 | `control_etapas` | `OPERACIONES:VIEW` | Obras activas con la etapa actual vencida o por vencer (≤ 2 días hábiles), de la más atrasada a la menos, con responsable. Resumen por etapa. Filtro por área (ventas, ingeniería, operaciones, UTE, Experiencia Solar) y `estado` (`vencidas`, `vencidas_y_por_vencer` por defecto, `todas`). |
 | `sin_comunicacion` | `OPERACIONES:VIEW` | Clientes fuera de la cadencia de contacto de su recorrido, en **días hábiles**, o sin ningún contacto registrado. Hoy solo E1 y E2: **E3 no tiene cadencia** y sus clientes no salen acá. Incluye obras terminadas. |
 | `obras_sin_fecha` | `OPERACIONES:VIEW` | Obras vendidas sin instalación agendada, por días desde la venta. |
-| `panel_ute` | `OPERACIONES:VIEW` | Trámites sin habilitar: días desde la venta, sub-etapa, a quién le toca (Voltia o UTE); reparto y tiempos promedio; respuesta promedio de UTE por paso. |
+| `panel_ute` | `OPERACIONES:VIEW` | Trámites sin habilitar: días desde la venta, sub-etapa, quién lo tiene (Voltia, UTE u obra, filtrable); cuántos esperan a cada uno, tiempo acumulado promedio y promedio de cada tramo. |
 
 **Áreas.** El filtro de `control_etapas` usa el mismo mapeo etapa → área que
 las tarjetas del dashboard. Ese mapeo está en el cliente

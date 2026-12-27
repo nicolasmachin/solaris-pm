@@ -15,11 +15,10 @@ import { PIPELINE_DEFINITIONS, getStageLabel, isParallelStage } from "./pipeline
 import { getDisplayStage } from "./project.service.js";
 import { countdownForStage, currentStageStart, getSlaMap, type StageCountdown } from "./stage-sla.service.js";
 import {
-  UTE_ACTION_KEYS,
-  calculateTimes,
-  participatesInTiming,
-  isOurAction,
-  type UteActionKey,
+  OBRA_STAGE_SELECT,
+  calcularTiemposUte,
+  obraTerminadaDe,
+  promediosPorTramo,
 } from "./uteProcess.service.js";
 
 // ── Cache corto del mapa de cadencias por recorrido (mismo patrón que getSlaMap) ──
@@ -70,26 +69,6 @@ export interface OpsStageShape {
   status: StageStatus;
   actualStartDate: Date | null;
   actualEndDate: Date | null;
-}
-
-// "¿Quién tiene el turno ahora?" de un trámite UTE no finalizado, según la última
-// acción registrada (misma regla del "tail" de calculateTimes): si la última fue
-// nuestra (un "enviar") → esperamos a UTE; si fue de UTE (una aprobación) → nos
-// toca a nosotros. Devuelve null si el trámite ya está finalizado o sin acciones.
-export type WaitingParty = "US" | "UTE";
-export function waitingParty(
-  process: Record<UteActionKey, Date | null>,
-  finalizedAt: Date | null,
-): WaitingParty | null {
-  if (finalizedAt) return null;
-  let last: { key: UteActionKey; date: Date } | null = null;
-  for (const key of UTE_ACTION_KEYS) {
-    if (!participatesInTiming(key)) continue;
-    const d = process[key];
-    if (d && (!last || d.getTime() > last.date.getTime())) last = { key, date: d };
-  }
-  if (!last) return null;
-  return isOurAction(last.key) ? "UTE" : "US";
 }
 
 // ─── Etapa actual y su vencimiento ────────────────────────────────────────────
@@ -314,26 +293,33 @@ export async function procesoPorEtapa() {
   return { stages };
 }
 
-// Banda UTE del panel: (a) sin habilitar por demora desde la venta, (b) reparto
-// de espera nosotros vs UTE + promedios, (c) promedio de respuesta de UTE por
-// sub-etapa. Reutiliza calculateTimes / waitingParty (motor UTE).
+// Banda UTE del panel: (a) sin habilitar por demora desde la venta, con quién
+// lo tiene ahora; (b) cuántos esperan a Voltia, a UTE o a la obra, y el tiempo
+// acumulado promedio de cada uno; (c) promedio de cada tramo (los 4 de Voltia y
+// los 5 de UTE). Los tramos salen de `calcularTiemposUte`, el mismo cálculo de
+// Métricas, Trámites UTE y el conector.
 export async function panelUte() {
   const now = todayUtc();
   // Todos los trámites: con varios suministros cada cuenta UTE es un trámite
   // aparte, y uno pendiente no puede desaparecer porque el otro ya habilitó.
   const processes = await prisma.uteProcess.findMany({
     where: { deletedAt: null, project: { deletedAt: null, importedFromCsv: false, excludedFromMetrics: false } },
-    include: { project: { select: { id: true, code: true, clientName: true, saleDate: true, createdAt: true, status: true } } },
+    include: {
+      project: {
+        select: { id: true, code: true, clientName: true, saleDate: true, createdAt: true, status: true, stages: OBRA_STAGE_SELECT },
+      },
+    },
   });
+  const conTiempos = processes.map((p) => ({ p, t: calcularTiemposUte(p, obraTerminadaDe(p.project.stages), now) }));
   // Un proyecto archivado no espera nada: solo aporta su historia a los promedios (c).
-  const activos = processes.filter(
-    (p) => p.finalizedAt == null && p.currentStatus !== UteStatus.CERRADO && p.project.status !== ProjectStatus.ARCHIVED,
+  const activos = conTiempos.filter(
+    ({ p }) => p.finalizedAt == null && p.currentStatus !== UteStatus.CERRADO && p.project.status !== ProjectStatus.ARCHIVED,
   );
   const avg = (nums: number[]) => (nums.length ? Math.round((nums.reduce((s, n) => s + n, 0) / nums.length) * 10) / 10 : null);
 
   // (a) Sin habilitar, ordenado por días desde la venta (calendario).
   const sinHabilitar = activos
-    .map((p) => {
+    .map(({ p, t }) => {
       const base = p.project.saleDate ?? p.project.createdAt;
       return {
         id: p.project.id,
@@ -346,48 +332,25 @@ export async function panelUte() {
             : `${p.project.clientName} · suministro ${p.suministro}`,
         diasDesdeVenta: base ? diffInDays(base, now) : 0,
         subEtapa: p.currentStage, // enum UteStage; label en el front
-        esperandoA: waitingParty(p, p.finalizedAt), // "US" | "UTE" | null
+        enManosDe: t.enManosDe, // "VOLTIA" | "UTE" | "OBRA" | null
       };
     })
     .sort((a, b) => b.diasDesdeVenta - a.diasDesdeVenta);
 
-  // (b) Reparto de espera + promedios nuestro vs UTE (sobre activos).
-  let esperandoNosotros = 0;
-  let esperandoUTE = 0;
-  for (const p of activos) {
-    const w = waitingParty(p, p.finalizedAt);
-    if (w === "US") esperandoNosotros++;
-    else if (w === "UTE") esperandoUTE++;
-  }
-  const timesActivos = activos.map((p) => calculateTimes(p, now));
+  // (b) Reparto + tiempo acumulado promedio de los trámites en curso.
+  const cuenta = (d: string) => activos.filter(({ t }) => t.enManosDe === d).length;
   const reparto = {
-    esperandoNosotros,
-    esperandoUTE,
+    esperandoVoltia: cuenta("VOLTIA"),
+    esperandoUTE: cuenta("UTE"),
+    esperandoObra: cuenta("OBRA"),
     totalActivos: activos.length,
-    avgOurDays: avg(timesActivos.map((t) => t.ourTimeDays)),
-    avgUteDays: avg(timesActivos.map((t) => t.uteTimeDays)),
-    avgTotalDays: avg(timesActivos.map((t) => t.totalDays)),
+    avgVoltiaDias: avg(activos.map(({ t }) => t.voltiaDias)),
+    avgUteDias: avg(activos.map(({ t }) => t.uteDias)),
+    avgTotalDias: avg(activos.map(({ t }) => t.totalDias)),
   };
 
-  // (c) Promedio de respuesta de UTE por sub-etapa (par enviada→aprobada),
-  // sobre TODOS los procesos con ese par completo.
-  const pairDays: Record<string, number[]> = { consulta: [], solicitud: [], docs1: [], ensayos: [], finalizacion: [] };
-  for (const p of processes) {
-    if (p.consultaSentAt && p.consultaApprovedAt) pairDays.consulta.push(diffInDays(p.consultaSentAt, p.consultaApprovedAt));
-    if (p.solicitudSentAt && p.proyectoApprovedAt) pairDays.solicitud.push(diffInDays(p.solicitudSentAt, p.proyectoApprovedAt));
-    if (p.docs1SentAt && p.docs1ApprovedAt) pairDays.docs1.push(diffInDays(p.docs1SentAt, p.docs1ApprovedAt));
-    if (p.ensayosSentAt && p.ensayosApprovedAt) pairDays.ensayos.push(diffInDays(p.ensayosSentAt, p.ensayosApprovedAt));
-    if (p.docs2SentAt && p.finalizedAt) pairDays.finalizacion.push(diffInDays(p.docs2SentAt, p.finalizedAt));
-  }
-  const SUB_LABEL: Record<string, string> = {
-    consulta: "Consulta", solicitud: "Solicitud", docs1: "Documentación 1", ensayos: "Ensayos", finalizacion: "Finalización",
-  };
-  const promedioPorSubEtapa = Object.keys(pairDays).map((k) => ({
-    key: k,
-    label: SUB_LABEL[k],
-    avgDias: avg(pairDays[k]),
-    muestras: pairDays[k].length,
-  }));
+  // (c) Promedio por tramo, sobre todos los trámites con el tramo cerrado.
+  const porTramo = promediosPorTramo(conTiempos.map(({ t }) => t));
 
-  return { sinHabilitar, reparto, promedioPorSubEtapa };
+  return { sinHabilitar, reparto, porTramo };
 }

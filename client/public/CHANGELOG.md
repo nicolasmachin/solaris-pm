@@ -1,5 +1,18 @@
 # Novedades
 
+## v16.7
+
+### 27 de diciembre de 2026
+
+#### Trámites UTE: tiempos de Voltia y de UTE por tramo
+
+- Los tiempos del trámite se reparten en tramos. Voltia tiene cuatro: desde que la obra se marca como terminada hasta mandar la solicitud, y lo que se tarda en mandar los documentos 1, los ensayos y los documentos finales después de cada aprobación. UTE tiene cinco: de cada envío hasta su aprobación, y de los documentos finales a la habilitación.
+- La espera entre la consulta aprobada y la obra terminada ya no se le cuenta a Voltia: es la agenda de la obra. Por eso los días de Voltia bajan en los trámites que esperaban su fecha de obra.
+- En Métricas se ven los nueve tramos, cada uno con su promedio, y la suma de los de Voltia y la de los de UTE.
+- En el Dashboard, cada trámite sin habilitar dice si lo tiene Voltia, UTE o si espera la obra, y se ve el promedio de cada tramo.
+- En Trámites UTE, al abrir un trámite se ven sus tramos y quién lo tiene ahora. Arriba de la lista hay un enlace a los promedios en Métricas.
+- El portal del cliente sigue mostrando solo las fechas de cada etapa del trámite.
+
 ## v16.6
 
 ### 26 de diciembre de 2026
