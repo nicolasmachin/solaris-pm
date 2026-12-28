@@ -1,4 +1,4 @@
-import { Prisma, StageStatus, StageType, UteStage, UteStatus } from "@prisma/client";
+import { Prisma, ProjectStatus, StageStatus, StageType, UteStage, UteStatus } from "@prisma/client";
 
 import { diffInDays, startOfUtcDay } from "../utils/dates.js";
 import { serializeDate, serializeDateOnly } from "../utils/serialization.js";
@@ -192,6 +192,14 @@ export function calcularTiemposUte(
   return { tramos, voltiaDias, uteDias, totalDias: voltiaDias + uteDias, enManosDe };
 }
 
+/**
+ * Cambios de equipo que se marcan en la evolución de los tiempos de Métricas,
+ * para ver su efecto. Fecha YYYY-MM-DD (Uruguay).
+ */
+export const UTE_HITOS_EQUIPO: Array<{ fecha: string; label: string }> = [
+  { fecha: "2026-04-24", label: "Luna se hace cargo de la tramitación" },
+];
+
 /** Fecha de obra terminada: el cierre de la etapa Ejecución de obra del proyecto. */
 export function obraTerminadaDe(
   stages: Array<{ name: StageType; status: StageStatus; actualEndDate: Date | null }>,
@@ -288,6 +296,7 @@ export type SerializedUteProcess = {
     clientEmail: string | null;
     uteCodigoPS: string | null;
     uteCodigoAS: string | null;
+    status: ProjectStatus;
   };
   /** Suministro (cuenta UTE) de este trámite; 1 = el principal. */
   suministro: number;
@@ -349,6 +358,7 @@ export function serializeUteProcess(row: UteProcessRow, now: Date = new Date()):
       clientEmail: row.project.clientEmail,
       uteCodigoPS: row.project.uteCodigoPS,
       uteCodigoAS: row.project.uteCodigoAS,
+      status: row.project.status,
     },
     suministro: row.suministro,
     suministrosTotal: row.project._count.uteProcesses,
@@ -402,6 +412,8 @@ export const UTE_PROCESS_INCLUDE = {
       clientEmail: true,
       uteCodigoPS: true,
       uteCodigoAS: true,
+      // Un trámite de un proyecto archivado no está en curso.
+      status: true,
       // Para rotular el trámite cuando el proyecto tiene varios suministros.
       uteDocumentConfigs: { select: { suministro: true, cuentaUte: true, ps: true, asUte: true } },
       _count: { select: { uteProcesses: { where: { deletedAt: null } } } },

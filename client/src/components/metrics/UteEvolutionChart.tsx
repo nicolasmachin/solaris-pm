@@ -3,7 +3,12 @@ import { TrendingDown, TrendingUp, Minus } from 'lucide-react';
 import {
   Bar,
   BarChart,
+  CartesianGrid,
   Cell,
+  Legend,
+  Line,
+  LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -51,144 +56,117 @@ export function UteEvolutionChart() {
     );
   }
 
-  const tramiteValues = data.quarters.map((q) => ({
+  const serie = data.quarters.map((q) => ({
     label: q.label,
-    value: q.tiempoTotalDias.promedio,
-    n: q.cantidadTramitesFinalizados,
+    total: q.tiempoTotalDias.promedio,
+    voltia: q.tiempoVoltiaDias.promedio,
+    ute: q.tiempoUteDias.promedio,
+    incompleto:
+      q.tiempoTotalDias.tramosConDato < q.tiempoTotalDias.tramos
+        ? `${q.tiempoTotalDias.tramosConDato} de ${q.tiempoTotalDias.tramos} tramos con dato`
+        : null,
   }));
-  const voltiaValues = data.quarters.map((q) => ({
-    label: q.label,
-    value: q.tiempoVoltiaDias.promedio,
-    n: q.cantidadTramitesFinalizados,
-  }));
-  const uteValues = data.quarters.map((q) => ({
-    label: q.label,
-    value: q.tiempoUteDias.promedio,
-    n: q.cantidadTramitesFinalizados,
-  }));
-  const totalFinalizados = data.quarters.reduce((s, q) => s + q.cantidadTramitesFinalizados, 0);
+  const labelDeQuarter = (key: string) => data.quarters.find((q) => q.quarter === key)?.label;
+  const hitos = data.hitos
+    .map((h) => ({ ...h, label: h.label, x: labelDeQuarter(h.quarter) }))
+    .filter((h): h is typeof h & { x: string } => h.x != null);
 
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-sm font-semibold text-[var(--color-text-primary)]">Evolución de tiempos UTE</p>
+        <p className="text-sm font-semibold text-[var(--color-text-primary)]">Evolución de tiempos UTE por trimestre</p>
         <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">
-          Tarjetas grandes: promedio por trámite finalizado en el Q. Mini cards: cada etapa
-          cerrada asignada al Q de su cierre. Tendencia vs promedio últimos 4 Q.
+          Cada tramo cuenta en el trimestre en que se cerró. Voltia y UTE son la suma de los promedios de sus
+          tramos en ese trimestre; si en un trimestre a alguno le falta un tramo, ese punto queda sin dato. La
+          línea punteada marca un cambio en el equipo. Tendencia: último trimestre con dato contra el promedio
+          de los últimos 4.
         </p>
-        {totalFinalizados === 0 && (
-          <p className="text-[10px] text-[var(--color-text-muted)] mt-1 italic">
-            Aún no hay trámites finalizados. Las 3 tarjetas grandes se llenan al cerrar el primero;
-            mientras tanto las mini cards muestran la evolución por etapa.
-          </p>
-        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <TrendCard
-          title="Tiempo Total"
-          subtitle="Por trámite finalizado (suma todas las etapas)"
-          color={COLOR_TOTAL}
-          tendencia={data.tendencias.tiempoTotal}
-          values={tramiteValues}
-        />
-        <TrendCard
-          title="Tiempo Voltia"
-          subtitle="Por trámite: suma de etapas Voltia"
-          color={COLOR_VOLTIA}
-          tendencia={data.tendencias.tiempoVoltia}
-          values={voltiaValues}
-        />
-        <TrendCard
-          title="Tiempo UTE"
-          subtitle="Por trámite: suma de etapas UTE"
-          color={COLOR_UTE}
-          tendencia={data.tendencias.tiempoUte}
-          values={uteValues}
-        />
+      <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4 space-y-3">
+        <div className="flex flex-wrap gap-4">
+          <TrendHeader title="Total" color={COLOR_TOTAL} tendencia={data.tendencias.tiempoTotal} />
+          <TrendHeader title="Voltia" color={COLOR_VOLTIA} tendencia={data.tendencias.tiempoVoltia} />
+          <TrendHeader title="UTE" color={COLOR_UTE} tendencia={data.tendencias.tiempoUte} />
+        </div>
+        <div className="h-64">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={serie} margin={{ top: 24, right: 36, bottom: 4, left: 4 }}>
+              <CartesianGrid stroke="var(--color-border)" strokeDasharray="2 4" vertical={false} />
+              <XAxis
+                dataKey="label"
+                tick={{ fontSize: 10, fill: 'var(--color-text-muted)', fontFamily: 'monospace' }}
+                axisLine={false}
+                tickLine={false}
+                interval={0}
+              />
+              <YAxis
+                tick={{ fontSize: 10, fill: 'var(--color-text-muted)', fontFamily: 'monospace' }}
+                axisLine={false}
+                tickLine={false}
+                width={32}
+                unit="d"
+              />
+              <Tooltip
+                contentStyle={TOOLTIP_STYLE}
+                labelStyle={{ color: 'var(--color-text-primary)', fontWeight: 600, marginBottom: 2 }}
+                formatter={(value, name) => [value == null ? '—' : `${value} días`, String(name)]}
+                labelFormatter={(label, items) => {
+                  const inc = items?.[0]?.payload?.incompleto as string | null | undefined;
+                  return inc ? `${label} · ${inc}` : String(label);
+                }}
+              />
+              <Legend wrapperStyle={{ fontSize: 11 }} />
+              {hitos.map((h) => (
+                <ReferenceLine
+                  key={h.fecha}
+                  x={h.x}
+                  stroke="var(--color-text-secondary)"
+                  strokeDasharray="4 4"
+                  label={{ value: `${h.label} (${fechaCorta(h.fecha)})`, position: 'top', fontSize: 10, fill: 'var(--color-text-secondary)' }}
+                />
+              ))}
+              <Line type="linear" dataKey="total" name="Total" stroke={COLOR_TOTAL} strokeWidth={2} dot={{ r: 3 }} connectNulls isAnimationActive={false} />
+              <Line type="linear" dataKey="voltia" name="Voltia" stroke={COLOR_VOLTIA} strokeWidth={2} dot={{ r: 3 }} connectNulls isAnimationActive={false} />
+              <Line type="linear" dataKey="ute" name="UTE" stroke={COLOR_UTE} strokeWidth={2} dot={{ r: 3 }} connectNulls isAnimationActive={false} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
       </div>
 
       <div>
         <p className="text-xs font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider mb-2">
-          Por etapa
+          Por tramo
         </p>
-        <StagesGrid quarters={data.quarters} />
+        <StagesGrid quarters={data.quarters} hitos={hitos} />
       </div>
     </div>
   );
 }
 
-function TrendCard({
-  title,
-  subtitle,
-  color,
-  tendencia,
-  values,
-}: {
-  title: string;
-  subtitle: string;
-  color: string;
-  tendencia: UteTendencia;
-  values: Array<{ label: string; value: number | null; n: number }>;
-}) {
+const TOOLTIP_STYLE = {
+  background: 'var(--color-bg-app)',
+  border: '1px solid var(--color-border)',
+  borderRadius: 6,
+  fontSize: 11,
+  padding: '6px 10px',
+  color: 'var(--color-text-primary)',
+};
+
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function fechaCorta(iso: string): string {
+  return `${Number(iso.slice(8, 10))}-${MESES[Number(iso.slice(5, 7)) - 1]}`;
+}
+
+function TrendHeader({ title, color, tendencia }: { title: string; color: string; tendencia: UteTendencia }) {
   return (
-    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4 space-y-3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-wider font-mono text-[var(--color-text-muted)]">{title}</p>
-          <p className="text-[10px] text-[var(--color-text-muted)] mt-0.5">{subtitle}</p>
-          <div className="mt-2">
-            <TrendBadge tendencia={tendencia} />
-          </div>
-        </div>
-        <div className="text-right shrink-0">
-          <p className="text-3xl font-bold tabular-nums leading-none" style={{ color }}>
-            {tendencia.ultimoQ != null ? tendencia.ultimoQ : '—'}
-          </p>
-          <p className="text-[10px] text-[var(--color-text-muted)] mt-1">días</p>
-        </div>
-      </div>
-      <div className="h-32">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={values} margin={{ top: 4, right: 4, bottom: 4, left: 4 }}>
-            <XAxis
-              dataKey="label"
-              tick={{ fontSize: 10, fill: 'var(--color-text-muted)', fontFamily: 'monospace' }}
-              axisLine={false}
-              tickLine={false}
-              interval={0}
-            />
-            <YAxis
-              tick={{ fontSize: 10, fill: 'var(--color-text-muted)', fontFamily: 'monospace' }}
-              axisLine={false}
-              tickLine={false}
-              width={28}
-            />
-            <Tooltip
-              cursor={{ fill: 'var(--color-bg-card-hover)', opacity: 0.4 }}
-              contentStyle={{
-                background: 'var(--color-bg-app)',
-                border: '1px solid var(--color-border)',
-                borderRadius: 6,
-                fontSize: 11,
-                padding: '6px 10px',
-                color: 'var(--color-text-primary)',
-              }}
-              labelStyle={{ color: 'var(--color-text-primary)', fontWeight: 600, marginBottom: 2 }}
-              itemStyle={{ color: 'var(--color-text-primary)' }}
-              formatter={(value, _name, item) => {
-                const n = (item?.payload?.n as number | undefined) ?? 0;
-                return [`${value} días (${n} trámite${n === 1 ? '' : 's'})`, 'Promedio'];
-              }}
-            />
-            <Bar dataKey="value" radius={[4, 4, 0, 0]} isAnimationActive={false}>
-              {values.map((_, i) => (
-                <Cell key={i} fill={i === values.length - 1 ? color : `${color}80`} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+    <div className="flex items-center gap-2">
+      <span className="w-2.5 h-2.5 rounded-full" style={{ background: color }} />
+      <span className="text-[11px] uppercase tracking-wider font-mono text-[var(--color-text-muted)]">{title}</span>
+      <span className="text-lg font-bold tabular-nums" style={{ color }}>
+        {tendencia.ultimoQ != null ? `${tendencia.ultimoQ}d` : '—'}
+      </span>
+      <TrendBadge tendencia={tendencia} />
     </div>
   );
 }
@@ -228,7 +206,7 @@ function TrendBadge({ tendencia }: { tendencia: UteTendencia }) {
   );
 }
 
-function StagesGrid({ quarters }: { quarters: UteQuarter[] }) {
+function StagesGrid({ quarters, hitos }: { quarters: UteQuarter[]; hitos: Array<{ fecha: string; x: string }> }) {
   const last = quarters[quarters.length - 1];
   if (!last) return null;
 
@@ -263,9 +241,10 @@ function StagesGrid({ quarters }: { quarters: UteQuarter[] }) {
           key={stage.stageName}
           label={stage.stageLabel}
           responsible={stage.responsible}
-          current={stage.promedio}
+          current={[...series].reverse().find((v) => v.value != null)?.value ?? null}
           totalObs={totalObs}
           series={series}
+          hitos={hitos}
         />
       ))}
     </div>
@@ -278,12 +257,14 @@ function MiniTrendCard({
   current,
   totalObs,
   series,
+  hitos,
 }: {
   label: string;
   responsible: UteResponsible;
   current: number | null;
   totalObs: number;
   series: Array<{ label: string; value: number | null }>;
+  hitos: Array<{ fecha: string; x: string }>;
 }) {
   const color = colorForResponsible(responsible);
   return (
@@ -309,6 +290,10 @@ function MiniTrendCard({
       <div className="h-12">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={series} margin={{ top: 2, right: 2, bottom: 2, left: 2 }}>
+            <XAxis dataKey="label" hide />
+            {hitos.map((h) => (
+              <ReferenceLine key={h.fecha} x={h.x} stroke="var(--color-text-muted)" strokeDasharray="3 3" />
+            ))}
             <Tooltip
               cursor={{ fill: 'var(--color-bg-card-hover)', opacity: 0.4 }}
               contentStyle={{

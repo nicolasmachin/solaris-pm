@@ -267,7 +267,16 @@ ese momento (Voltia, UTE o esperando que se termine la obra) y los días de cada
 tramo. Un tramo «en curso» todavía no se cerró y cuenta hasta hoy. Los promedios
 de todos los trámites están en **Métricas**: arriba de la lista hay un enlace.
 En el **Dashboard** se ve el resumen: quién tiene cada trámite sin habilitar y el
-promedio de cada tramo.
+promedio de cada tramo. La tarjeta **Trámites UTE sin avance** muestra los que
+llevan diez días o más sin un hito nuevo y quién los tiene; no incluye los que
+solo esperan que se termine la obra.
+
+**La evolución en Métricas.** Un gráfico por trimestre muestra cómo vienen los
+tiempos de Voltia, los de UTE y el total. Cada tramo cuenta en el trimestre en que
+se cerró: un trámite que cruza dos trimestres reparte sus tramos entre los dos.
+Si en un trimestre falta algún tramo, ese punto queda sin dato, porque la suma
+saldría más corta de lo real. Una línea punteada marca cuándo cambió la persona a
+cargo de la tramitación, para ver qué pasó con los tiempos desde ese día.
 
 *Por escribir: el trámite dentro de la ficha, los documentos UTE.*
 
@@ -277,7 +286,7 @@ promedio de cada tramo.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
-| 0.10 | 27 de diciembre de 2026 | Se explica cómo se miden los tiempos del trámite: cuatro tiempos de Voltia, el primero desde la obra terminada, y cinco de UTE. La espera de la obra no cuenta para nadie. Dónde se ven en Trámites UTE, Métricas y el Dashboard. |
+| 0.10 | 27 de diciembre de 2026 | Se explica cómo se miden los tiempos del trámite: cuatro tiempos de Voltia, el primero desde la obra terminada, y cinco de UTE. La espera de la obra no cuenta para nadie. Dónde se ven en Trámites UTE, Métricas y el Dashboard, y la evolución por trimestre con la marca del cambio de responsable. |
 | 0.9 | 20 de noviembre de 2026 | Los trámites con UTE Comercial se pueden pedir desde la sección Comercial con el botón «Pedir trámite a UTE», para un proyecto o para un cliente sin proyecto (un contacto, que se puede dar de alta en el momento). La lista se divide en «Con proyecto» y «Sin proyecto», y desde cada trámite se bajan el formulario enviado y la factura de UTE. Cada trámite suma la fecha en que se mandó el DAR, entre la del pedido y la de resolución. |
 | 0.8 | 18 de noviembre de 2026 | Se agrega el capítulo de los trámites con UTE Comercial (aumentos de potencia, servicios nuevos, provisorios): qué son, sus estados y cómo se siguen en la sección Comercial de Trámites UTE. |
 | 0.7 | 12 de octubre de 2026 | En el detalle de cada trámite se agrega el bloque Comentarios y archivos: Tramitación comenta y sube los papeles desde el trámite, sin ir a la pantalla del proyecto, y todo aparece en la ficha del cliente. |

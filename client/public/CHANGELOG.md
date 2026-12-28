@@ -13,6 +13,15 @@
 - En Trámites UTE, al abrir un trámite se ven sus tramos y quién lo tiene ahora. Arriba de la lista hay un enlace a los promedios en Métricas.
 - El portal del cliente sigue mostrando solo las fechas de cada etapa del trámite.
 
+#### Métricas: evolución de los tiempos de UTE
+
+- En Métricas, la evolución de los tiempos de UTE pasa a ser un gráfico por trimestre con tres líneas: Voltia, UTE y el total. Cada tramo cuenta en el trimestre en que se cerró.
+- El gráfico marca con una línea punteada cuándo Luna se hizo cargo de la tramitación, para ver cómo cambiaron los tiempos desde entonces. La misma marca aparece en los gráficos de cada tramo.
+
+#### Arreglos
+
+- En el Dashboard, «Trámites UTE sin avance» ya no muestra trámites habilitados ni de proyectos archivados, ni los que solo esperan la obra. Dice si lo tiene Voltia o UTE con el mismo cálculo de Métricas, y en el celular la etiqueta ya no se sale de la tarjeta.
+
 ## v16.6
 
 ### 26 de diciembre de 2026

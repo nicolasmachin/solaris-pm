@@ -170,6 +170,7 @@ import {
   type UteTiempos,
   UTE_TRAMOS,
   UTE_TRAMO_CIERRE,
+  UTE_HITOS_EQUIPO,
   deriveStage,
   hitosFaltantes,
   serializeUteProcess,
@@ -10537,12 +10538,12 @@ export async function registerApiRoutes(app: FastifyInstance) {
   // Dos modelos conviven en este endpoint, los dos sobre los tramos de
   // calcularTiemposUte (4 de Voltia, 5 de UTE; la espera de la obra no cuenta):
   //
-  // 1) Tarjetas grandes (Tiempo Total / Voltia / UTE): SOLO trámites
-  //    finalizados. Cada trámite se asigna al Q de su `finalizedAt` y aporta UN
-  //    valor a cada estadística (promedio/mediana/min/max).
+  // Cada tramo cerrado se asigna al Q del hito que lo cierra (un trámite cruza
+  // trimestres; cada tramo se mide una sola vez, cuando termina). Los tramos en
+  // curso no entran: aparecen en el Q en que se cierran.
   //
-  // 2) Mini cards "por tramo": cada tramo cerrado se asigna al Q del hito que
-  //    lo cierra, independientemente del estado del trámite.
+  // Totales del Q (Voltia / UTE / total): suma de los promedios de sus tramos en
+  // el Q, igual que los totales generales de Métricas.
   //
   // Q se incluye si tiene datos en cualquiera de los dos modelos.
   //
@@ -10584,15 +10585,6 @@ export async function registerApiRoutes(app: FastifyInstance) {
       if (nums.length === 0) return null;
       return Math.round((nums.reduce((s, n) => s + n, 0) / nums.length) * 10) / 10;
     }
-    function stats(nums: number[]) {
-      return {
-        promedio: avg(nums),
-        mediana: median(nums),
-        min: nums.length > 0 ? Math.min(...nums) : null,
-        max: nums.length > 0 ? Math.max(...nums) : null,
-        cantidad: nums.length,
-      };
-    }
 
     // Tramos de calcularTiemposUte (los mismos de Métricas y del Dashboard).
     // Cada tramo cerrado se asigna al trimestre de la fecha del hito que lo cierra.
@@ -10630,15 +10622,11 @@ export async function registerApiRoutes(app: FastifyInstance) {
     }
 
     const builtQuarters = allQuarters.map((quarter) => {
-      // Top cards: trámites finalizados en este Q, agregados por trámite.
       const finishedInQ = finalizedTotals.filter(
         (t) => t.finalizedAt >= quarter.start && t.finalizedAt < quarter.end,
       );
-      const totalsTotal = finishedInQ.map((t) => t.tiempoTotal);
-      const totalsVoltia = finishedInQ.map((t) => t.tiempoVoltia);
-      const totalsUte = finishedInQ.map((t) => t.tiempoUte);
 
-      // Mini cards: cada etapa cerrada en este Q.
+      // Cada tramo cerrado en este Q.
       const stagesInQ = allClosed.filter(
         (s) => s.fechaCierre >= quarter.start && s.fechaCierre < quarter.end,
       );
@@ -10654,14 +10642,30 @@ export async function registerApiRoutes(app: FastifyInstance) {
         };
       });
 
+      // Totales del Q: suma de los promedios de los tramos de cada dueño que
+      // cerraron en el Q (el mismo criterio de los totales generales). Si a un
+      // dueño le falta algún tramo en el Q, la suma quedaría corta y engañaría:
+      // va sin dato (null), y se informa cuántos tramos tuvieron dato.
+      const suma = (dueno: "VOLTIA" | "UTE" | null) => {
+        const tramos = porEtapa.filter((e) => dueno == null || e.responsible === dueno);
+        const conDato = tramos.filter((e) => e.promedio != null);
+        return {
+          promedio: conDato.length === tramos.length
+            ? Math.round(conDato.reduce((acc, e) => acc + (e.promedio ?? 0), 0) * 10) / 10
+            : null,
+          tramosConDato: conDato.length,
+          tramos: tramos.length,
+        };
+      };
+
       return {
         quarter: quarter.key,
         label: quarter.label,
         cantidadTramitesFinalizados: finishedInQ.length,
         cantidadEtapasCerradas: stagesInQ.length,
-        tiempoTotalDias: stats(totalsTotal),
-        tiempoVoltiaDias: stats(totalsVoltia),
-        tiempoUteDias: stats(totalsUte),
+        tiempoTotalDias: suma(null),
+        tiempoVoltiaDias: suma("VOLTIA"),
+        tiempoUteDias: suma("UTE"),
         porEtapa,
       };
     });
@@ -10701,7 +10705,13 @@ export async function registerApiRoutes(app: FastifyInstance) {
       tiempoUte: tendencia(quarters.map((qq) => qq.tiempoUteDias.promedio)),
     };
 
-    return { quarters, tendencias };
+    // Cambios de equipo que se marcan en el gráfico, para ver su efecto en los tiempos.
+    const hitos = UTE_HITOS_EQUIPO.map((h) => ({
+      ...h,
+      quarter: `${h.fecha.slice(0, 4)}-Q${Math.floor((Number(h.fecha.slice(5, 7)) - 1) / 3) + 1}`,
+    }));
+
+    return { quarters, tendencias, hitos };
   });
 
   // ─── Dev test endpoint + Finanzas + Stock ───────────────────────────────────

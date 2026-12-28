@@ -39,9 +39,6 @@ const AREA_TILE_LABEL: Record<AreaName, string> = {
   CX: "Experiencia Solar",
 };
 
-const ACTION_SIDE: Record<UteActionKey, "ours" | "ute"> = Object.fromEntries(
-  UTE_ACTIONS_ORDERED.map(a => [a.key, a.side]),
-) as Record<UteActionKey, "ours" | "ute">;
 const UTE_DATE_KEYS: UteActionKey[] = UTE_ACTIONS_ORDERED.map(a => a.key);
 
 function todayLocal(): Date {
@@ -224,7 +221,7 @@ interface UteRow {
   stage: string;
   status: string;
   daysIdle: number;
-  side: "ours" | "ute";
+  enManosDe: "VOLTIA" | "UTE" | "OBRA" | null;
 }
 
 function UteSinAvanceCard({ userId, isAdmin }: { userId: string | null; isAdmin: boolean }) {
@@ -251,34 +248,32 @@ function UteSinAvanceCard({ userId, isAdmin }: { userId: string | null; isAdmin:
   const rows = useMemo<UteRow[]>(() => {
     const today = todayLocal();
     return utes
-      .filter(u => u.currentStage !== "FINALIZADO")
+      // En curso: sin habilitar, no cerrado y de un proyecto no archivado. La etapa
+      // sola no alcanza: puede quedar fijada a mano en una anterior con el trámite ya cerrado.
+      .filter(u => u.currentStage !== "FINALIZADO" && !u.finalizedAt && u.currentStatus !== "CERRADO")
+      .filter(u => u.project.status !== "ARCHIVED")
+      // Esperando la obra no es un trámite trabado: es la agenda.
+      .filter(u => u.enManosDe !== "OBRA")
       .filter(u => myProjectIds === null || myProjectIds.has(u.projectId))
       .map((u: UteProcess): UteRow | null => {
-        // Encontrar la última fecha y qué key fue
-        let lastKey: UteActionKey | null = null;
+        // Días desde el último movimiento del trámite.
         let lastDate: string | null = null;
         for (const key of UTE_DATE_KEYS) {
           const v = u[key];
-          if (v && (!lastDate || v > lastDate)) {
-            lastDate = v;
-            lastKey = key;
-          }
+          if (v && (!lastDate || v > lastDate)) lastDate = v;
         }
         // Si no hay fecha, usamos createdAt como referencia
         const refDate = lastDate ?? u.createdAt.slice(0, 10);
         const days = Math.floor((today.getTime() - new Date(refDate).getTime()) / (24 * 60 * 60 * 1000));
         if (days < 10) return null;
-        // Si no hay key (ningún sentAt/approvedAt cargado), bloquea Nosotros (hay que arrancar).
-        const side: "ours" | "ute" = lastKey ? (ACTION_SIDE[lastKey] === "ours" ? "ute" : "ours") : "ours";
-        // Lógica del side: si la última acción fue NUESTRA (envío) → estamos esperando
-        // a UTE → bloquea UTE. Si fue de UTE (caso abierto, aprobación) → bloquea Nosotros.
         return {
           id: u.id,
           client: u.project.clientName,
           stage: UTE_STAGE_LABEL[u.currentStage],
           status: UTE_STATUS_LABEL[u.currentStatus].toLowerCase(),
           daysIdle: days,
-          side,
+          // Quién lo tiene: el mismo cálculo por tramos de Trámites UTE y Métricas.
+          enManosDe: u.enManosDe,
         };
       })
       .filter((r): r is UteRow => r !== null)
@@ -310,13 +305,13 @@ function UteSinAvanceCard({ userId, isAdmin }: { userId: string | null; isAdmin:
                 key={r.id}
                 to={`/tramites-ute?openId=${r.id}`}
                 className={klass(
-                  "grid grid-cols-[1fr_auto_auto] gap-3 items-center px-3 py-2.5 rounded-lg border cursor-pointer transition-colors",
+                  "grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 items-center px-3 py-2.5 rounded-lg border cursor-pointer transition-colors",
                   isCritical
                     ? "bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800/50 hover:bg-red-100/60 dark:hover:bg-red-950/50"
                     : "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/50 hover:bg-amber-100/60 dark:hover:bg-amber-950/50",
                 )}
               >
-                <div>
+                <div className="min-w-0">
                   <div className="text-sm font-semibold text-[var(--color-text-primary)] truncate">{r.client}</div>
                   <div className="text-[10px] text-[var(--color-text-muted)] mt-0.5">{r.stage} · {r.status}</div>
                 </div>
@@ -332,7 +327,7 @@ function UteSinAvanceCard({ userId, isAdmin }: { userId: string | null; isAdmin:
                     ? "border-red-300 text-red-700 dark:text-red-400 dark:border-red-700"
                     : "border-amber-300 text-amber-700 dark:text-amber-400 dark:border-amber-700",
                 )}>
-                  {r.side === "ute" ? "UTE" : "Nosotros"}
+                  {r.enManosDe === "UTE" ? "UTE" : r.enManosDe === "OBRA" ? "Obra" : r.enManosDe === "VOLTIA" ? "Voltia" : "Sin iniciar"}
                 </span>
               </Link>
             );

@@ -56,6 +56,19 @@ Nueve tramos, cada uno de un hito a otro (`TRAMOS` / `UTE_TRAMOS`):
 - `enManosDe`: dueño del tramo en curso, u `OBRA` si la consulta está aprobada,
   la obra no terminó y la solicitud no salió.
 - Los promedios por tramo (`promediosPorTramo()`) usan solo los tramos cerrados.
+- **Por trimestre** (`/metrics/ute/quarterly-evolution`, `UteEvolutionChart`): cada
+  tramo cerrado cuenta en el trimestre del hito que lo cierra (`UTE_TRAMO_CIERRE`).
+  Un trámite cruza trimestres; cada tramo se mide una sola vez, cuando termina, y
+  los tramos en curso no entran hasta cerrarse. El total de Voltia (o de UTE) de
+  un trimestre es la suma de los promedios de sus tramos en ese trimestre; si a
+  un dueño le falta algún tramo en el trimestre, ese punto va sin dato (una suma
+  incompleta engañaría). Las tarjetas por trámite finalizado se sacaron.
+- **Marcas de equipo** (`UTE_HITOS_EQUIPO` en `uteProcess.service.ts`): cambios de
+  quien tramita, dibujados como línea punteada en el gráfico. Hoy: 24-abr-2026,
+  Luna se hace cargo (fecha de alta de su usuario; a confirmar). Para sumar otra,
+  se agrega una entrada.
+- Hay hitos cargados en serio desde el 2.º trimestre de 2026; antes, pocos casos
+  sueltos.
 
 Dónde se ve: **Métricas** tiene el detalle (los 9 tramos por separado y sumados);
 el **Dashboard**, el resumen (quién tiene cada trámite y el promedio por tramo);
@@ -76,6 +89,13 @@ Dashboard con el guard de operaciones.
 
 ## Casos borde
 
+- **Etapa fijada a mano con el trámite ya cerrado** (`stageManuallySet`, p. ej.
+  «Docs 2» con `finalizedAt` y `CERRADO`). Cualquier lista de trámites en curso
+  tiene que mirar `finalizedAt`/`currentStatus` y el estado del proyecto, no la
+  etapa: la tarjeta «Trámites UTE sin avance» del Dashboard (`Dashboard.tsx`)
+  filtraba solo por etapa y mostraba habilitados como trabados. Ahora excluye
+  cerrados, archivados (`project.status`, que se serializa desde el 27-dic-2026) y
+  los que esperan la obra, y toma quién lo tiene de `enManosDe`.
 - **Obra marcada como terminada después de mandar la solicitud** (pasa: se cierra
   la etapa tarde). El tramo 1 de Voltia da 0. En producción, al 27-dic-2026, eran
   9 de 63 trámites con solicitud.

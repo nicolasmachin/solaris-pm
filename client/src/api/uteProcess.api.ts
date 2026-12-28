@@ -38,6 +38,7 @@ export type UteProcess = {
     clientEmail: string | null;
     uteCodigoPS: string | null;
     uteCodigoAS: string | null;
+    status: "PROSPECT" | "ACTIVE" | "COMPLETED" | "PAUSED" | "ARCHIVED";
   };
   /** Suministro (cuenta UTE) del trámite; 1 = el principal. */
   suministro: number;
@@ -293,12 +294,12 @@ export type UteResponsible = "VOLTIA" | "UTE";
 
 export type UteDireccion = "MEJORANDO" | "EMPEORANDO" | "ESTABLE";
 
-export type UteStats = {
+/** Suma de los promedios de los tramos que cerraron en el trimestre. */
+export type UteSumaTramos = {
   promedio: number | null;
-  mediana: number | null;
-  min: number | null;
-  max: number | null;
-  cantidad: number;
+  /** Tramos con dato en el trimestre: si es menor que `tramos`, la suma queda corta. */
+  tramosConDato: number;
+  tramos: number;
 };
 
 export type UteQuarter = {
@@ -306,9 +307,9 @@ export type UteQuarter = {
   label: string;
   cantidadTramitesFinalizados: number;
   cantidadEtapasCerradas: number;
-  tiempoTotalDias: UteStats;
-  tiempoVoltiaDias: UteStats;
-  tiempoUteDias: UteStats;
+  tiempoTotalDias: UteSumaTramos;
+  tiempoVoltiaDias: UteSumaTramos;
+  tiempoUteDias: UteSumaTramos;
   porEtapa: Array<{
     stageName: string;
     stageLabel: string;
@@ -333,6 +334,8 @@ export type UteQuarterlyEvolution = {
     tiempoVoltia: UteTendencia;
     tiempoUte: UteTendencia;
   };
+  /** Cambios de equipo marcados en el gráfico. */
+  hitos: Array<{ fecha: string; label: string; quarter: string }>;
 };
 
 export async function getUteQuarterlyEvolution(): Promise<UteQuarterlyEvolution> {
