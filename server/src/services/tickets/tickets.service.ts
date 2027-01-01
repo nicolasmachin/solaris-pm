@@ -1,3 +1,4 @@
+import { DISPARADOR_TICKET_ABIERTO, emitirHecho } from "../avisos/emitir.js";
 import {
   AuditAction,
   AuditEntityType,
@@ -140,6 +141,17 @@ export async function crearTicket(params: {
   // Un reclamo del cliente se responde el mismo día hábil: Experiencia Solar se
   // tiene que enterar en el momento, no en el resumen de la mañana siguiente.
   if (params.origenCliente) await avisarReclamoNuevo(ticket);
+  // Abierto por el equipo: el aviso automático al cliente (mail, si tiene), si
+  // está configurado y activo en Administración → Avisos automáticos.
+  else {
+    const app = process.env.PUBLIC_APP_URL || "https://app.voltia.com.uy";
+    emitirHecho({
+      disparador: DISPARADOR_TICKET_ABIERTO,
+      projectId: ticket.projectId,
+      ref: ticket.id,
+      datosFijos: { "ticket.titulo": ticket.titulo, "ticket.link": `${app}/portal/tickets/${ticket.id}` },
+    });
+  }
 
   return ticket;
 }

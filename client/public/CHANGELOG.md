@@ -11,6 +11,7 @@
 
 #### Soporte: reclamos ligados al caso y avisos en el celular
 
+- Cuando alguien del equipo le abre un ticket a un cliente, Voltia PM le puede mandar un mail con el link para seguirlo en el portal, si tiene mail cargado. Se configura y se activa en Administración → Avisos automáticos (grupo Soporte, «Se le abrió un ticket de soporte»). Si el ticket lo abrió el cliente, no sale.
 - En la mesa de Soporte, el reclamo creado desde un caso queda ligado a ese caso, y el reclamo muestra de qué caso nació.
 - La mesa de Soporte ofrece activar los avisos en el celular o la computadora, si no están prendidos: los casos nuevos avisan por ahí.
 - Las plantas Huawei también marcan «Se repite» cuando se cayeron otra vez en la semana.

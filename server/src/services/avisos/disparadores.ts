@@ -217,6 +217,14 @@ DISPARADORES.push(
     variables: [],
   },
   {
+    clave: "soporte.ticket_abierto",
+    grupo: "Soporte",
+    etiqueta: "Se le abrió un ticket de soporte",
+    cuando:
+      "Cuando alguien del equipo abre un ticket (reclamo) para su instalación, desde Voltia PM o desde la mesa de Soporte. No sale si el ticket lo abrió el cliente desde el portal: ya lo sabe.",
+    variables: ["ticket.titulo", "ticket.link"],
+  },
+  {
     clave: "soporte.sin_comunicacion",
     grupo: "Soporte",
     etiqueta: "La planta lleva 24 horas sin comunicar",
@@ -241,6 +249,8 @@ export const VARIABLES: Record<string, { etiqueta: string; ejemplo: string }> = 
     etiqueta: "Link para entrar, con el usuario ya escrito",
     ejemplo: "https://app.voltia.com.uy/login?usuario=maria.perez",
   },
+  "ticket.titulo": { etiqueta: "Título del ticket (ojo: el de la mesa de Soporte es técnico)", ejemplo: "La planta no genera" },
+  "ticket.link": { etiqueta: "Link al ticket en el portal", ejemplo: "https://app.voltia.com.uy/portal/tickets/abc123" },
 };
 
 /** Las que tienen dato con cualquier disparador. */

@@ -60,6 +60,11 @@ export type Hecho = {
 /** Prefijo con que los avisos quedan en la bitácora: no cuentan como "Experiencia Solar le escribió". */
 export const PREFIJO_BITACORA = "Aviso automático «";
 
+/** El ticket abierto por el equipo: es de Soporte, pero no nace de un caso del vigía. */
+export const DISPARADOR_TICKET_ABIERTO = "soporte.ticket_abierto";
+/** Los avisos que nacen de un caso del vigía (la llave, sin comunicación): `ref` = el caso. */
+const esAvisoDeCaso = (disparador: string) => disparador.startsWith("soporte.") && disparador !== DISPARADOR_TICKET_ABIERTO;
+
 export function avisosHabilitados(): boolean {
   return process.env.AVISOS_AUTOMATICOS !== "false";
 }
@@ -284,7 +289,7 @@ export async function enviarEnvio(envioId: string) {
     return cerrar({ estado: "OMITIDO", detalle: "El aviso se pausó o se borró antes de salir." });
   }
   // Avisos del vigía de Soporte: si la planta volvió o ya le avisó una persona, no sale.
-  if (aviso.disparador.startsWith("soporte.")) {
+  if (esAvisoDeCaso(aviso.disparador)) {
     const { motivoParaNoMandar } = await import("../soporte/aviso-cliente.js");
     const motivo = await motivoParaNoMandar(envio.claveHecho);
     if (motivo) return cerrar({ estado: "OMITIDO", detalle: motivo });
@@ -297,7 +302,8 @@ export async function enviarEnvio(envioId: string) {
 
   const cliente = await datosDelCliente(projectId, envio.eventoFecha);
   if (!cliente || cliente.proyecto.deletedAt) return cerrar({ estado: "OMITIDO", detalle: "El proyecto no existe o está borrado." });
-  if (cliente.proyecto.importedFromCsv) {
+  // El del ticket sí: los clientes cargados por planilla también tienen portal y reclamos.
+  if (cliente.proyecto.importedFromCsv && aviso.disparador !== DISPARADOR_TICKET_ABIERTO) {
     return cerrar({ estado: "OMITIDO", detalle: "Es un generador cargado por planilla, no un proyecto de Voltia." });
   }
   const datos = { ...cliente.datos, ...((envio.datosFijos as Record<string, string> | null) ?? {}) };
@@ -394,7 +400,7 @@ export async function enviarEnvio(envioId: string) {
   }
 
   await registrarEnviado(aviso, projectId, texto);
-  if (aviso.disparador.startsWith("soporte.")) {
+  if (esAvisoDeCaso(aviso.disparador)) {
     const { alSalirElAviso } = await import("../soporte/aviso-cliente.js");
     await alSalirElAviso(envio.claveHecho, texto, aviso.canal === "WHATSAPP" ? "WHATSAPP" : "EMAIL").catch((err) =>
       console.error("[avisos] marcar el caso de Soporte:", err instanceof Error ? err.message : err),
