@@ -51,9 +51,15 @@ export async function serializeTicket(
     t.resueltoPorId,
     ...comentarios.map((c) => c.autorId),
   ]);
+  // El caso de Soporte es interno: el portal del cliente no lo ve.
+  const soporteCaso =
+    opts.includeInternalComments && t.soporteCasoId
+      ? await prisma.soporteCaso.findUnique({ where: { id: t.soporteCasoId }, select: { id: true, titulo: true, estado: true } })
+      : null;
   return {
     id: t.id,
     projectId: t.projectId,
+    soporteCaso,
     titulo: t.titulo,
     descripcion: t.descripcion,
     estado: t.estado,
@@ -97,6 +103,8 @@ export async function crearTicket(params: {
   prioridad?: TicketPrioridad;
   creadoPorId: string;
   origenCliente?: boolean;
+  /** El caso de la mesa de Soporte del que nace. */
+  soporteCasoId?: string | null;
 }): Promise<TicketWithComments> {
   const project = await prisma.project.findFirst({
     where: { id: params.projectId, deletedAt: null },
@@ -112,6 +120,10 @@ export async function crearTicket(params: {
       prioridad: params.prioridad ?? TicketPrioridad.MEDIA,
       creadoPorId: params.creadoPorId,
       origenCliente: params.origenCliente ?? false,
+      // Solo si el caso existe y es de ese proyecto: si no, el reclamo nace igual, suelto.
+      soporteCasoId: params.soporteCasoId
+        ? ((await prisma.soporteCaso.findFirst({ where: { id: params.soporteCasoId, projectId: params.projectId }, select: { id: true } }))?.id ?? null)
+        : null,
     },
     include: { comentarios: true },
   });

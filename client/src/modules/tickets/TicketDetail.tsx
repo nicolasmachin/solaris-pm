@@ -137,6 +137,15 @@ export function TicketDetail({ ticketId, onClose }: { ticketId: string; onClose:
               <span className="rounded-full border border-[var(--color-border)] px-2 py-0.5 text-[11px] text-[var(--color-text-muted)]">
                 {AREA_TICKET_LABEL[t.area]} · {t.asignadoANombre ?? "toda el área"}
               </span>
+              {t.soporteCaso && (
+                <span
+                  className="rounded-full border border-[var(--color-border)] px-2 py-0.5 text-[11px] text-[var(--color-text-muted)]"
+                  title="El caso de la mesa de Soporte del que nació este reclamo"
+                >
+                  Caso de Soporte: {t.soporteCaso.titulo}
+                  {t.soporteCaso.estado !== "ABIERTO" ? " (cerrado)" : ""}
+                </span>
+              )}
               {!editing && (
                 <div className="ml-auto flex items-center gap-1">
                   <button

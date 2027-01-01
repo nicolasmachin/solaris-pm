@@ -2,6 +2,7 @@ import cron from "node-cron";
 
 import { revisarRendimiento } from "./rendimiento.service.js";
 import { correrVigia } from "./vigia.service.js";
+import { destrabarAnalisisPendientes } from "./analisisIa.js";
 
 /**
  * Prendido por defecto solo en producción: dev usa el mismo token de Growatt y
@@ -15,6 +16,11 @@ export function vigiaHabilitado() {
 }
 
 export function startSoporteJobs() {
+  // Corre siempre (también con el vigía apagado): un análisis a medio hacer
+  // cuando se reinició el server no se retoma solo.
+  void destrabarAnalisisPendientes()
+    .then((n) => n && console.log(`[soporte] ${n} análisis quedaron a medias al reiniciar: pasan a error`))
+    .catch((err) => console.error("[soporte] destrabar análisis:", err));
   if (!vigiaHabilitado()) {
     console.log("[soporte] vigía apagado (SOPORTE_VIGIA=1 para prenderlo fuera de producción)");
     return;

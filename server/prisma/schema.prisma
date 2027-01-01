@@ -373,7 +373,7 @@ enum Module {
   // Recursos Humanos. VIEW = "Mi legajo" (lo propio). EDIT = los legajos de
   // todos, con sueldos y contratos: solo gerencia y administración.
   RRHH
-  // Soporte: mesa de monitoreo de plantas (vigía cada 15 min + casos). VIEW =
+  // Soporte: mesa de monitoreo de plantas (vigía cada 30 min + casos). VIEW =
   // ver la mesa y recibir las alertas; EDIT = resolver, descartar y avisar al
   // cliente. Por ahora solo ADMIN; después, el rol de Soporte.
   SOPORTE
@@ -1071,6 +1071,9 @@ model Ticket {
   // el nombre se resuelve en el service con un lookup puntual.
   creadoPorId   String
   asignadoAId   String?
+  // El caso de la mesa de Soporte del que nació ("Crear reclamo" desde la Mesa).
+  soporteCasoId String?
+  soporteCaso   SoporteCaso? @relation(fields: [soporteCasoId], references: [id], onDelete: SetNull)
   resueltoEn    DateTime? @db.Timestamptz(6)
   resueltoPorId String?
   cerradoEn     DateTime? @db.Timestamptz(6)
@@ -6720,7 +6723,7 @@ model PushSuscripcion {
 }
 
 // ─── Soporte: mesa de monitoreo ──────────────────────────────────────────────
-// Ver services/soporte. El vigía lee `plant/list` de Growatt cada 15 minutos con
+// Ver services/soporte. El vigía lee `plant/list` de Growatt cada 30 minutos con
 // sol (dos llamadas para toda la cartera: potencia, energía total y estado) y
 // abre casos cuando una planta no genera o no comunica mientras las demás sí.
 
@@ -6767,6 +6770,7 @@ model SoporteEstadoPlanta {
 
 model SoporteCaso {
   id                String            @id @default(cuid())
+  tickets           Ticket[]
   projectId         String
   project           Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
   growattPlantId    BigInt?

@@ -179,7 +179,17 @@ async function analizar(casoId: string): Promise<void> {
 }
 
 // Uno por vez: la cola es una cadena de promesas en memoria. Si el server se
-// reinicia con algo en cola, queda en ANALIZANDO y se pide de nuevo a mano.
+// reinicia con algo en cola, la cola se pierde: `destrabarAnalisisPendientes()`
+// (al arrancar) los pasa a ERROR, para que se vean y se pidan con "Analizar".
+
+/** Al arrancar: los casos que quedaron "analizando" de la vuelta anterior del server. */
+export async function destrabarAnalisisPendientes(): Promise<number> {
+  const r = await prisma.soporteCaso.updateMany({
+    where: { analisisIaEstado: "ANALIZANDO" },
+    data: { analisisIaEstado: "ERROR" },
+  });
+  return r.count;
+}
 let cola: Promise<void> = Promise.resolve();
 const enCola = new Set<string>();
 

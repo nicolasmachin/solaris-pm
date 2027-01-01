@@ -54,7 +54,17 @@ En la Mesa:
   una frase de qué pasa, los últimos 3 días en mini barras, y marcas de "cliente
   avisado", "en obra/silenciada" y **reclamo abierto** (ícono celeste de
   mensaje: al tocarlo se abre el reclamo sin pasar por el detalle). El reclamo
-  es cualquier ticket abierto del proyecto, no uno atado a esa alerta. Está pensado para que **hasta unas 20
+  que se muestra es cualquier ticket abierto del proyecto. Desde el 1-ene-2027,
+  **Crear reclamo** sobre un caso del vigía guarda además `Ticket.soporteCasoId`
+  (`crearTicket()` lo acepta solo si el caso es de ese proyecto), y el ticket
+  muestra "Caso de Soporte: …" en su cabecera (`serializeTicket()`, solo para
+  el equipo: el portal no lo ve). Los problemas del monitoreo diario son otra
+  tabla y no se ligan. La persona a cargo del ticket se elige en el ticket
+  (área y persona, cap. de Tickets).
+- Arriba de todo, si este dispositivo no tiene los avisos push prendidos, la
+  tarjeta **Avisos en este dispositivo** (`AvisosDispositivo`, `publico="equipo"`):
+  los casos nuevos avisan por push y sin eso no le llegan a nadie (al 2-dic nadie
+  del equipo los tenía). Se cierra con la cruz. Está pensado para que **hasta unas 20
   alertas entren en la pantalla sin bajar** (pedido de Nicolás); con muchas más,
   cada columna crece hacia abajo.
 - **Al tocar una alerta se abre el detalle** (si es largo, baja con scroll
@@ -191,6 +201,9 @@ En el código se llama vigía; en la pantalla y en los manuales del equipo es
    siempre a la mañana (en falla de ~6 a ~13 h y generando fuerte a la tarde),
    así que el total del día no bajaba del 60 % y "genera menos" no lo marcaba;
    sin esto, la revisión le habría abierto y cerrado un caso cada día.
+
+   En **Huawei** (desde el 1-ene-2027) se marca igual con los casos de la semana;
+   las alarmas del mes son de la web de Growatt y ahí no se miran.
 
    **Cuando la planta vuelve a generar, el recurrente se cierra solo igual**
    (desde el 17-nov-2026; antes lo tenía que cerrar una persona y quedaban en
@@ -560,11 +573,14 @@ proyecto no tiene mail" y el caso sigue mostrando "Todavía no se le avisó".
 
 ## Casos borde
 
-- **Si el server se reinicia con análisis en la cola**, esos casos quedan en
-  `ANALIZANDO` para siempre (la cola es en memoria y el tipo ya quedó anotado,
-  así que no se vuelven a pedir solos). La pantalla muestra "Mirando la
-  planta…" sin botón; hoy se destraba poniendo `analisisIaEstado` en `ERROR`
-  o `NULL` en la base. Pasa con cada deploy que caiga en medio de un análisis.
+- **Si el server se reinicia con análisis en la cola**, la cola (en memoria) se
+  pierde. Desde el 1-ene-2027 `destrabarAnalisisPendientes()` (al arrancar,
+  desde `startSoporteJobs()`, también con el vigía apagado) pasa esos casos de
+  `ANALIZANDO` a `ERROR`: la pantalla vuelve a ofrecer **Analizar**. No se
+  piden solos de nuevo (el tipo ya quedó anotado y cada análisis se paga).
+- **Un "genera menos" que se repite no se cierra solo**: lo cierra una persona
+  (`rendimiento.service.ts`, regla de arriba). Es a propósito; el encargo del
+  2-dic lo marcó como detalle a revisar y quedó igual.
 - Una falla intermitente que dura **menos de una hora** con sol no abre caso
   (hacen falta dos lecturas seguidas). Para esas, la fuente es el registro de
   alarmas del inversor, que hoy solo se mira al abrir un caso. Si hiciera falta,

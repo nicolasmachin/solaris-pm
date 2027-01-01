@@ -248,6 +248,14 @@ export const LATEST_RELEASE: Release = {
   date: "31 de diciembre de 2026",
   sections: [
     {
+      title: "Soporte: reclamos ligados al caso y avisos en el celular",
+      items: [
+        "En la mesa de Soporte, el reclamo creado desde un caso queda ligado a ese caso, y el reclamo muestra de qué caso nació.",
+        "La mesa de Soporte ofrece activar los avisos en el celular o la computadora, si no están prendidos: los casos nuevos avisan por ahí.",
+        "Las plantas Huawei también marcan «Se repite» cuando se cayeron otra vez en la semana.",
+      ],
+    },
+    {
       title: "Ampliaciones con el cotizador solar",
       items: [
         "En «Crear ampliación» (en la ficha del proyecto y en la de Experiencia Solar), «Con el cotizador solar» abre un lead de ampliación con los datos del cliente. El cotizador muestra arriba lo que ya tiene instalado y arranca sin inversor en el costeo, porque se usa el que ya tiene.",
@@ -259,6 +267,7 @@ export const LATEST_RELEASE: Release = {
     {
       title: "Arreglos",
       items: [
+        "Un análisis con IA de un caso que quedaba «Mirando la planta…» para siempre, porque el servidor se reinició a mitad, vuelve a ofrecer «Analizar».",
         "La mesa de Soporte ya no abre «Genera casi nada, y parejo» cuando una planta genera poco por sombra o poco sol: mira la tensión de los paneles y, si cayó, no es un límite del inversor. El aviso con el inversor limitado sigue igual.",
         "Cuando una planta genera poco y parejo, el caso dice la última hora en que generó bien, y ya no «generó por última vez a las 07:30» en una planta que generó todo el día.",
       ],

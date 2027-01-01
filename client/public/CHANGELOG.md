@@ -2,6 +2,18 @@
 
 ## v16.8
 
+### 1 de enero de 2027
+
+#### Soporte: reclamos ligados al caso y avisos en el celular
+
+- En la mesa de Soporte, el reclamo creado desde un caso queda ligado a ese caso, y el reclamo muestra de qué caso nació.
+- La mesa de Soporte ofrece activar los avisos en el celular o la computadora, si no están prendidos: los casos nuevos avisan por ahí.
+- Las plantas Huawei también marcan «Se repite» cuando se cayeron otra vez en la semana.
+
+#### Arreglos
+
+- Un análisis con IA de un caso que quedaba «Mirando la planta…» para siempre, porque el servidor se reinició a mitad, vuelve a ofrecer «Analizar».
+
 ### 31 de diciembre de 2026
 
 #### Ampliaciones con el cotizador solar

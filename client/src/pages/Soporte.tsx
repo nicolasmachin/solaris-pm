@@ -44,6 +44,7 @@ import {
   type SoporteProblema,
 } from "../api/soporte.api";
 import { Spinner } from "../components/ui/Spinner";
+import { AvisosDispositivo } from "../components/pwa/AvisosDispositivo";
 import { usePermission } from "../hooks/usePermission";
 import { createTicket } from "../api/tickets.api";
 import { TicketDetail } from "../modules/tickets/TicketDetail";
@@ -134,6 +135,8 @@ export function Soporte() {
 
   return (
     <div className="space-y-3">
+      {/* Los casos nuevos avisan por push: sin los avisos prendidos en el celular, no llegan. */}
+      <AvisosDispositivo variante="tarjeta" publico="equipo" />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <p className="text-xs text-[var(--color-text-muted)]">
           <span className={conProblema ? "font-semibold text-red-400" : "text-emerald-400"}>
@@ -975,6 +978,8 @@ function Reclamo({ p, onCambio }: { p: SoporteProblema; onCambio: () => void }) 
           .join("\n\n")
           .slice(0, 4000),
         prioridad: ["FALLA", "NO_GENERA", "NO_COMUNICA"].includes(p.grupo) ? "ALTA" : "MEDIA",
+        // Los casos del vigía quedan ligados al reclamo (los del monitoreo diario son otra tabla).
+        soporteCasoId: p.origen === "SOPORTE" ? p.id : undefined,
       });
     },
     onSuccess: (t) => {

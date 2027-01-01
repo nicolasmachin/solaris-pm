@@ -111,6 +111,7 @@ export async function registerTicketsRoutes(app: FastifyInstance) {
         titulo: z.string().trim().min(1).max(200),
         descripcion: z.string().trim().min(1).max(4000),
         prioridad: z.nativeEnum(TicketPrioridad).optional(),
+        soporteCasoId: z.string().optional(),
       })
       .parse(request.body);
     const t = await crearTicket({ ...body, creadoPorId: user.id });

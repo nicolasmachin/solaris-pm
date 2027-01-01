@@ -40,6 +40,8 @@ export interface TicketComentario {
 export interface TicketDetalle {
   id: string;
   projectId: string;
+  /** El caso de la mesa de Soporte del que nació (solo interno). */
+  soporteCaso?: { id: string; titulo: string; estado: string } | null;
   titulo: string;
   descripcion: string;
   estado: TicketEstado;
@@ -79,6 +81,7 @@ export async function createTicket(body: {
   titulo: string;
   descripcion: string;
   prioridad?: TicketPrioridad;
+  soporteCasoId?: string;
 }): Promise<TicketDetalle> {
   const { data } = await apiClient.post<TicketDetalle>("/api/tickets", body);
   return data;

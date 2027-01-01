@@ -418,7 +418,12 @@ export async function vueltaHuawei(mediana: number | null, ahora: Date) {
               detalle: `${nombre}: FusionSolar (Huawei) la ve sana pero no sumó energía en la última hora.${hoyKwh}${sol}${desde} Puede ser la llave, el lado de los paneles o el inversor apagado.`,
             };
     const r = await abrirOActualizar(caso);
-    if (r.nuevo) casosNuevos++;
+    if (r.nuevo) {
+      casosNuevos++;
+      // Como en Growatt: ¿se cayó otras veces en la semana? (Sin el historial de
+      // alarmas de la web, que es solo de Growatt.)
+      if (caso.tipo !== SoporteCasoTipo.SIN_COMUNICACION) await marcarSiSeRepite(r.id, caso.projectId, null, null);
+    }
     await analizarSiCorresponde(r.id);
   }
   return { plantas: vinculadas.length, casosNuevos, casosCerrados };
