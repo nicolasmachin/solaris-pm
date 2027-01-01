@@ -267,6 +267,7 @@ export const LATEST_RELEASE: Release = {
     {
       title: "Arreglos",
       items: [
+        "En el celular, si se estaba en «Ver como el cliente» y la aplicación se cerraba sola, al volver a abrirla quedaba en el portal sin el cartel para salir y con «No pudimos cargar el proyecto». Ahora vuelve al panel de Voltia PM.",
         "Un análisis con IA de un caso que quedaba «Mirando la planta…» para siempre, porque el servidor se reinició a mitad, vuelve a ofrecer «Analizar».",
         "La mesa de Soporte ya no abre «Genera casi nada, y parejo» cuando una planta genera poco por sombra o poco sol: mira la tensión de los paneles y, si cayó, no es un límite del inversor. El aviso con el inversor limitado sigue igual.",
         "Cuando una planta genera poco y parejo, el caso dice la última hora en que generó bien, y ya no «generó por última vez a las 07:30» en una planta que generó todo el día.",

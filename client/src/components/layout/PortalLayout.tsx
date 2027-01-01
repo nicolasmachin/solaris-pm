@@ -1,4 +1,4 @@
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import {
   BarChart3,
@@ -57,6 +57,15 @@ export function PortalLayout() {
     // cliente, y arrastrarlas de vuelta al panel interno confunde más que
     // esperar un segundo.
     window.location.reload();
+  }
+
+  // Un usuario interno en el portal sin la vista del cliente activa: pasa en el
+  // celular, cuando el sistema cierra la aplicación en segundo plano. La vista
+  // vive en sessionStorage y muere, pero la última ruta se restaura: quedaba en
+  // el portal sin el cartel para salir y sin cliente que mostrar. Vuelve al
+  // panel interno.
+  if (user && user.role !== 'CLIENT' && !preview) {
+    return <Navigate to="/dashboard" replace />;
   }
 
   return (

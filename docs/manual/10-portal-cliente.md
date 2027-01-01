@@ -291,6 +291,13 @@ como la ve él.
 - **Vive en `sessionStorage`, no en `localStorage`.** Es un modo temporal y tiene
   que morir al cerrar la pestaña; si sobreviviera entre sesiones, alguien
   terminaría trabajando media mañana creyendo que ve su propia pantalla.
+  Consecuencia en el celular (arreglado el 1-ene-2027): iOS cierra la aplicación
+  en segundo plano y, al reabrirla, `sessionStorage` está vacío pero
+  `RouteRestorer` devolvía a la última ruta, `/portal`. El usuario interno
+  quedaba en el portal sin el cartel para salir y con "No pudimos cargar el
+  proyecto"; solo salía cerrando sesión. Ahora `RouteRestorer` no restaura una
+  ruta `/portal` a quien no es CLIENT, y `PortalLayout` manda a `/dashboard` a un
+  usuario interno que llega al portal sin la vista activa.
 - **El hook se acota a las rutas `/client/*`.** El mismo archivo registra las
   rutas de administración de clientes (`/admin/*`), que un interno usa con su
   propio usuario: suplantar ahí lo dejaría sin permisos a mitad de camino.

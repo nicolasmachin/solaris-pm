@@ -12,6 +12,7 @@
 
 #### Arreglos
 
+- En el celular, si se estaba en «Ver como el cliente» y la aplicación se cerraba sola, al volver a abrirla quedaba en el portal sin el cartel para salir y con «No pudimos cargar el proyecto». Ahora vuelve al panel de Voltia PM.
 - Un análisis con IA de un caso que quedaba «Mirando la planta…» para siempre, porque el servidor se reinició a mitad, vuelve a ofrecer «Analizar».
 
 ### 31 de diciembre de 2026

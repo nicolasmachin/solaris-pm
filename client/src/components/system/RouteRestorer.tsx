@@ -49,6 +49,9 @@ export function RouteRestorer() {
     const saved = initial.current;
     if (!saved || Date.now() - saved.ts > MAX_AGE_MS) return;
     if (NO_RESTORE_PREFIXES.some((p) => saved.path.startsWith(p))) return;
+    // El portal, para un usuario interno, solo tiene sentido con la vista del
+    // cliente activa, que no sobrevive a que el sistema cierre la app.
+    if (saved.path.startsWith("/portal") && useAuthStore.getState().user?.role !== "CLIENT") return;
     if (saved.path === location.pathname + location.search) return;
     navigate(saved.path, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
