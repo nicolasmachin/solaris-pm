@@ -10,7 +10,7 @@ const t = (hhmm: string) => new Date(`2026-10-12T${hhmm}:00-03:00`);
 
 function inv(h: string, pac: number, extra: Partial<MuestraInversor> = {}): MuestraInversor {
   return {
-    ts: t(h), pac, consumo: null, deRed: null, aRed: null,
+    ts: t(h), pac, vpvMax: null, consumo: null, deRed: null, aRed: null,
     genHoyKwh: null, consumoHoyKwh: null, deRedHoyKwh: null, aRedHoyKwh: null, ...extra,
   };
 }
