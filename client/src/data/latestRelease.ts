@@ -212,7 +212,7 @@ const RELEASE_16_6: Release = {
   ],
 };
 
-export const LATEST_RELEASE: Release = {
+const RELEASE_16_7: Release = {
   version: "16.7",
   date: "27 de diciembre de 2026",
   sections: [
@@ -238,6 +238,20 @@ export const LATEST_RELEASE: Release = {
       title: "Arreglos",
       items: [
         "En el Dashboard, «Trámites UTE sin avance» ya no muestra trámites habilitados ni de proyectos archivados, ni los que solo esperan la obra. Dice si lo tiene Voltia o UTE con el mismo cálculo de Métricas, y en el celular la etiqueta ya no se sale de la tarjeta.",
+      ],
+    },
+  ],
+};
+
+export const LATEST_RELEASE: Release = {
+  version: "16.8",
+  date: "31 de diciembre de 2026",
+  sections: [
+    {
+      title: "Arreglos",
+      items: [
+        "La mesa de Soporte ya no abre «Genera casi nada, y parejo» cuando una planta genera poco por sombra o poco sol: mira la tensión de los paneles y, si cayó, no es un límite del inversor. El aviso con el inversor limitado sigue igual.",
+        "Cuando una planta genera poco y parejo, el caso dice la última hora en que generó bien, y ya no «generó por última vez a las 07:30» en una planta que generó todo el día.",
       ],
     },
   ],
@@ -1772,6 +1786,11 @@ export type OldRelease = {
 };
 
 export const OLDER_RELEASES: OldRelease[] = [
+  {
+    version: "16.7",
+    shortDate: "27 dic",
+    highlights: RELEASE_16_7.sections.map((sec) => sec.title),
+  },
   {
     version: "16.6",
     shortDate: "26 dic",

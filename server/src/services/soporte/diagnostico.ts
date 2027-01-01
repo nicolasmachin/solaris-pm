@@ -19,6 +19,8 @@ export const DATO_VIEJO_MIN = 35;
 
 export type Diagnostico =
   | { tipo: "GENERA" }
+  /** Genera poco y los paneles perdieron tensión: sombra o poco sol, no un límite. No es un caso. */
+  | { tipo: "SOMBRA"; titulo: string; detalle: string }
   | { tipo: "SIN_COMUNICACION"; titulo: string; detalle: string }
   | {
       tipo: "SIN_GENERACION" | "FALLA_INVERSOR";
@@ -37,7 +39,21 @@ const kw = (w: number) => `${(w / 1000).toLocaleString("es-UY", { maximumFractio
  * una planta con generación plana se pasa el 3 % de su potencia, así una
  * planta clavada en 64 W no se toma como falsa alarma.
  */
-export function diagnosticarInversor(d: UltimoDatoInversor, ahora: Date, opts: { potenciaMinW?: number } = {}): Diagnostico {
+/** Con la tensión de paneles por debajo de esto respecto de la normal, es sombra o poco sol. */
+export const SOMBRA_FRACCION_VPV = 0.7;
+
+/**
+ * `vpvNormalV`: la tensión de paneles de esta planta generando bien (la del
+ * momento de más potencia del día). Sirve para separar la sombra del límite: con
+ * la potencia limitada los paneles SUBEN hacia su tensión de vacío; con sombra o
+ * poco sol, la tensión CAE muy por debajo de la de trabajo (Soler, 31-dic-2026:
+ * PV2 de 450 V a 230 V todas las tardes, de 15:30 a 16:45).
+ */
+export function diagnosticarInversor(
+  d: UltimoDatoInversor,
+  ahora: Date,
+  opts: { potenciaMinW?: number; vpvNormalV?: number | null } = {},
+): Diagnostico {
   const edad = d.ultimoDatoEn ? (ahora.getTime() - d.ultimoDatoEn.getTime()) / 60000 : Infinity;
   if (edad > DATO_VIEJO_MIN) {
     const ultimo = d.ultimoDatoEn
@@ -98,6 +114,14 @@ export function diagnosticarInversor(d: UltimoDatoInversor, ahora: Date, opts: {
     };
   }
   if ((d.pacW ?? 0) > 10) {
+    const normal = opts.vpvNormalV ?? null;
+    if (normal && paneles < normal * SOMBRA_FRACCION_VPV) {
+      return {
+        tipo: "SOMBRA",
+        titulo: "Genera poco por sombra o poco sol",
+        detalle: `El inversor genera ${Math.round(d.pacW ?? 0)} W y la tensión de los paneles bajó a ${Math.round(paneles)} V (generando bien, hoy tuvo ${Math.round(normal)} V). Con la potencia limitada la tensión sube; así baja: parece sombra o poco sol sobre esta planta, no un límite.`,
+      };
+    }
     return {
       tipo: "SIN_GENERACION",
       titulo: "Genera casi nada, y parejo",
@@ -113,4 +137,23 @@ export function diagnosticarInversor(d: UltimoDatoInversor, ahora: Date, opts: {
     codigo: null,
     llaveDelCliente: false,
   };
+}
+
+/**
+ * Lo que dicen las muestras del día de un inversor (cada 5 minutos) para la
+ * generación plana: la tensión de paneles en el momento de más potencia (la
+ * "normal" de hoy) y la última vez que generó por encima de `potenciaMinW`.
+ */
+export function referenciaDelDia(
+  muestras: Array<{ ts: Date; pac: number; vpvMax: number | null }>,
+  potenciaMinW: number,
+): { vpvNormalV: number | null; ultimaBuenaEn: Date | null } {
+  let pico: { pac: number; vpv: number } | null = null;
+  let ultimaBuenaEn: Date | null = null;
+  for (const m of muestras) {
+    if (m.vpvMax != null && (!pico || m.pac > pico.pac)) pico = { pac: m.pac, vpv: m.vpvMax };
+    if (m.pac > potenciaMinW && (!ultimaBuenaEn || m.ts > ultimaBuenaEn)) ultimaBuenaEn = m.ts;
+  }
+  // Un pico que no pasa el mínimo no es "generando bien": no sirve de referencia.
+  return { vpvNormalV: pico && pico.pac > potenciaMinW ? pico.vpv : null, ultimaBuenaEn };
 }

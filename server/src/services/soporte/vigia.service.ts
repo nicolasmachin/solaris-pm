@@ -9,7 +9,7 @@
 import { SoporteCasoTipo } from "@prisma/client";
 
 import { prisma } from "../../lib/prisma.js";
-import { listarPlantas, ultimoDatoInversor } from "../reportesFv/growatt/client.js";
+import { listarPlantas, muestrasInversorDelDia, ultimoDatoInversor } from "../reportesFv/growatt/client.js";
 import { huaweiConfigurado, kpiTiempoReal } from "../reportesFv/huawei/client.js";
 import { evaluarHuawei } from "./vigia-huawei.js";
 import { pausasDePlantas } from "./pausas.js";
@@ -18,7 +18,7 @@ import { kwpEfectivo } from "./kwp.js";
 import { analizarSiCorresponde } from "./analisisIa.js";
 import { avisarClientesAutomatico } from "./aviso-cliente.js";
 import { abrirOActualizar, cerrarAutomatico, marcarSiSeRepite, TIPOS_CAIDA, type NuevoCaso } from "./casos.service.js";
-import { diagnosticarInversor, type Diagnostico } from "./diagnostico.js";
+import { diagnosticarInversor, referenciaDelDia, type Diagnostico } from "./diagnostico.js";
 import { ARRANQUE_V, BAJA_FRACCION_KWP, evaluarLectura, medianaCartera, SOL_MIN, type LecturaPlanta } from "./vigia.js";
 
 
@@ -194,19 +194,48 @@ async function vuelta(ahora: Date): Promise<ResultadoVigia> {
       ev.alerta === "BAJA_PLANA" && lectura.kwp ? lectura.kwp * 1000 * BAJA_FRACCION_KWP : undefined;
     const diagnosticos: Diagnostico[] = [];
     let vpvMax = 0;
+    let generandoEn: Date | null = null;
+    let ultimaBuenaEn: Date | null = null;
     for (const d of v.devices.filter((d) => d.tipo === 7 || d.tipo === 4)) {
       try {
         consultasInversor++;
         const dato = await ultimoDatoInversor(d.deviceSn, d.tipo);
-        if (dato) vpvMax = Math.max(vpvMax, dato.vpvMax ?? 0);
-        if (dato) diagnosticos.push(diagnosticarInversor(dato, ahora, { potenciaMinW }));
+        if (!dato) continue;
+        vpvMax = Math.max(vpvMax, dato.vpvMax ?? 0);
+        // Generación plana: las muestras del día dicen la tensión normal de
+        // los paneles (sombra o límite) y cuándo generó bien por última vez.
+        let vpvNormalV: number | null = null;
+        if (ev.alerta === "BAJA_PLANA" && potenciaMinW) {
+          try {
+            consultasInversor++;
+            const ref = referenciaDelDia(await muestrasInversorDelDia(d.deviceSn, d.tipo, hoy), potenciaMinW);
+            vpvNormalV = ref.vpvNormalV;
+            if (ref.ultimaBuenaEn && (!ultimaBuenaEn || ref.ultimaBuenaEn > ultimaBuenaEn)) ultimaBuenaEn = ref.ultimaBuenaEn;
+          } catch (err) {
+            console.error(`[soporte] no se pudieron leer las muestras del día de ${d.deviceSn}:`, (err as Error).message);
+          }
+        }
+        const diag = diagnosticarInversor(dato, ahora, { potenciaMinW, vpvNormalV });
+        if (diag.tipo === "GENERA" && dato.ultimoDatoEn && (!generandoEn || dato.ultimoDatoEn > generandoEn)) generandoEn = dato.ultimoDatoEn;
+        diagnosticos.push(diag);
       } catch (err) {
         console.error(`[soporte] no se pudo leer el inversor ${d.deviceSn}:`, (err as Error).message);
       }
     }
     const peor = elegirPeor(diagnosticos);
-    // La lista venía atrasada: el inversor genera. No es un caso.
-    if (peor?.tipo === "GENERA") continue;
+    // La lista venía atrasada (o su estado no era "en línea"): el inversor
+    // genera. No es un caso, pero sí cuenta como "generó por última vez"
+    // (Soler, 31-dic-2026: la lista no daba "genera bien" y el aviso decía 07:30).
+    if (peor?.tipo === "GENERA") {
+      if (generandoEn) {
+        await prisma.soporteEstadoPlanta.update({ where: { growattPlantId: v.plantId }, data: { ultimaGeneracionEn: generandoEn } });
+      }
+      continue;
+    }
+    // Sombra o poco sol sobre esta planta: no es algo que Soporte arregle, y
+    // con sombra fija el aviso saldría todos los días a la misma hora. La baja
+    // sostenida la ve el rendimiento diario.
+    if (peor?.tipo === "SOMBRA") continue;
     // En falla, mirado en el primer sondeo: solo es caso si el inversor
     // informa una falla (o no ve la red) con los paneles con tensión, que es
     // la prueba de que hay luz. Si no, se espera a la regla de la hora.
@@ -217,7 +246,11 @@ async function vuelta(ahora: Date): Promise<ResultadoVigia> {
 
     const nombre = v.project?.clientName ?? g.name;
     const sol = mediana != null ? ` Mientras tanto la cartera genera al ${Math.round(mediana * 100)} % de su potencia.` : "";
-    const desde = await ultimaGeneracion(projectId, previo?.ultimaGeneracionEn ?? null, hoy);
+    // Con generación plana, "la última vez" es la última vez que generó bien
+    // según las muestras del inversor, no la lista.
+    const desde = ultimaBuenaEn
+      ? `Generó bien por última vez ${diaUy(ultimaBuenaEn) === hoy ? "hoy" : `el ${diaUy(ultimaBuenaEn).slice(8, 10)}/${diaUy(ultimaBuenaEn).slice(5, 7)}`} a las ${horaUy(ultimaBuenaEn)}.`
+      : await ultimaGeneracion(projectId, previo?.ultimaGeneracionEn ?? null, hoy);
 
     let caso: NuevoCaso;
     if (peor) {
@@ -268,7 +301,7 @@ async function vuelta(ahora: Date): Promise<ResultadoVigia> {
 
 /** Con varios inversores, el problema más grave manda. */
 function elegirPeor(ds: Diagnostico[]): Diagnostico | null {
-  const orden = ["FALLA_INVERSOR", "SIN_GENERACION", "SIN_COMUNICACION", "GENERA"];
+  const orden = ["FALLA_INVERSOR", "SIN_GENERACION", "SIN_COMUNICACION", "SOMBRA", "GENERA"];
   return [...ds].sort((a, b) => orden.indexOf(a.tipo) - orden.indexOf(b.tipo))[0] ?? null;
 }
 

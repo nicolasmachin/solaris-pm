@@ -141,12 +141,31 @@ En el código se llama vigía; en la pantalla y en los manuales del equipo es
    | trae código de falla | Falla del inversor, explicada (`codigos.ts`) |
    | advertencia 401 y genera poco | Falla del inversor — **perdió el medidor** (`ADVERTENCIAS_GROWATT`) |
    | genera (más de 10 W; con generación plana, más del 3 % del kWp) | ninguno: la lista venía atrasada |
-   | genera, pero menos del umbral de generación plana | No genera — "Genera casi nada, y parejo": potencia limitada, no sombra |
+   | genera poco y los paneles cayeron a menos del 70 % de su tensión normal de hoy | ninguno: **sombra o poco sol** (`SOMBRA`) |
+   | genera, pero menos del umbral de generación plana, con la tensión normal | No genera — "Genera casi nada, y parejo": potencia limitada |
    | red en 0 y paneles con tensión | No genera — **el inversor no ve la red: la llave** |
    | paneles sin tensión, con sol | No genera — lado de continua |
    | red y paneles con tensión, sin generar | No genera — en espera, apagado o limitado |
 
    Con varios inversores manda el peor (`elegirPeor()`).
+
+   **Sombra o límite** (desde el 31-dic-2026, caso Victoria Soler: sombra fija de
+   15:30 a 16:45, el aviso salía todos los días diciendo "no es sombra"). Con
+   generación plana se piden además las muestras del día del inversor
+   (`muestrasInversorDelDia()`, 3 consultas más, solo en ese caso) y
+   `referenciaDelDia()` toma la tensión de paneles del momento de más potencia
+   como la normal de hoy. Con la potencia limitada los paneles **suben** hacia su
+   tensión de vacío; con sombra o poco sol **caen**: por debajo del 70 %
+   (`SOMBRA_FRACCION_VPV`) no se abre caso. La baja sostenida la ve el
+   rendimiento diario. Si el día nunca pasó el mínimo, no hay tensión normal y
+   queda como "parejo". Limitación: solo Growatt; una sombra nueva que dure todo
+   el día no se distingue acá.
+
+   **"Generó por última vez"**: `ultimaGeneracionEn` se guarda cuando la lista da
+   "genera bien" y también cuando la lista sospecha y el inversor confirma que
+   genera (antes no: Soler figuraba "generó por última vez 07:30" a las 16:30).
+   En la generación plana el texto usa la última muestra del día por encima del
+   mínimo ("Generó bien por última vez hoy a las 15:25").
 5. **Un caso de "planta caída" por proyecto** (`TIPOS_CAIDA`: no genera, no
    comunica, falla): si cambia el diagnóstico se actualiza el mismo caso
    (`abrirOActualizar()`). **Eso vale también para el recurrente**: conserva la
@@ -330,7 +349,8 @@ hora.
     string que no existe. Una entrada que tuvo tensión a la mañana y la perdió
     se sigue avisando como cortada.
   - **Generación plana** (2 h o más con tensión en los paneles y menos del 3 %
-    del kWp): se anota como potencia limitada, nunca como sombra.
+    del kWp): se anota como potencia limitada. (El vigía, en cambio, descarta la
+    sombra mirando la tensión: ver el paso 4.)
   - Si no se ve nada: "en observación" (sombra nueva, suciedad, un grupo de
     paneles). Si ya hubo otro día rojo en las dos semanas anteriores, o vuelve a
     pasar con el caso abierto, pasa a "Se repite".

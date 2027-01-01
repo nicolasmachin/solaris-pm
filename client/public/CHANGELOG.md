@@ -1,5 +1,14 @@
 # Novedades
 
+## v16.8
+
+### 31 de diciembre de 2026
+
+#### Arreglos
+
+- La mesa de Soporte ya no abre «Genera casi nada, y parejo» cuando una planta genera poco por sombra o poco sol: mira la tensión de los paneles y, si cayó, no es un límite del inversor. El aviso con el inversor limitado sigue igual.
+- Cuando una planta genera poco y parejo, el caso dice la última hora en que generó bien, y ya no «generó por última vez a las 07:30» en una planta que generó todo el día.
+
 ## v16.7
 
 ### 27 de diciembre de 2026

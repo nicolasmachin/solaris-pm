@@ -522,6 +522,8 @@ export interface MuestraInversor {
   ts: Date;
   /** Potencia de salida del inversor, W. */
   pac: number;
+  /** La mayor tensión de paneles de las entradas, V (el vigía la usa para distinguir sombra de límite). */
+  vpvMax: number | null;
   /** Consumo de la casa, W (MIN con medidor). */
   consumo: number | null;
   /** Tomado de la red, W (MIN con medidor). */
@@ -562,6 +564,10 @@ export async function muestrasInversorDelDia(
     out.push({
       ts,
       pac: numOrNull(r?.pac) ?? 0,
+      vpvMax: (() => {
+        const vs = Array.from({ length: 16 }, (_, i) => numOrNull(r?.[`vpv${i + 1}`])).filter((v): v is number => v != null);
+        return vs.length ? Math.max(...vs) : null;
+      })(),
       consumo: esMax ? null : numOrNull(r?.pacToLocalLoad),
       deRed: esMax ? null : numOrNull(r?.pacToUserTotal),
       aRed: esMax ? null : numOrNull(r?.pacToGridTotal),
