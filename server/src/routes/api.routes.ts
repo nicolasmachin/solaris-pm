@@ -1,3 +1,4 @@
+import { crearLeadDeAmpliacion, instaladoDe } from "../services/sales/lead-ampliacion.service.js";
 import { VINCULO_SELECT } from "../services/crm/contactos.service.js";
 import { getDatosTecnicosObra, montajeDePreIngenieria } from "../services/datos-tecnicos-obra.service.js";
 import { execFile } from "node:child_process";
@@ -7345,6 +7346,7 @@ export async function registerApiRoutes(app: FastifyInstance) {
           include: { user: { select: { id: true, name: true } } },
         },
         convertedToProject: { select: { id: true, code: true, clientName: true } },
+        ampliacionDe: { select: { id: true, code: true, clientName: true } },
         ...VINCULO_SELECT,
         proposals: {
           orderBy: { createdAt: "desc" },
@@ -7391,6 +7393,10 @@ export async function registerApiRoutes(app: FastifyInstance) {
       assignedTo: lead.assignedTo,
       convertedToProject: lead.convertedToProject,
       convertedAt: lead.convertedAt,
+      // Lead de ampliación: la obra original y lo que ya tiene instalado.
+      ampliacionDe: lead.ampliacionDe
+        ? { ...lead.ampliacionDe, instalado: (await instaladoDe(lead.ampliacionDe.id)).texto }
+        : null,
       contacto: lead.contacto,
       empresaCliente: lead.empresaCliente,
       comments: lead.comments.map(serializeComment),
@@ -7428,6 +7434,16 @@ export async function registerApiRoutes(app: FastifyInstance) {
     const lead = await crearLead({ data: body, actor: user });
 
     return { id: lead.id, code: lead.code };
+  });
+
+  // POST /api/projects/:id/lead-ampliacion — "Cotizar ampliación" desde la obra:
+  // lead con los datos del cliente, vinculado a la raíz (si ya hay uno abierto, ese).
+  app.post("/projects/:id/lead-ampliacion", { preHandler: authorize(Module.VENTAS, Action.CREATE) }, async (request) => {
+    const user = ensureUser(request);
+    const { id } = request.params as { id: string };
+    const body = z.object({ notas: z.string().max(2000).optional() }).parse(request.body ?? {});
+    const { lead, nuevo } = await crearLeadDeAmpliacion(id, user, body.notas);
+    return { id: lead.id, code: lead.code, nuevo };
   });
 
   // PATCH /api/leads/:id

@@ -69,6 +69,8 @@ export interface ProposalData {
   precioInyeccionPesos?: number;
   incluirBess?: boolean;
   incluirFinanciacion?: boolean;
+  /** Ampliación de una obra ya hecha: el documento dice "ampliación". */
+  esAmpliacion?: boolean;
 }
 
 /** Cada clave ausente = "usar el costo que sale de los defaults". */

@@ -341,7 +341,7 @@ Botones:
 
 - **Agendar instalación** (o **Ver en calendario** si ya está agendada).
 - **Ver ficha del cliente**: lleva a la ficha de Experiencia Solar.
-- **Crear ampliación**: cuando el cliente amplía una instalación que ya tiene. La ampliación es un proyecto propio, unido al original, con sus etapas y su trámite de UTE. Si ya está vendida, se completan los datos y se crea en el momento. Si todavía no, con **Cotizar primero** se arma la cotización, y cuando el cliente la acepta la ampliación se crea desde la misma cotización.
+- **Crear ampliación**: cuando el cliente amplía una instalación que ya tiene. La ampliación es un proyecto propio, unido al original, con sus etapas y su trámite de UTE. Si ya está vendida, se completan los datos y se crea en el momento. Si todavía no, se cotiza primero: **con el cotizador solar** (Ventas arma la propuesta de los paneles que se suman y, al ganarla, la ampliación nace colgada de esta obra) o **a medida** (una cotización armada a mano; cuando el cliente la acepta, la ampliación se crea desde la misma cotización).
 - **Cargar fotos de obra**: el botón amarillo, baja hasta las fotos.
 - La **fila de accesos** al mismo cliente en los otros módulos: Ventas, Ingeniería, Trámite UTE y Experiencia Solar.
 - A la derecha, la **cuenta regresiva** de la etapa en curso, en días hábiles (se pausa el fin de semana), el estado del proyecto y el **equipo instalador**.
@@ -1179,6 +1179,7 @@ No se manda a obra sin preguntar: se consulta con Ingeniería si sirve.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.29 | 31 de diciembre de 2026 | Crear ampliación ofrece cotizar con el cotizador solar, además de a medida. |
 | 1.28 | 21 de diciembre de 2026 | En «Crear ampliación» se puede cotizar primero: cuando el cliente acepta, la ampliación se crea desde la cotización y queda unida al proyecto original. |
 | 1.27 | 20 de diciembre de 2026 | Un ticket derivado a Operaciones se le puede asignar a una persona del área; le llega un aviso y lo ve en «Asignados a mí». |
 | 1.26 | 17 de diciembre de 2026 | Logística y Compras pueden leer desde el chat de Claude las facturas de los proveedores con su detalle (artículo, cantidad y precio), sin entrar a Finanzas. |

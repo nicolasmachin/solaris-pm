@@ -108,6 +108,8 @@ const empresaOpcionalShape = {
   incluirBess: z.boolean().optional(),
   /** Mostrar las cuotas del BBVA. Ausente = no: la empresa paga por avance. */
   incluirFinanciacion: z.boolean().optional(),
+  /** Ampliación de una obra ya hecha: el PDF dice "ampliación" y no cotiza inversor nuevo por defecto. */
+  esAmpliacion: z.boolean().optional(),
 };
 
 const draftDataBaseSchema = z

@@ -1,6 +1,6 @@
 # Manual de trabajo de Ventas
 
-**Voltia · Uruguay** · Versión 1.47 · del 24/12/26
+**Voltia · Uruguay** · Versión 1.48 · del 31/12/26
 
 > Este manual es **el procedimiento, los lineamientos y las herramientas de
 > Ventas, juntos**: qué se hace, quién lo hace, en qué plazo, con qué criterio y
@@ -1341,10 +1341,21 @@ como un proyecto suelto. El camino es este:
 1. Se abre el proyecto original y se toca **Crear ampliación** (o el botón
    **Ampliación** de la ficha del cliente en Experiencia Solar). Sirve para
    cualquier cliente, también los que se cargaron a mano como ya instalados.
-2. Si todavía no está vendida, se toca **Cotizar primero**: se abre una
-   cotización nueva con ese proyecto ya elegido y el título puesto. Se arma, se
-   guarda y se manda como cualquier otra.
-3. Cuando el cliente acepta, se abre la cotización y se pasa el estado a
+2. Si todavía no está vendida, se cotiza primero, de una de dos maneras:
+   - **Con el cotizador solar**, cuando se suman paneles. Se abre un **lead de
+     ampliación** con los datos del cliente, ya marcado como ampliación de esa
+     obra. El cotizador es el de siempre; arriba dice qué tiene instalado
+     (paneles e inversor). El inversor arranca en cero en el costeo, porque se
+     usa el que ya tiene: si hace falta uno nuevo, se sube la cantidad ahí. La
+     propuesta en PDF dice «ampliación», y el ahorro y el retorno son los de la
+     energía que se agrega. Cuando el cliente acepta, se gana el lead y se pasa
+     a proyecto como cualquier otro: ya viene marcado como ampliación de esa
+     obra, y queda colgado de ella. Si ya había un lead de ampliación abierto
+     para esa obra, se abre ese y no se crea otro.
+   - **A medida**, para trabajos que no salen del cotizador: se abre una
+     cotización nueva con ese proyecto ya elegido y el título puesto. Se arma,
+     se guarda y se manda como cualquier otra.
+3. Con la cotización a medida, cuando el cliente acepta, se abre la cotización y se pasa el estado a
    **Aceptada**. Arriba aparece **Crear la ampliación**: se escribe la potencia
    que se agrega, se revisan la fecha de inicio y el monto (viene el total de la
    cotización, con IVA) y se toca **Crear ampliación**.
@@ -1357,9 +1368,14 @@ es** figure el proyecto.
 Si la ampliación ya está vendida y no hace falta cotizarla, en **Crear
 ampliación** se completan los datos y el proyecto se crea en el momento.
 
-Una ampliación creada desde el proyecto o desde la cotización **no pregunta qué
-se le factura ni registra la comisión del asesor**, porque no pasa por un lead
-ganado. Qué se le factura se carga después, en la ficha del proyecto.
+Una ampliación creada desde el proyecto o desde la cotización a medida **no
+pregunta qué se le factura ni registra la comisión del asesor**, porque no pasa
+por un lead ganado. Qué se le factura se carga después, en la ficha del
+proyecto. La que sale de un lead de ampliación sí, como cualquier lead ganado.
+
+Los leads de ampliación **no cuentan como clientes nuevos** en los indicadores,
+las métricas ni las metas de Ventas: no son gente que llegó nueva. La obra de
+la ampliación sí cuenta, como cualquier proyecto.
 
 **Duplicar.** Para hacer una parecida (otro cliente con el mismo trabajo, o una
 versión con otro precio) se abre la que ya está y se toca **Duplicar**: queda
@@ -1657,6 +1673,7 @@ la Dirección, para resolverlo con el cliente y para que no se repita.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 1.48 | 31 de diciembre de 2026 | Una ampliación se puede cotizar con el cotizador solar: se abre un lead de ampliación sin inversor, con propuesta que dice «ampliación», y al ganarlo queda colgada de la obra original. Esos leads no cuentan como clientes nuevos. |
 | 1.47 | 24 de diciembre de 2026 | El primer mensaje al interesado dice que la inversión se recupera en 7 a 9 años, según la tarifa, para que coincida con las propuestas. |
 | 1.46 | 24 de diciembre de 2026 | El cotizador compara lo que genera el sistema con lo que consume el cliente en el año, para no pasarse del límite de venta a UTE. |
 | 1.45 | 24 de diciembre de 2026 | En las propuestas residenciales baja el ahorro estimado, sobre todo en Doble y Triple, y el retorno sale más largo. Se explica por qué. |

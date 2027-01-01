@@ -33,6 +33,9 @@ import { campos, ETAPA_LABEL, gps, fechaCorta, fechaLarga, fechaLargaUruguay, pe
 import { diaManualUruguay } from "../../../utils/uruguay.js";
 import { buildDownloadUrl, nombrePdfPropuesta, nombrePdfPropuestaVieja } from "../descargas.routes.js";
 import { convertirLeadAProyecto, datosConversion, type Fuente } from "../../../services/proyecto-alta.service.js";
+import { crearLeadDeAmpliacion, instaladoDe } from "../../../services/sales/lead-ampliacion.service.js";
+import { crearAmpliacionCompleta, resolveRootProject } from "../../../services/ampliacion.service.js";
+import { parseDateOnly, todayUtc } from "../../../utils/dates.js";
 import { describirFacturacion, FACTURACION_INPUT, FECHA, facturacionDesdeMcp } from "./alta-proyecto.logic.js";
 
 /** Marca de origen para la auditoría. */
@@ -627,6 +630,95 @@ export function registerVentasTools(server: McpServer, user: McpUser) {
           ["Cómo nos conoció", lead.origen ? describirOrigen(lead.origen, lead.origenDetalle) : null],
         ]),
         lead.origen ? null : "No quedó cargado cómo nos conoció: si lo sabés, pasalo con editar_lead.",
+      );
+    },
+  );
+
+  server.registerTool(
+    "crear_lead_ampliacion",
+    {
+      title: "Cotizar la ampliación de una obra",
+      description:
+        "Crea el cliente potencial para cotizar la AMPLIACIÓN de una obra ya hecha (sumar paneles a un cliente " +
+        "instalado), con los datos del cliente copiados del proyecto y vinculado a él. El cotizador arranca sin " +
+        "inversor (se usa el que ya tiene; si hace falta uno, se sube inversor_cantidad en el costeo de " +
+        "preparar_propuesta) y el PDF dice \"ampliación\". Al ganarse, convertir_lead_en_proyecto lo cuelga solo " +
+        "de la obra original (-A1). No cuenta como lead nuevo en los indicadores. Si ya hay uno abierto para esa " +
+        "obra, devuelve ese. Para ver lo instalado, datos_tecnicos_obra.",
+      inputSchema: {
+        project_id: z.string().min(1).describe("Proyecto de la obra original (de buscar_proyecto)"),
+        notas: z.string().optional().describe("Qué quiere el cliente: cuántos paneles, dónde, por qué"),
+      },
+    },
+    async ({ project_id, notas }) => {
+      await requirePermission(user, Module.VENTAS, Action.CREATE);
+      const { lead, nuevo } = await crearLeadDeAmpliacion(project_id, { id: user.id, name: user.name }, notas);
+      const inst = lead.ampliacionDeProjectId ? await instaladoDe(lead.ampliacionDeProjectId) : null;
+      return texto(
+        nuevo
+          ? `Listo. Creé el lead de ampliación ${lead.code} para ${lead.clientName}.`
+          : `Ya había un lead de ampliación abierto para esa obra: ${lead.code}. Uso ese.`,
+        campos([
+          ["id", lead.id],
+          ["Etapa", ETAPA_LABEL[lead.stage] ?? lead.stage],
+          ["Ya tiene instalado", inst?.texto ?? "sin datos técnicos cargados"],
+        ]),
+        "Siguiente: preparar_propuesta sobre este lead con los paneles que se suman (el inversor ya va en cero).",
+      );
+    },
+  );
+
+  server.registerTool(
+    "crear_ampliacion",
+    {
+      title: "Crear una ampliación directa",
+      description:
+        "Crea la ampliación de una obra ya vendida SIN pasar por el cotizador (lo mismo que «Crear ampliación» " +
+        "en la ficha del proyecto): proyecto hijo con código -A1, -A2, colgado de la raíz, con sus etapas y su " +
+        "trámite UTE. Si hay que cotizarla primero, usar crear_lead_ampliacion. Primero devuelve una vista previa; " +
+        "crea solo con confirmar: true.",
+      inputSchema: {
+        project_id: z.string().min(1).describe("Cualquier proyecto de la obra original: se cuelga de la raíz"),
+        potencia_kwp: z.number().positive().describe("Potencia que se suma, en kWp"),
+        monto_usd: z.number().nonnegative().optional().describe("Precio de venta con IVA, en dólares"),
+        fecha_venta: FECHA.optional().describe("YYYY-MM-DD. Por defecto, hoy."),
+        fecha_inicio: FECHA.optional().describe("YYYY-MM-DD. Por defecto, hoy."),
+        confirmar: z.literal(true).optional().describe("Solo después de que el usuario vio la vista previa y aprobó."),
+      },
+    },
+    async (args) => {
+      await requirePermission(user, Module.OPERACIONES, Action.VIEW);
+      const raiz = await resolveRootProject(args.project_id);
+      if (!raiz) return texto("No existe ese proyecto.");
+      const p = await prisma.project.findUniqueOrThrow({ where: { id: raiz.id }, select: { clientName: true } });
+      if (!args.confirmar) {
+        return texto(
+          `Vista previa — todavía NO se creó nada. Ampliación de ${p.clientName} (${raiz.code}):`,
+          campos([
+            ["Potencia que se suma", `${args.potencia_kwp} kWp`],
+            ["Monto con IVA", args.monto_usd != null ? usd(args.monto_usd) : "sin monto"],
+            ["Fecha de venta", args.fecha_venta ?? "hoy"],
+            ["Inicio", args.fecha_inicio ?? "hoy"],
+          ]),
+          "Si el usuario está de acuerdo, volvé a llamar con los mismos datos y confirmar: true.",
+        );
+      }
+      const creada = await crearAmpliacionCompleta({
+        projectId: raiz.id,
+        userId: user.id,
+        origen: "desde el conector",
+        input: {
+          capacityKwp: args.potencia_kwp,
+          startDate: args.fecha_inicio ? parseDateOnly(args.fecha_inicio) : todayUtc(),
+          plannedEndDate: null,
+          saleDate: args.fecha_venta ? parseDateOnly(args.fecha_venta) : todayUtc(),
+          budgetUsd: args.monto_usd ?? null,
+        },
+      });
+      if (!creada) return texto("No existe ese proyecto.");
+      return texto(
+        `Listo. Creé la ampliación ${creada.ampliacion.code} de ${p.clientName}, colgada de ${raiz.code}.`,
+        campos([["id", creada.ampliacion.id]]),
       );
     },
   );

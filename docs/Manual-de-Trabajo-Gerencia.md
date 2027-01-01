@@ -1,6 +1,6 @@
 # Manual de trabajo de Gerencia
 
-**Voltia · Uruguay** · Versión 0.50 — 27 de diciembre de 2026 · *en armado*
+**Voltia · Uruguay** · Versión 0.51 — 31 de diciembre de 2026 · *en armado*
 
 > Este manual reúne **los criterios y las decisiones estratégicas** de Voltia: qué
 > se decidió, por qué, y cómo se aplica cuando aparece un caso nuevo. No es un
@@ -136,6 +136,24 @@ las propuestas a empresas y las propuestas ya publicadas.
 desde que se cargan los valores nuevos.
 
 **A qué manuales afecta.** Al de Ventas.
+
+### Las ampliaciones se cotizan con el cotizador solar y no cuentan como clientes nuevos
+
+**Qué se decidió.** La ampliación de una instalación se cotiza con el mismo
+cotizador que una obra nueva, desde la obra original: la propuesta dice
+«ampliación», no cotiza inversor si se usa el que ya tiene, y al ganarse queda
+colgada de esa obra. Esos leads no cuentan como clientes nuevos en los
+indicadores, las métricas ni las metas de Ventas; la obra de la ampliación sí
+cuenta.
+
+**Por qué.** Antes había que crear un lead aparte, que quedaba suelto, y la
+ampliación se cargaba a mano. Y un cliente que ya es de Voltia no es un cliente
+nuevo: contarlo inflaría el embudo.
+
+**Desde cuándo rige.** Decidido el 21 de diciembre de 2026 (caso Gabitto);
+funciona desde el 31 de diciembre de 2026.
+
+**A qué manuales afecta.** Al de Ventas y al de Operaciones.
 
 ### El tiempo de Voltia en el trámite de UTE arranca con la obra terminada
 
@@ -1433,6 +1451,7 @@ decisión vigente.
 
 | Versión | Fecha | Qué se agregó o modificó |
 |---|---|---|
+| 0.51 | 31 de diciembre de 2026 | Las ampliaciones se cotizan con el cotizador solar desde la obra original y sus leads no cuentan como clientes nuevos. |
 | 0.50 | 27 de diciembre de 2026 | El tiempo de Voltia en el trámite de UTE arranca con la obra terminada; se miden cuatro tiempos de Voltia y cinco de UTE, y la espera de la obra no se le cuenta a nadie. |
 | 0.49 | 24 de diciembre de 2026 | Baja el ahorro estimado de las propuestas residenciales, con un valor intermedio en Doble y Triple, y se explica por qué. |
 | 0.48 | 24 de diciembre de 2026 | Los ítems adicionales de una propuesta no entran en el retorno, el gráfico ni las cuotas, en residencial y en empresa. |

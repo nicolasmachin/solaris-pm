@@ -171,6 +171,8 @@ export interface LeadDetail {
   lastReclamoAt: string | null;
   assignedTo: { id: string; name: string } | null;
   convertedToProject: Pick<ProjectListItem, "id" | "code" | "clientName"> | null;
+  /** Lead de ampliación: la obra original y lo que ya tiene instalado. */
+  ampliacionDe?: { id: string; code: string; clientName: string; instalado: string | null } | null;
   /** CRM: el contacto y la empresa del lead. */
   contacto?: CrmVinculo["contacto"];
   empresaCliente?: CrmVinculo["empresaCliente"];

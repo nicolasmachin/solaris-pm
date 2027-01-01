@@ -129,6 +129,8 @@ export interface ProposalDraftData {
   incluirBess?: boolean;
   /** Mostrar las cuotas del BBVA. Ausente = no se muestran. */
   incluirFinanciacion?: boolean;
+  /** Ampliación de una obra ya hecha: el PDF dice "ampliación"; arranca sin inversor en el costeo. */
+  esAmpliacion?: boolean;
 }
 
 export interface ProposalInversor {

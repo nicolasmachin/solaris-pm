@@ -35,9 +35,11 @@ import { resumirPorOrigen, type FilaOrigen } from "../sales/origen-lead.js";
 
 /**
  * Leads que cuentan para indicadores, métricas, reportes y metas: los
- * fotovoltaicos. Los de movilidad eléctrica (cargadores) quedan afuera.
+ * fotovoltaicos nuevos. Los de movilidad eléctrica (cargadores) quedan afuera,
+ * y los de ampliación de una obra ya hecha también: no son clientes nuevos e
+ * inflarían el embudo (la obra de la ampliación sí cuenta, como proyecto).
  */
-export const LEAD_FV = { deletedAt: null, lineaNegocio: LineaNegocio.FOTOVOLTAICA } as const;
+export const LEAD_FV = { deletedAt: null, lineaNegocio: LineaNegocio.FOTOVOLTAICA, ampliacionDeProjectId: null } as const;
 
 // ─── Obras realizadas ─────────────────────────────────────────────────────────
 

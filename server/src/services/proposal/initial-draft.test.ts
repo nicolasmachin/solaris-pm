@@ -74,3 +74,17 @@ test("mergeDraftData conserva los campos opcionales y saluda al directorio", () 
   assert.equal(r.factura.consumoAnualKwh, 2_180_000);
   assert.equal(r.cliente.dirigidoA, "Estimado Directorio de Vindeluz S.A.,");
 });
+
+test("lead de ampliación: el borrador arranca marcado y sin inversor en el costeo", () => {
+  const d = buildInitialDraftData({}, { clientName: "Gabitto", ampliacionDeProjectId: "p1" });
+  assert.equal(d.esAmpliacion, true);
+  assert.equal(d.costos?.inversorCantidad, 0);
+  // Y un borrador guardado antes lo conserva al completarse.
+  const m = mergeDraftData(d, { sistema: { cantidadPaneles: 6 } });
+  assert.equal(m.esAmpliacion, true);
+  assert.equal(m.costos?.inversorCantidad, 0);
+  // Un lead común no lo trae.
+  const comun = buildInitialDraftData({}, { clientName: "Nuevo" });
+  assert.equal(comun.esAmpliacion, undefined);
+  assert.equal(comun.costos, undefined);
+});

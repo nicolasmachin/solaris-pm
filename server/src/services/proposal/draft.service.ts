@@ -40,7 +40,7 @@ export async function ensureDraft(
 ) {
   const lead = await prisma.salesLead.findFirst({
     where: { id: leadId, deletedAt: null },
-    select: { clientName: true, roofType: true, notes: true },
+    select: { clientName: true, roofType: true, notes: true, ampliacionDeProjectId: true },
   });
   if (!lead) throw notFound("LEAD_NOT_FOUND", "El lead no existe.");
 

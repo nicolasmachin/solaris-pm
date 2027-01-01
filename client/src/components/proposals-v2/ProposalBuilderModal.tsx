@@ -233,6 +233,17 @@ export function ProposalBuilderModal({
             </div>
           </div>
 
+          {lead.ampliacionDe ? (
+            <div className="mx-6 mt-4 rounded-xl border border-[var(--color-accent)]/40 px-4 py-3 text-xs text-[var(--color-text-secondary)]">
+              <span className="font-semibold text-[var(--color-text-primary)]">
+                Ampliación de {lead.ampliacionDe.code}
+              </span>
+              {" · "}Ya tiene instalado: {lead.ampliacionDe.instalado ?? "sin datos técnicos cargados"}. Cargá acá solo
+              los paneles que se suman. El inversor arranca en cero en el Costeo (se usa el que ya tiene); si hace falta
+              uno, subí la cantidad ahí. El ahorro y el retorno son los de la energía que se agrega.
+            </div>
+          ) : null}
+
           <div className="flex items-start gap-6 px-6 py-6">
             <div className="min-w-0 flex-1">
               <ProposalForm

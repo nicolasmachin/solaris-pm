@@ -254,6 +254,10 @@ function render(templateFile: string, ctx: RenderContext): string {
     variante,
     esEmpresa: variante === "EMPRESA",
     b2b: variante === "EMPRESA" ? buildB2b(ctx.data, ctx.calculated) : undefined,
+    // Ampliación de una obra ya hecha: los textos dicen "ampliación" y, si no se
+    // cotiza inversor (cantidad 0 en el costeo), se usa el que ya tiene.
+    ampliacion: ctx.data.esAmpliacion === true,
+    inversorExistente: ctx.data.esAmpliacion === true && ctx.data.costos?.inversorCantidad === 0,
     styles: readStyles(variante),
     logoMarkBlue: readLogo(variante, "voltia-mark-blue.png"),
     logoStackedWhite: readLogo(variante, "voltia-stacked-white.png"),

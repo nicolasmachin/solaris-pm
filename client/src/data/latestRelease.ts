@@ -248,6 +248,15 @@ export const LATEST_RELEASE: Release = {
   date: "31 de diciembre de 2026",
   sections: [
     {
+      title: "Ampliaciones con el cotizador solar",
+      items: [
+        "En «Crear ampliación» (en la ficha del proyecto y en la de Experiencia Solar), «Con el cotizador solar» abre un lead de ampliación con los datos del cliente. El cotizador muestra arriba lo que ya tiene instalado y arranca sin inversor en el costeo, porque se usa el que ya tiene.",
+        "La propuesta en PDF de una ampliación dice «ampliación» y muestra que se usa el inversor instalado. Al ganar el lead, el proyecto nace como ampliación de la obra original, sin tener que marcarlo.",
+        "Los leads de ampliación no cuentan como clientes nuevos en los indicadores, las métricas ni las metas.",
+        "Desde el chat de Claude se puede crear el lead de ampliación y también una ampliación directa, sin cotizar.",
+      ],
+    },
+    {
       title: "Arreglos",
       items: [
         "La mesa de Soporte ya no abre «Genera casi nada, y parejo» cuando una planta genera poco por sombra o poco sol: mira la tensión de los paneles y, si cayó, no es un límite del inversor. El aviso con el inversor limitado sigue igual.",

@@ -965,6 +965,7 @@ model Project {
   @@index([deletedAt])
   @@map("projects")
   cotizacionDeAmpliacion          Cotizacion?                    @relation("CotizacionAmpliacion")
+  leadsDeAmpliacion               SalesLead[]                    @relation("LeadAmpliacionDe")
 }
 
 // ─── Traspasos entre áreas ───────────────────────────────────────────────────
@@ -1980,6 +1981,12 @@ model SalesLead {
   // en Ventas como cualquier lead, pero no cuentan en indicadores, métricas,
   // reportes ni metas, que son de lo fotovoltaico.
   lineaNegocio            LineaNegocio            @default(FOTOVOLTAICA)
+  // Lead de ampliación de una obra ya hecha (dic-2026): nace desde el proyecto
+  // con los datos del cliente, el cotizador arranca sin inversor y al ganarse se
+  // convierte en la ampliación (-A1) de ese proyecto. No cuenta como lead nuevo
+  // en indicadores ni métricas.
+  ampliacionDeProjectId   String?
+  ampliacionDe            Project?                @relation("LeadAmpliacionDe", fields: [ampliacionDeProjectId], references: [id], onDelete: SetNull)
   instagramConversaciones InstagramConversacion[]
   instagramContactos      InstagramContacto[]
   lastReclamoAt           DateTime?               @db.Timestamptz(6)

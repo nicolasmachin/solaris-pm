@@ -166,3 +166,12 @@ export async function setProjectStageOverride(projectId: string, stage: string |
   const { data } = await apiClient.patch(`/api/projects/${projectId}/stage-override`, { stage });
   return data;
 }
+
+/** "Cotizar ampliación" con el cotizador solar: crea (o reusa) el lead de ampliación de la obra. */
+export async function createLeadAmpliacion(projectId: string, notas?: string) {
+  const { data } = await apiClient.post<{ id: string; code: string; nuevo: boolean }>(
+    `/api/projects/${projectId}/lead-ampliacion`,
+    notas ? { notas } : {},
+  );
+  return data;
+}

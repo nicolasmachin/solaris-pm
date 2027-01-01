@@ -18,7 +18,7 @@ import {
   sincronizarSistemaInversores,
 } from "./inversores.js";
 import { draftDataPublishSchema, draftDataStorageSchema } from "./schemas/draft.schema.js";
-import { renderProposalFull } from "./template.js";
+import { renderProposalFull, renderProposalSummary } from "./template.js";
 import { defaultsFixture } from "./test-fixtures.js";
 import type { ProposalData, ProposalDefaultsResolved } from "./types.js";
 
@@ -297,4 +297,37 @@ test("el documento clásico sigue igual (sin lista)", () => {
   });
   assert.ok(html.includes("Marca:"));
   assert.ok(!html.includes(" de 6 kW + "));
+});
+
+// ── Ampliación (dic-2026, caso Gabitto) ──
+
+test("ampliación sin inversor: el costeo no suma inversor y el documento dice ampliación", () => {
+  const obraNueva = { ...base("monofásico"), sistema: { ...base("monofásico").sistema, cantidadPaneles: 6 } };
+  const ampliacion: ProposalData = { ...obraNueva, esAmpliacion: true, costos: { inversorCantidad: 0 } };
+  const conInv = calculate(obraNueva, defaults);
+  const sinInv = calculate(ampliacion, defaults);
+  assert.ok(sinInv.costoEquipamientoSinIva < conInv.costoEquipamientoSinIva);
+
+  const html = renderProposalFull({ data: ampliacion, calculated: sinInv, advisor: { name: "Asesor", jobTitle: "Asesor comercial", email: "a@b.c" } });
+  assert.equal(html.includes("para ampliar el sistema solar que ya tenés"), true);
+  assert.equal(html.includes("Se usa el inversor que ya tiene instalado"), true);
+  assert.equal(html.includes("Ampliación del sistema solar fotovoltaico"), true);
+  // El título "Propuesta de ampliación" va en el resumen.
+  const resumen = renderProposalSummary({ data: ampliacion, calculated: sinInv, advisor: { name: "Asesor", jobTitle: "Asesor comercial", email: "a@b.c" } });
+  assert.equal(resumen.includes("Propuesta de ampliación"), true);
+  assert.equal(html.includes("para la instalación de un sistema solar fotovoltaico en tu hogar"), false);
+
+  // Si se cotiza un inversor nuevo, el documento lo muestra.
+  const conInversorNuevo = renderProposalFull({
+    data: { ...ampliacion, costos: { inversorCantidad: 1 } },
+    calculated: conInv,
+    advisor: { name: "Asesor", jobTitle: "Asesor comercial", email: "a@b.c" },
+  });
+  assert.equal(conInversorNuevo.includes("Se usa el inversor que ya tiene instalado"), false);
+  assert.equal(conInversorNuevo.includes("para ampliar el sistema solar"), true);
+
+  // Una obra nueva no cambia.
+  const nueva = renderProposalFull({ data: obraNueva, calculated: conInv, advisor: { name: "Asesor", jobTitle: "Asesor comercial", email: "a@b.c" } });
+  assert.equal(nueva.includes("para la instalación de un sistema solar fotovoltaico en tu hogar"), true);
+  assert.equal(nueva.includes("ampliación"), false);
 });

@@ -643,8 +643,10 @@ etapas y su trámite UTE, vinculado al original (`Project.parentProjectId`).
   Experiencia Solar (`ClienteFichaPage`). Los dos abren `AmpliacionModal`, y
   sirven también para los clientes livianos (`importedFromCsv`: planilla o alta
   a mano).
-- Desde ahí se crea directo, o **Cotizar primero** abre una cotización a medida
-  con el proyecto elegido (cap. 02, «Cotizaciones a medida»).
+- Desde ahí se crea directo, o se cotiza primero: **Con el cotizador solar**
+  abre un lead de ampliación (cap. 02, «Lead de ampliación») y **A medida** una
+  cotización a medida con el proyecto elegido (cap. 02, «Cotizaciones a
+  medida»).
 - También al convertir un lead ganado, con **Es una ampliación de una obra que
   ya existe** (cap. 02), y desde el conector con `ampliacion_de` (cap. 13).
 
@@ -660,8 +662,9 @@ etapas y su trámite UTE, vinculado al original (`Project.parentProjectId`).
 
 ### Permisos
 
-`OPERACIONES:VIEW` para crearla; **Cotizar primero** aparece con
-`VENTAS:CREATE`. El rol EXPERIENCIA_SOLAR no tiene ninguno de los dos.
+`OPERACIONES:VIEW` para crearla; los dos botones de cotizar aparecen con
+`VENTAS:CREATE` (el lead de ampliación, `POST /projects/:id/lead-ampliacion`,
+pide lo mismo). El rol EXPERIENCIA_SOLAR no tiene ninguno de los dos.
 
 ### Casos borde
 

@@ -879,6 +879,30 @@ con las secciones, la unidad y el Incluye / No incluye de la de Julio Ciambelli.
   `crearContacto()` del CRM y después la cotización apuntando a él. Rige la
   regla del CRM: un teléfono es de un solo contacto, así que si el teléfono ya
   existe el alta falla y hay que elegir el contacto existente.
+- **Lead de ampliación** (31-dic-2026): «Con el cotizador solar» en
+  `AmpliacionModal` llama a `POST /projects/:id/lead-ampliacion` →
+  `crearLeadDeAmpliacion()` (`services/sales/lead-ampliacion.service.ts`): lead
+  con los datos del cliente de la raíz, origen `CLIENTE_EXISTENTE`, asesor = el
+  vendedor de la obra y `SalesLead.ampliacionDeProjectId` = la raíz (si ya hay
+  uno abierto para esa obra, devuelve ese). `instaladoDe()` arma "15 paneles de
+  580 W; inversor de 12 kW" desde `getDatosTecnicosObra()`: va a las notas y al
+  aviso del cotizador (`GET /leads/:id` devuelve `ampliacionDe`).
+  - Borrador: `buildInitialDraftData()` con `ampliacionDeProjectId` pone
+    `esAmpliacion: true` y `costos.inversorCantidad: 0` (se usa el inversor que
+    ya tiene; el inversor y su marca siguen en el sistema, y el costeo manda).
+  - PDF: con `esAmpliacion`, `render()` pasa `ampliacion` e `inversorExistente`
+    (ampliación y cantidad de inversor 0 en el costeo). Carta, resumen y
+    cotización (residencial y B2B) dicen «ampliar» / «Propuesta de ampliación» /
+    «Ampliación del sistema solar fotovoltaico», y el inversor figura como "Se
+    usa el inversor que ya tiene instalado". La tapa es el PDF subido: no cambia.
+  - El ahorro y el retorno salen de la energía que se agrega (el cálculo no
+    sabe de la factura actual con paneles): es el ahorro adicional.
+  - Conversión: `datosConversion()` toma `ampliacionDeProjectId` si el pedido no
+    trae `ampliacionDe` (un `null` explícito lo desvincula); el modal de
+    conversión ya viene con la obra marcada.
+  - Métricas: `LEAD_FV` exige `ampliacionDeProjectId: null`, así que no cuentan
+    en indicadores, metas, reporte semanal ni el panel de Ventas del Dashboard.
+  - Conector: `crear_lead_ampliacion` y `crear_ampliacion` (cap. 13).
 - **De la cotización a la ampliación** (21-dic-2026):
   - **Cotizar primero** (`AmpliacionModal`) abre
     `/ventas/cotizaciones?id=nueva&projectId=<id>`; el constructor pide el

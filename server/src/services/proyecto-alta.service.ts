@@ -90,8 +90,11 @@ export async function datosConversion(leadId: string, body: ConvertirLeadInput) 
   const clientPhone = body.clientPhone ?? lead.clientPhone ?? null;
   // Ampliación de una obra que ya existe (20-dic-2026): se cuelga de la raíz
   // del árbol, como "Crear ampliación", y hereda de ella ubicación y datos.
-  const ampliacionDe = body.ampliacionDe ? await resolveRootProject(body.ampliacionDe) : null;
-  if (body.ampliacionDe && !ampliacionDe) throw notFound("PROJECT_NOT_FOUND", "No existe el proyecto del que sería ampliación");
+  // Un lead de ampliación ya sabe de qué obra es: si el pedido no lo dice
+  // (undefined), se toma del lead; un null explícito lo desvincula.
+  const ampliacionDeId = body.ampliacionDe === undefined ? lead.ampliacionDeProjectId : body.ampliacionDe;
+  const ampliacionDe = ampliacionDeId ? await resolveRootProject(ampliacionDeId) : null;
+  if (ampliacionDeId && !ampliacionDe) throw notFound("PROJECT_NOT_FOUND", "No existe el proyecto del que sería ampliación");
   const raiz = ampliacionDe
     ? await prisma.project.findUniqueOrThrow({ where: { id: ampliacionDe.id }, select: { locationCity: true, locationProvince: true, clientName: true } })
     : null;

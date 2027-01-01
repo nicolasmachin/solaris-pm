@@ -63,6 +63,18 @@ export function LeadToProjectModal({ leadId, onClose }: { leadId: string; onClos
     const budget = defaults?.budgetUsd ?? lead.estimatedBudgetUsd ?? null;
     setCapacityKwp(kwp != null ? String(kwp) : "");
     setBudgetUsd(budget != null ? String(budget) : "");
+    // Lead de ampliación: ya viene marcada la obra original.
+    if (lead.ampliacionDe) {
+      setEsAmpliacion(true);
+      setObra({
+        tipo: "proyecto",
+        id: lead.ampliacionDe.id,
+        titulo: `${lead.ampliacionDe.clientName} · ${lead.ampliacionDe.code}`,
+        subtitulo: null,
+        vinculo: { projectId: lead.ampliacionDe.id },
+        cliente: { nombre: lead.ampliacionDe.clientName, direccion: null, ciudad: null, telefono: null, email: null },
+      });
+    }
     setHydrated(true);
   }
 

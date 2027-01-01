@@ -94,6 +94,8 @@ export interface LeadParaPrecarga {
   clientName: string;
   roofType?: string | null;
   notes?: string | null;
+  /** Lead de ampliación de una obra ya hecha (`SalesLead.ampliacionDeProjectId`). */
+  ampliacionDeProjectId?: string | null;
 }
 
 /**
@@ -162,6 +164,9 @@ export function buildInitialDraftData(
     itemsAdicionales: [],
     // La página de baterías va por defecto en las de empresa; se apaga a mano.
     ...(esEmpresa && { incluirBess: true }),
+    // Ampliación: se usa el inversor que ya tiene, así que arranca sin inversor
+    // en el costeo (si hace falta uno, se sube la cantidad en Costeo).
+    ...(lead.ampliacionDeProjectId && { esAmpliacion: true, costos: { inversorCantidad: 0 } }),
   };
 }
 
@@ -210,7 +215,8 @@ export function mergeDraftData(
     itemsAdicionales: s.itemsAdicionales ?? base.itemsAdicionales,
     // Opcionales: se copian solo si están. Olvidarse uno acá lo borra del
     // borrador cada vez que se carga por el conector.
-    ...(s.costos && { costos: s.costos }),
+    ...((s.costos ?? base.costos) && { costos: s.costos ?? base.costos }),
+    ...((s.esAmpliacion ?? base.esAmpliacion) !== undefined && { esAmpliacion: s.esAmpliacion ?? base.esAmpliacion }),
     ...(s.regimen && { regimen: s.regimen }),
     ...(s.autoconsumoPorcentaje !== undefined && { autoconsumoPorcentaje: s.autoconsumoPorcentaje }),
     ...(s.precioInyeccionPesos !== undefined && { precioInyeccionPesos: s.precioInyeccionPesos }),
