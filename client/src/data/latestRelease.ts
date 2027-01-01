@@ -248,6 +248,13 @@ export const LATEST_RELEASE: Release = {
   date: "31 de diciembre de 2026",
   sections: [
     {
+      title: "Más velocidad",
+      items: [
+        "Voltia PM y el portal cargan más rápido, sobre todo en el celular: la aplicación se baja en pocos archivos comprimidos en vez de cientos.",
+        "La curva del día (pestaña Hora, en la ficha y en el portal) se muestra enseguida con lo último guardado y se pone al día por detrás, en vez de dejar la pantalla esperando unos segundos.",
+      ],
+    },
+    {
       title: "Soporte: reclamos ligados al caso y avisos en el celular",
       items: [
         "En la mesa de Soporte, el reclamo creado desde un caso queda ligado a ese caso, y el reclamo muestra de qué caso nació.",

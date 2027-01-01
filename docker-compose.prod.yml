@@ -169,15 +169,18 @@ services:
     # No exponemos el puerto al host: Caddy va a proxear internamente
 
   client:
+    # La aplicación compilada servida por nginx (Dockerfile.prod). Hasta el
+    # 1-ene-2027 corría el servidor de desarrollo de Vite: cientos de archivos
+    # sueltos por carga, lento en el celular.
     build:
       context: ./client
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.prod
+      args:
+        VITE_API_URL: ${BASE_URL}
     container_name: voltia-client
     restart: unless-stopped
     depends_on:
       - server
-    environment:
-      VITE_API_URL: ${BASE_URL}
     ports:
       - "127.0.0.1:5173:5173"
     # No exponemos el puerto al host: Caddy va a proxear internamente

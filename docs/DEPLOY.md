@@ -11,6 +11,10 @@ depender de nadie. Runbook de emergencia: [ROLLBACK.md](ROLLBACK.md).
 - **Caddy** (o el reverse proxy elegido) para TLS + subdominios. El compose de
   prod **no** expone puertos al host público: publica en `127.0.0.1:4000`
   (server) y `127.0.0.1:5173` (client), y Caddy proxea internamente.
+  El client de producción es la aplicación **compilada** servida por nginx
+  (`client/Dockerfile.prod` + `client/nginx.conf`); `VITE_API_URL` se fija al
+  compilar (build arg desde `BASE_URL`). El `client/Dockerfile` común levanta el
+  servidor de desarrollo de Vite y es solo para desarrollo.
 - Git configurado con acceso al repo.
 - Espacio en disco para el volumen `voltia_storage` (uploads) y `postgres_data`.
 

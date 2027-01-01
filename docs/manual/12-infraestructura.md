@@ -241,6 +241,37 @@ es aparte y solo con el portal.
 
 ---
 
+## Cómo se sirve el frontend en producción
+
+### Para qué existe
+
+Que Voltia PM y el portal carguen rápido, sobre todo en el celular.
+
+### Cómo funciona
+
+- `client/Dockerfile.prod` compila con `vite build` y sirve `dist/` con nginx en
+  el 5173 (`client/nginx.conf`). Caddy manda ahí todo lo que no es `/api`,
+  `/auth`, `/mcp`, `/oauth`, `/webhooks` ni `/health`.
+- `docker-compose.prod.yml` usa ese Dockerfile y pasa `VITE_API_URL` como build
+  arg (`BASE_URL`): las variables `VITE_*` quedan fijadas en el paquete.
+- Caché: `/assets/*` (nombres con hash) por un año, inmutable; `index.html`,
+  `sw.js`, los manifiestos y el `CHANGELOG.md` con `no-cache`, así cada deploy se
+  ve enseguida. gzip para texto, JS, CSS y JSON.
+- El service worker no cachea nada (`public/sw.js`), así que no hay versiones
+  viejas pegadas.
+
+### Reglas y decisiones
+
+- Hasta el 1-ene-2027 producción corría `npm run dev` (el servidor de desarrollo
+  de Vite): la pantalla de ingreso eran 98 pedidos y 5,5 MB sin comprimir, y cada
+  pantalla nueva sumaba módulos sueltos. Compilada son 6 pedidos.
+- El `client/Dockerfile` común sigue levantando Vite: es el de desarrollo.
+
+### Casos borde
+
+- La compilación no corre `tsc -b` (el script `build` sí): el typecheck se hace
+  antes de commitear. Un error de tipos no frena el deploy.
+
 ## Qué tiene que cubrir este capítulo
 
 - Docker Compose en desarrollo y en producción

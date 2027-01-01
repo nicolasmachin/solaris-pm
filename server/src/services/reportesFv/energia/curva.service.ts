@@ -174,6 +174,13 @@ async function curvaSinNoche(
     fila && (fila.completo || (!opts.forzar && ahora.getTime() - fila.updatedAt.getTime() < REFRESCO_DIA_EN_CURSO_MS));
   if (fila && fresca) return respuestaDesdeFila(fila, marca);
 
+  // El día en curso ya guardado pero de hace más de 5 minutos: se devuelve lo
+  // guardado en el momento y se refresca por detrás. Pedirlo a Growatt son 3
+  // consultas con 2 s de pausa: esperarlo dejaba el portal de 3 a 6 s en blanco
+  // (medido en prod el 1-ene-2027). La próxima vez que se abra ya está al día.
+  // "Actualizar" (forzar) sí espera.
+  const enFondo = fila !== null && !opts.forzar;
+
   // No se le pide a Growatt un día anterior al primer dato de la planta: cada
   // pedido cuesta 3 a 6 consultas y dejaría guardado un día vacío.
   if (!fila) {
@@ -193,7 +200,7 @@ async function curvaSinNoche(
 
   const clave = `${projectId}:${dia}`;
   const pendiente = enCurso.get(clave);
-  if (pendiente) return pendiente;
+  if (pendiente) return enFondo ? respuestaDesdeFila(fila!, marca) : pendiente;
   // Un día se da por cerrado recién 2 horas después de terminar: el datalogger
   // a veces sube los últimos registros con atraso.
   const finDelDiaUy = new Date(`${dia}T23:59:59-03:00`).getTime();
@@ -202,6 +209,10 @@ async function curvaSinNoche(
     plantId !== null ? pedirYGuardar(projectId, plantId, dia, cerrado) : pedirYGuardarHuawei(projectId, plantCode!, dia, cerrado)
   ).finally(() => enCurso.delete(clave));
   enCurso.set(clave, tarea);
+  if (enFondo) {
+    tarea.catch((err) => console.error(`[energia] no se pudo refrescar la curva ${clave}:`, (err as Error).message));
+    return respuestaDesdeFila(fila!, marca);
+  }
   return tarea;
 }
 
